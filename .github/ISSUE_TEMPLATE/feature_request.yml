@@ -1,0 +1,64 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+name: Feature request
+description: An idea to improve Unported.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        You can write in English, French or German. One idea per request.
+        Requests that need copyrighted files (ROMs, BIOS, keys, firmware, game files) or help
+        to get them can't be accepted.
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Windows games / engine
+        - Steam
+        - Nintendo Switch (Astris)
+        - GameCube / Wii (Dolphin)
+        - Retro consoles (libretro cores)
+        - Controllers / input mapping
+        - Extensions
+        - Library and app interface
+        - Documentation
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What is hard, missing or annoying today? Describe the situation, not the solution yet.
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Your idea
+      description: How you would like it to work, from the user's side.
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives
+      description: Other ways you thought of, or how you work around it today.
+    validations:
+      required: false
+
+  - type: dropdown
+    id: help
+    attributes:
+      label: Would you like to work on it?
+      options:
+        - "Yes, I can send a pull request"
+        - "Maybe, with some guidance"
+        - "No"
+    validations:
+      required: false

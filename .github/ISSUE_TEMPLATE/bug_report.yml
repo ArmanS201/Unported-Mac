@@ -1,0 +1,237 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+name: Bug report
+description: Something doesn't work as it should (a game, Steam, an emulator, the app).
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report this. The more precise you are, the faster it
+        can be reproduced and fixed: a report we can't reproduce usually stays open.
+        You can write in English, French or German. One problem per report.
+
+        - **Security problem?** Don't open an issue: follow [SECURITY.md](https://github.com/ArmanS201/Unported-Mac/blob/main/SECURITY.md).
+        - **Logs contain your macOS user name** (in paths such as `/Users/yourname/...`).
+          Replace it with `USER` before pasting, and remove anything else you don't want public.
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      description: Where does the problem happen?
+      options:
+        - Windows game (Wine / D3DMetal engine)
+        - Steam (client, login, download, game launch)
+        - Installing a Windows app (setup.exe, .msi)
+        - Engine download or update
+        - Nintendo Switch (Astris)
+        - GameCube / Wii (Dolphin)
+        - Retro consoles (libretro cores)
+        - Controllers / input mapping
+        - Extensions
+        - App interface (library, settings, windows)
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: Describe what you saw, word for word for error messages (or attach a screenshot).
+      placeholder: "The game shows a black screen after the logo, then closes. Message: ..."
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: From launching Unported, every click until the problem appears.
+      placeholder: |
+        1. Open Unported, Steam page
+        2. Launch the game
+        3. Choose "New game"
+        4. Black screen after about 10 s
+    validations:
+      required: true
+
+  - type: dropdown
+    id: frequency
+    attributes:
+      label: How often
+      options:
+        - Every time
+        - Sometimes
+        - Only once so far
+    validations:
+      required: true
+
+  - type: dropdown
+    id: regression
+    attributes:
+      label: Did it work before?
+      options:
+        - It never worked
+        - It worked before an update (say which one in "Anything else")
+        - I don't know
+    validations:
+      required: true
+
+  - type: textarea
+    id: game
+    attributes:
+      label: Game or app concerned
+      description: |
+        Required if the problem concerns a game or an app. Give its exact name, its version,
+        and where your copy comes from: Steam (with its AppID, the number in its store URL),
+        GOG, Epic, the publisher's installer, a dump of your own cartridge or disc...
+        Say whether the game uses an anti-cheat, if you know.
+      placeholder: "Example Game 1.2.3, Steam AppID 123450, no anti-cheat as far as I know"
+    validations:
+      required: false
+
+  - type: input
+    id: unported-version
+    attributes:
+      label: Unported version
+      description: Système page, "Application Unported" card ("Version 1.0.0 (build 1)"). If you built it yourself, add the commit (`git rev-parse --short HEAD`).
+      placeholder: "1.0.0 (build 1), commit 246e807"
+    validations:
+      required: true
+
+  - type: input
+    id: engine-version
+    attributes:
+      label: Engine and emulator versions
+      description: Système page, "Apple Game Porting Toolkit · D3DMetal" card, and the Astris or Dolphin card if the problem concerns them.
+      placeholder: "Engine 4.0-beta3, Astris 1.2.0"
+    validations:
+      required: true
+
+  - type: input
+    id: macos
+    attributes:
+      label: macOS version
+      description: Apple menu > About This Mac. Give the build number too (click the version to show it).
+      placeholder: "macOS 26.2 (25C56)"
+    validations:
+      required: true
+
+  - type: input
+    id: mac
+    attributes:
+      label: Mac
+      description: Model, chip and memory (Apple menu > About This Mac).
+      placeholder: "MacBook Pro 14-inch 2023, M3 Pro, 18 GB"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: storage
+    attributes:
+      label: Where the game (or Steam) is stored
+      options:
+        - On the Mac's internal disk
+        - On an external disk (USB, Thunderbolt)
+        - On a network disk
+        - I don't know
+    validations:
+      required: true
+
+  - type: dropdown
+    id: rosetta
+    attributes:
+      label: Rosetta 2 installed
+      description: Shown on the Système page. Windows games and Steam need it.
+      options:
+        - "Yes"
+        - "No"
+        - I don't know
+    validations:
+      required: true
+
+  - type: textarea
+    id: settings
+    attributes:
+      label: Settings you changed
+      description: |
+        Anything that is not the default: Metal HUD, DLSS via MetalFX, the game's own settings
+        in Unported, controller mapping, installed extensions, environment variables, files
+        you replaced in the game folder (mods, patches)... Write "none" if you changed nothing.
+    validations:
+      required: true
+
+  - type: textarea
+    id: launch-log
+    attributes:
+      label: Launch log
+      description: |
+        Required for Windows games, Steam and app installs. In the launch window, click
+        "Journal", then "Copier", and paste it here (user name replaced). It is formatted as
+        code automatically.
+      render: shell
+    validations:
+      required: false
+
+  - type: textarea
+    id: other-logs
+    attributes:
+      label: Other logs
+      description: |
+        If relevant:
+        - Steam: `connection_log.txt` and `gameprocess_log.txt`, in the `logs` folder of the
+          Steam folder (Système page, "Stockage de Steam et des jeux" shows where it is), under
+          `drive_c/Program Files (x86)/Steam/logs`.
+        - A crash of Unported or of an emulator: the newest matching report in Console >
+          Crash Reports (or `~/Library/Logs/DiagnosticReports`).
+        Attach long files instead of pasting them (drag them into this field).
+      render: shell
+    validations:
+      required: false
+
+  - type: textarea
+    id: media
+    attributes:
+      label: Screenshots or video
+      description: Drag them here. A short video helps a lot for graphics and input problems.
+    validations:
+      required: false
+
+  - type: textarea
+    id: tried
+    attributes:
+      label: What you already tried
+      description: |
+        For example: restarting the Mac, another game, reinstalling the engine (Système page,
+        "Reconfigurer Unported"), the same game on Windows or with CrossOver/Whisky.
+    validations:
+      required: false
+
+  - type: textarea
+    id: anything-else
+    attributes:
+      label: Anything else
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before sending
+      options:
+        - label: I searched the existing issues and this problem isn't reported yet.
+          required: true
+        - label: I use the latest version of Unported and of the engine.
+          required: true
+        - label: The game is my own copy, obtained legally, and I attach no game files, ROMs, BIOS, console keys or firmware (they would be deleted).
+          required: true
+        - label: I removed my user name and any personal information from the logs and screenshots.
+          required: true

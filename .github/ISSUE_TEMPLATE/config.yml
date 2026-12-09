@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+blank_issues_enabled: false
+contact_links:
+  - name: Security vulnerability
+    url: https://github.com/ArmanS201/Unported-Mac/security/advisories/new
+    about: Report it privately, never in a public issue (see SECURITY.md).
+  - name: Bug in D3DMetal or Apple's Game Porting Toolkit itself
+    url: https://feedbackassistant.apple.com
+    about: Apple handles D3DMetal. If the same game fails with Apple's own toolkit, report it there.
+  - name: Bug in Dolphin itself
+    url: https://bugs.dolphin-emu.org
+    about: If the game fails the same way in the Dolphin app outside Unported.

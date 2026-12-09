@@ -68,7 +68,8 @@ If you are not sure whether something is acceptable, open an issue and ask first
 ## Behavior
 
 Be respectful and patient with other contributors, and keep discussions about the
-code. Harassment, insults and personal attacks are not accepted.
+code. The [code of conduct](CODE_OF_CONDUCT.md) says what is expected, what is not
+accepted, and how to report a problem.
 
 ## Security
 
