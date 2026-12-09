@@ -1,0 +1,58 @@
+Third-party components of the Unported engine
+=============================================
+
+The engine archive (game-porting-toolkit-<version>.tar.xz) built by engine-packager is
+not covered by the Unported license (GPL-3.0-or-later). It bundles the components below,
+each under its own license. This folder (Contents/Resources/licenses) holds the license
+texts shipped with the engine and SOURCES.txt, which lists the exact versions and where
+to get the corresponding source code.
+
+Wine
+  CodeWeavers' CrossOver sources of Wine, with the patches in engine-packager/patches of
+  the Unported repository.
+  License: GNU Lesser General Public License v2.1 or later.
+  Texts: Wine-COPYING.LIB, Wine-LICENSE, Wine-AUTHORS.
+  Source: see SOURCES.txt (CrossOver source archive + patches).
+
+D3DMetal and the Game Porting Toolkit redistributables (Apple)
+  D3DMetal.framework, libd3dshared.dylib and the d3d10/d3d11/d3d12/dxgi/nvapi/nvngx
+  files from the redist folder of Apple's Game Porting Toolkit, unmodified.
+  License: Apple's Game Porting Toolkit license, in Contents/Resources/D3DMetal-License.rtf.
+  Distributed for non-commercial purposes only, as that license requires.
+
+wine-mono
+  .NET runtime for Wine. Mostly MIT, with components under their own licenses.
+  Source: see SOURCES.txt.
+
+wine-gecko
+  HTML engine for Wine, based on Mozilla Gecko.
+  License: Mozilla Public License 2.0.
+  Source: see SOURCES.txt.
+
+Runtime from Gcenx's Game Porting Toolkit release
+  The x86_64 libraries and GStreamer.framework come from Gcenx's public release named in
+  SOURCES.txt (https://github.com/Gcenx/game-porting-toolkit), built with MacPorts.
+  Each library keeps its upstream license:
+    GStreamer.framework   LGPL-2.1-or-later (official GStreamer binaries, with GLib and
+                          their dependencies under their own licenses)
+    MoltenVK              Apache-2.0
+    SDL2                  Zlib
+    FreeType              FreeType License (FTL) or GPL-2.0
+    GnuTLS, libtasn1      LGPL-2.1-or-later
+    Nettle, GMP, libidn2, libunistring
+                          LGPL-3.0-or-later or GPL-2.0-or-later
+    libiconv, libintl     LGPL-2.1-or-later
+    p11-kit, libpcap      BSD-3-Clause
+    zstd                  BSD-3-Clause
+    lz4                   BSD-2-Clause
+    ICU                   Unicode License
+    libxml2, libxslt, brotli, libffi, libinotify
+                          MIT
+    zlib, libpng, bzip2, xz (liblzma)
+                          their own permissive licenses
+    MacPorts legacy support
+                          see https://github.com/macports/macports-legacy-support
+  Sources: the upstream projects, and the MacPorts ports of the same versions
+  (https://github.com/macports/macports-ports).
+
+The launcher (Contents/MacOS) and start scripts come from the same Gcenx release.

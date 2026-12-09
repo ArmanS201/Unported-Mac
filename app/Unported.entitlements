@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Notarization requires the hardened runtime, which by default forbids
+	     everything below. Each exception here is load-bearing: without it the app
+	     signs and notarizes fine but dies at runtime on the recipient's Mac. -->
+
+	<!-- We dlopen() libretro cores downloaded from buildbot.libretro.com
+	     (LibretroCore.swift). They carry no signature of ours, so library
+	     validation would refuse to map them into the process. -->
+	<key>com.apple.security.cs.disable-library-validation</key>
+	<true/>
+
+	<!-- Wine and the emulator cores generate and execute code at runtime (JIT
+	     recompilers, Wine's thunks). Both are needed: allow-jit covers
+	     MAP_JIT mappings, unsigned-executable-memory covers the rest. -->
+	<key>com.apple.security.cs.allow-jit</key>
+	<true/>
+	<key>com.apple.security.cs.allow-unsigned-executable-memory</key>
+	<true/>
+
+	<!-- Wine relies on DYLD_* environment variables to inject its own loader
+	     paths into child processes; the hardened runtime strips them otherwise. -->
+	<key>com.apple.security.cs.allow-dyld-environment-variables</key>
+	<true/>
+
+	<!-- Games open the microphone for voice chat (TF2 when joining a server). TCC
+	     attributes Wine processes to Unported; under the hardened runtime the request is
+	     refused without this entitlement (the usage string is in Info.plist). -->
+	<key>com.apple.security.device.audio-input</key>
+	<true/>
+
+	<!-- Extensions run inside Unported. One that talks to a USB device over IOKit needs it:
+	     the hardened runtime refuses USB device access without this entitlement. -->
+	<key>com.apple.security.device.usb</key>
+	<true/>
+</dict>
+</plist>

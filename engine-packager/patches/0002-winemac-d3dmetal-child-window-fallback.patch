@@ -1,0 +1,42 @@
+D3DMetal does not handle a NULL get_win_data() result and crashes (NULL+0x18).
+Modern winemac has no macdrv data for child windows such as the one Chromium/CEF
+GPU processes render into (Steam client), so describe the window from its client
+surface instead of returning NULL.
+
+--- a/dlls/winemac.drv/d3dmetal.c	2026-10-06 20:24:34
++++ b/dlls/winemac.drv/d3dmetal.c	2026-10-06 20:24:34
+@@ -115,8 +115,32 @@
+     data = get_win_data(hwnd);
+     if (!data)
+     {
+-        client_surface_release((struct client_surface *)client_surface);
+-        return NULL;
++        /* engine-packager: no macdrv data for this window (e.g. Chromium's GPU process
++         * child window, parented to another process' toplevel). D3DMetal does not
++         * check for NULL and crashes, so describe the window from its client surface.
++         * The surface is kept alive for the process lifetime, like the swapchain. */
++        static CFMutableArrayRef orphan_surfaces;
++        RECT rect;
++
++        if (!client_surface) return NULL;
++        macdrv_set_view_d3dmetal_client_surface(client_surface->cocoa_view, &client_surface->client);
++        if (!orphan_surfaces)
++        {
++            static const CFArrayCallBacks callbacks = { .release = cf_client_surface_release };
++            orphan_surfaces = CFArrayCreateMutable(NULL, 0, &callbacks);
++        }
++        CFArrayAppendValue(orphan_surfaces, client_surface);
++
++        d3dm_data = calloc(1, sizeof(*d3dm_data));
++        d3dm_data->hwnd = hwnd;
++        d3dm_data->cocoa_window = macdrv_get_cocoa_window(NtUserGetAncestor(hwnd, GA_ROOT), FALSE);
++        d3dm_data->client_cocoa_view = client_surface->cocoa_view;
++        NtUserGetClientRect(hwnd, &rect, NtUserGetWinMonitorDpi(hwnd, MDT_RAW_DPI));
++        d3dm_data->window_rect = d3dm_data->whole_rect = d3dm_data->client_rect = rect;
++        d3dm_data->on_screen = !!(NtUserGetWindowLongW(hwnd, GWL_STYLE) & WS_VISIBLE);
++        d3dm_data->padding[0] = NULL;  /* nothing to release_win_data() */
++        TRACE("no macdrv data for %p, using client surface %p\n", hwnd, client_surface);
++        return d3dm_data;
+     }
+ 
+     macdrv_set_view_d3dmetal_client_surface(client_surface->cocoa_view, &client_surface->client);

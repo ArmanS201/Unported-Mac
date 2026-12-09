@@ -1,0 +1,8 @@
+# Wine patches
+
+The patches in this folder (0001 to 0008) change files of Wine, as shipped in the
+CrossOver sources, which are under the GNU Lesser General Public License v2.1 or
+later. The patches are licensed the same way: LGPL-2.1-or-later. The license text
+is in `LICENSE-LGPL-2.1.txt`.
+
+The rest of this repository is under GPL-3.0-or-later (`LICENSE` at the root).

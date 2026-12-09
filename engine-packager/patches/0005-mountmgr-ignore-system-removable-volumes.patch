@@ -1,0 +1,19 @@
+--- a/dlls/mountmgr.sys/diskarb.c	2026-10-07 13:15:22
++++ b/dlls/mountmgr.sys/diskarb.c	2026-10-07 13:15:22
+@@ -177,6 +177,16 @@
+             strcpy( scsi_info.driver, "WINE SCSI" ); /* FIXME */
+         }
+         close( fd );
++    }
++
++    /* engine-packager: only give drive letters to removable volumes the user mounted
++     * (USB sticks, disk images opened from the Finder: all under /Volumes/). macOS also
++     * reports Xcode simulator runtimes, cryptexes and images attached elsewhere as
++     * removable media; they would each become a drive letter in every prefix. */
++    if (removable && strncmp( mount_point, "/Volumes/", 9 ))
++    {
++        TRACE( "ignoring removable volume %s on %s: not under /Volumes\n", device, mount_point );
++        goto done;
+     }
+ 
+     if (removable)

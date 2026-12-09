@@ -1,0 +1,72 @@
+--- a/dlls/kernelbase/process.c	2026-10-07 13:34:19
++++ b/dlls/kernelbase/process.c	2026-10-07 13:38:51
+@@ -133,6 +133,50 @@
+ }
+ 
+ 
++/* engine-packager: command-line hacks carried by the Wine 7.7 based GPTK engines
++ * (Gcenx 3.0-3) and dropped by CrossOver 26.3. Chromium/CEF apps must not render
++ * from a separate GPU process: winemac cannot draw into a window owned by another
++ * process ("DC for window of other process: not implemented"), so their windows
++ * stay black (Steam client). Same mechanism as the old engine's kernelbase.dll
++ * (Proton's table), but only entries verified on this engine. Not for the 2026
++ * Paradox Launcher: with --in-process-gpu (with or without --disable-gpu or
++ * --use-gl=swiftshader) its main window never initializes. */
++static WCHAR *hack_append_command_line( const WCHAR *cmd, const WCHAR *cmd_line )
++{
++    static const struct
++    {
++        const WCHAR *exe_name;
++        const WCHAR *append;
++        const WCHAR *required_args;
++        const WCHAR *forbidden_args;
++    }
++    options[] =
++    {
++        {L"steamwebhelper.exe", L" --no-sandbox --in-process-gpu --disable-gpu", NULL, L"--type=crashpad-handler"},
++    };
++    unsigned int i;
++
++    if (!cmd || !cmd_line) return NULL;
++
++    for (i = 0; i < ARRAY_SIZE(options); ++i)
++    {
++        if (wcsstr( cmd, options[i].exe_name )
++            && (!options[i].required_args || wcsstr( cmd_line, options[i].required_args ))
++            && (!options[i].forbidden_args || !wcsstr( cmd_line, options[i].forbidden_args )))
++        {
++            WCHAR *new_command_line;
++            SIZE_T len = lstrlenW( cmd_line ) + lstrlenW( options[i].append ) + 1;
++
++            FIXME( "HACK: appending %s to command line %s.\n", debugstr_w(options[i].append), debugstr_w(cmd_line) );
++            if (!(new_command_line = RtlAllocateHeap( GetProcessHeap(), 0, len * sizeof(WCHAR) ))) return NULL;
++            lstrcpyW( new_command_line, cmd_line );
++            lstrcatW( new_command_line, options[i].append );
++            return new_command_line;
++        }
++    }
++    return NULL;
++}
++
+ /***********************************************************************
+  *           create_process_params
+  */
+@@ -544,7 +588,18 @@
+         if (!(tidy_cmdline = get_file_name( cmd_line, name, ARRAY_SIZE(name) ))) return FALSE;
+         app_name = name;
+     }
++
++    /* engine-packager: see hack_append_command_line() */
++    {
++        WCHAR *new_cmdline = hack_append_command_line( app_name, tidy_cmdline );
+ 
++        if (new_cmdline)
++        {
++            if (tidy_cmdline != cmd_line) RtlFreeHeap( GetProcessHeap(), 0, tidy_cmdline );
++            tidy_cmdline = new_cmdline;
++        }
++    }
++
+     /* CW Hack 24938 */
+     if (cmd_line && wcsstr(cmd_line, L"EpicGamesLauncher.exe"))
+     {

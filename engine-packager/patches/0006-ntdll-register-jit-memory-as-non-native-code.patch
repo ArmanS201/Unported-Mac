@@ -1,0 +1,138 @@
+Register executable memory allocated by the program (JIT code: Mono, .NET, V8...)
+as a Rosetta "non-native code region", like CrossOver already does for native PE
+modules (CW HACK 22434).
+
+On macOS %gs does not point to the TEB. Rosetta resolves %gs-relative accesses
+against the TEB only inside registered regions; elsewhere only the TEB fields
+Wine mirrors into the pthread area work (0x30, 0x58, 0x60, 0x1780). Mono's JIT
+inlines `mov ecx, gs:[0x68]` (TEB.LastErrorValue) after every P/Invoke declared
+with SetLastError=true: from JIT memory that read returned garbage, so
+Marshal.GetLastWin32Error() was wrong for every Unity/Mono game. Visible symptom:
+Cities: Skylines II dying on "IOException: ... Success" because FindNextFile's
+ERROR_NO_MORE_FILES was never seen (it needed a patched Colossal.IO.dll).
+
+Reproduced outside any game with a 9-byte stub in VirtualAlloc'ed memory
+(mov eax, gs:[0x68]; ret) and with the game's own mono-2.0-bdwgc.dll.
+
+--- a/dlls/ntdll/unix/loader.c	2026-11-11 18:11:59
++++ b/dlls/ntdll/unix/loader.c	2026-11-11 18:12:35
+@@ -1371,6 +1371,38 @@
+     }
+     return STATUS_SUCCESS;
+ }
++
++/* Executable memory a program allocates for itself (JIT compilers: Mono, .NET, V8, LuaJIT...)
++ * holds Windows code just like a PE module does, but Rosetta only resolves %gs-relative
++ * accesses against the TEB inside registered "non-native" regions. Outside of them only the
++ * few TEB fields mirrored into the pthread area work (0x30, 0x58, 0x60, 0x1780): JIT code
++ * reading gs:[0x68] (LastErrorValue, inlined by Mono after every SetLastError=true P/Invoke)
++ * got garbage, e.g. Marshal.GetLastWin32Error() never returning ERROR_NO_MORE_FILES.
++ * Regions can't be unregistered, so remember the recent ones to avoid redundant syscalls. */
++void register_non_native_code_range( void *start, void *end )
++{
++    static pthread_mutex_t mutex = PTHREAD_MUTEX_INITIALIZER;
++    static struct { void *start, *end; } recent[64];
++    static unsigned int next;
++    unsigned int i;
++
++    if (is_wow64()) return;  /* 32-bit code uses %fs through a real LDT selector */
++    pthread_once( &non_native_init_once, &init_non_native_support );
++    if (!supports_non_native_code_regions || !supports_non_native_code_regions()) return;
++
++    pthread_mutex_lock( &mutex );
++    for (i = 0; i < ARRAY_SIZE(recent); i++)
++        if (recent[i].end && recent[i].start <= start && end <= recent[i].end) break;
++    if (i == ARRAY_SIZE(recent))
++    {
++        recent[next].start = start;
++        recent[next].end = end;
++        next = (next + 1) % ARRAY_SIZE(recent);
++        TRACE( "Marking non_native_code_region (executable memory): %p-%p\n", start, end );
++        register_non_native_code_region( start, end );
++    }
++    pthread_mutex_unlock( &mutex );
++}
+ #elif defined(__x86_64__)
+ static NTSTATUS pe_module_loaded( void *args ) { return STATUS_NOT_IMPLEMENTED; }
+ #endif
+--- a/dlls/ntdll/unix/unix_private.h	2026-11-11 18:11:59
++++ b/dlls/ntdll/unix/unix_private.h	2026-11-11 18:12:35
+@@ -602,6 +602,7 @@
+ #include <wine/asm.h>
+ 
+ extern void *libd3dshared_load_addr, *libd3dshared_code_end;
++extern void register_non_native_code_range( void *start, void *end );
+ 
+ #define GPT_IMPORT(name) sysv_##name
+ #define GPT_ABI_WRAPPER(name) \
+--- a/dlls/ntdll/unix/virtual.c	2026-11-11 18:11:59
++++ b/dlls/ntdll/unix/virtual.c	2026-11-11 18:12:35
+@@ -5133,6 +5133,27 @@
+  *
+  * NtAllocateVirtualMemory[Ex] implementation.
+  */
++/* Executable memory outside of PE images (JIT code): see register_non_native_code_range().
++ * The range is taken under virtual_mutex and registered once the mutex is released. */
++static inline BOOL is_exec_protect( ULONG protect )
++{
++    return (protect & (PAGE_EXECUTE | PAGE_EXECUTE_READ | PAGE_EXECUTE_READWRITE | PAGE_EXECUTE_WRITECOPY)) != 0;
++}
++
++static inline void get_non_native_range( struct file_view *view, void *range[2] )
++{
++    if (!view || (view->protect & SEC_IMAGE)) return;
++    range[0] = view->base;
++    range[1] = (char *)view->base + view->size;
++}
++
++static inline void register_non_native_range( void *range[2] )
++{
++#if defined(__APPLE__) && defined(__x86_64__)
++    if (range[1]) register_non_native_code_range( range[0], range[1] );
++#endif
++}
++
+ static NTSTATUS allocate_virtual_memory( void **ret, SIZE_T *size_ptr, ULONG type, ULONG protect,
+                                          ULONG_PTR limit_low, ULONG_PTR limit_high,
+                                          ULONG_PTR align, ULONG attributes )
+@@ -5144,6 +5165,7 @@
+     sigset_t sigset;
+     SIZE_T size = *size_ptr;
+     NTSTATUS status = STATUS_SUCCESS;
++    void *non_native[2] = { NULL, NULL };
+ 
+     /* Round parameters to a page boundary */
+ 
+@@ -5240,9 +5262,12 @@
+     }
+ 
+     if (!status) VIRTUAL_DEBUG_DUMP_VIEW( view );
++    if (!status && is_exec_protect( protect ) && !(type & MEM_RESET)) get_non_native_range( view, non_native );
+ 
+     server_leave_uninterrupted_section( &virtual_mutex, &sigset );
+ 
++    register_non_native_range( non_native );
++
+     if (status == STATUS_SUCCESS)
+     {
+         *ret = base;
+@@ -5560,6 +5585,7 @@
+     SIZE_T size = *size_ptr;
+     LPVOID addr = *addr_ptr;
+     DWORD old;
++    void *non_native[2] = { NULL, NULL };
+ 
+     TRACE("%p %p %08lx %08x\n", process, addr, size, new_prot );
+ 
+@@ -5620,8 +5646,11 @@
+     else status = STATUS_INVALID_PARAMETER;
+ 
+     if (!status) VIRTUAL_DEBUG_DUMP_VIEW( view );
++    if (!status && is_exec_protect( new_prot )) get_non_native_range( view, non_native );
+ 
+     server_leave_uninterrupted_section( &virtual_mutex, &sigset );
++
++    register_non_native_range( non_native );
+ 
+     if (status == STATUS_SUCCESS)
+     {

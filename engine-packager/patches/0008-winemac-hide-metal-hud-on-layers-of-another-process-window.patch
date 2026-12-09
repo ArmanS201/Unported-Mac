@@ -1,0 +1,84 @@
+Chromium and Electron applications froze (Paradox Launcher: one frame every 20 seconds,
+GPU process at 90 to 190 % CPU) when Apple's Metal Performance HUD was on, which Unported
+sets in the whole Steam prefix (MTL_HUD_ENABLED=1 in HKCU\Environment) by default.
+
+Their GPU process renders into a Metal layer whose view is in no Cocoa window (the
+Windows window belongs to the browser process, see patch 0007). Apple's HUD crashes the
+main thread for such a layer: a block dispatched on the main queue jumps to address 0.
+A plain Cocoa program reproduces it without Wine (layer-backed view that never enters a
+window, drawables presented from a background thread). Under Wine the signal handler of
+that thread never returns, every OnMainThread() call then waits forever, and the GPU
+process blocks in its next DXGISwapChain creation.
+
+Such layers are now opted out of the HUD with the per-layer property Apple documents
+(developerHUDProperties, "mode" "none"). The HUD could not be drawn there anyway; layers
+of real windows, i.e. games, keep it.
+
+
+--- a/dlls/winemac.drv/macdrv_cocoa.h
++++ b/dlls/winemac.drv/macdrv_cocoa.h
+@@ -616,5 +616,6 @@
+ /* engine-packager: rendering into a window owned by another process */
+ extern unsigned int macdrv_view_export_remote_layer(macdrv_view v);
+ extern void macdrv_view_set_remote_layer(macdrv_view v, unsigned int context_id);
++extern void macdrv_view_set_windowless(macdrv_view v);
+ 
+ #endif  /* __WINE_MACDRV_COCOA_H */
+--- a/dlls/winemac.drv/cocoa_window.m
++++ b/dlls/winemac.drv/cocoa_window.m
+@@ -4036,8 +4036,31 @@
+ 
+ static char remote_layer_context_key;
+ static char remote_layer_host_key;
++static char windowless_view_key;
+ static void attach_metal_layer_to_remote_context(WineContentView* view, WineMetalView* metalView);
++
++/* engine-packager: the view will never be in a Cocoa window of this process (its
++ * Windows window belongs to another process). */
++void macdrv_view_set_windowless(macdrv_view v)
++{
++    objc_setAssociatedObject((WineContentView*)v, &windowless_view_key, @YES, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
++}
+ 
++/* engine-packager: Apple's Metal Performance HUD (MTL_HUD_ENABLED=1) crashes the main
++ * thread, a dispatched block jumping to address 0, as soon as a layer whose view is
++ * in no window presents. A plain Cocoa program reproduces it, without Wine. Under
++ * Wine the signal handler then never returns, every OnMainThread() call waits forever
++ * and the process freezes. The HUD has nowhere to be drawn for such a layer anyway,
++ * so opt it out with the per-layer property Apple documents for this ("mode" "none");
++ * layers of real windows keep the HUD. */
++static void hide_metal_hud(WineMetalView* metalView)
++{
++    CALayer* layer = [metalView layer];
++
++    if ([layer respondsToSelector:@selector(setDeveloperHUDProperties:)])
++        [layer performSelector:@selector(setDeveloperHUDProperties:) withObject:@{ @"mode": @"none" }];
++}
++
+ macdrv_metal_view macdrv_view_create_metal_view(macdrv_view v, macdrv_metal_device d)
+ {
+     id<MTLDevice> device = (id<MTLDevice>)d;
+@@ -4046,6 +4069,8 @@
+ 
+     OnMainThread(^{
+         metalView = [view newMetalViewWithDevice:device];
++        if (objc_getAssociatedObject(view, &windowless_view_key))
++            hide_metal_hud(metalView);
+         attach_metal_layer_to_remote_context(view, metalView);
+     });
+ 
+--- a/dlls/winemac.drv/d3dmetal.c
++++ b/dlls/winemac.drv/d3dmetal.c
+@@ -137,8 +137,11 @@
+          * owner to display it (see macdrv_view_export_remote_layer). */
+         if (NtUserGetWindowThread(hwnd, &pid) && pid != GetCurrentProcessId())
+         {
+-            unsigned int context_id = macdrv_view_export_remote_layer(client_surface->cocoa_view);
++            unsigned int context_id;
+ 
++            macdrv_view_set_windowless(client_surface->cocoa_view);
++            context_id = macdrv_view_export_remote_layer(client_surface->cocoa_view);
++
+             TRACE("window %p of process %04x: remote layer context %#x\n", hwnd, (unsigned int)pid, context_id);
+             if (context_id) NtUserPostMessage(hwnd, WM_MACDRV_HOST_REMOTE_LAYER, context_id, 0);
+             else WARN("cannot publish the layer tree for window %p\n", hwnd);

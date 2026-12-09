@@ -1,0 +1,21 @@
+--- a/dlls/ntdll/unix/sync.c	2026-10-07 12:43:50
++++ b/dlls/ntdll/unix/sync.c	2026-10-07 12:43:50
+@@ -2077,9 +2077,17 @@
+  *           NtQueryDirectoryObject   (NTDLL.@)
+  */
+ NTSTATUS WINAPI NtQueryDirectoryObject( HANDLE handle, DIRECTORY_BASIC_INFORMATION *buffer,
+-                                        ULONG size, BOOLEAN single_entry, BOOLEAN restart,
++                                        ULONG size, BOOLEAN single_entry_arg, BOOLEAN restart_arg,
+                                         ULONG *context, ULONG *ret_size )
+ {
++    /* engine-packager: a Windows caller may store only the low byte of these
++     * BOOLEAN arguments (restart is passed on the stack), while clang on macOS
++     * assumes the caller extended them to 32 bits and tests the whole register.
++     * Garbage in the upper bytes then reads as "restart", the enumeration never
++     * advances and GetLogicalDrives() spins forever (Steam: WMI Win32_DiskPartition,
++     * stuck at "Logging in"). Round-trip through memory to keep only the byte. */
++    volatile BOOLEAN single_entry_byte = single_entry_arg, restart_byte = restart_arg;
++    const BOOLEAN single_entry = single_entry_byte, restart = restart_byte;
+     unsigned int status, i, count, total_len, pos, used_size, used_count, strpool_head;
+     ULONG index = restart ? 0 : *context;
+     struct directory_entry *entries;

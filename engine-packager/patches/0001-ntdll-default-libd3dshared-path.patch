@@ -1,0 +1,24 @@
+Load D3DMetal's libd3dshared.dylib from the bundled lib/external directory
+when CX_APPLEGPTK_LIBD3DSHARED_PATH is not set (CrossOver sets it from its
+launcher; standalone builds have no launcher doing that).
+
+--- a/dlls/ntdll/unix/loader.c
++++ b/dlls/ntdll/unix/loader.c
+@@ -1321,10 +1321,17 @@
+ static void init_non_native_support(void)
+ {
+     char *libd3dshared_path = getenv( "CX_APPLEGPTK_LIBD3DSHARED_PATH" );
++    char default_path[PATH_MAX];
+ 
+     register_non_native_code_region = NULL;
+     supports_non_native_code_regions = NULL;
+ 
++    if (!libd3dshared_path && ntdll_dir)
++    {
++        snprintf( default_path, sizeof(default_path), "%s/../../external/libd3dshared.dylib", ntdll_dir );
++        if (!access( default_path, F_OK )) libd3dshared_path = default_path;
++    }
++
+     if (!libd3dshared_path || !sonoma_or_later())
+         return;
+ 

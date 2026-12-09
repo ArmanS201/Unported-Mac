@@ -1,0 +1,342 @@
+Chromium and Electron applications showed a white window (Paradox Launcher, GeoGuessr).
+Their GPU process creates its D3D11 swapchain directly on the window of the browser
+process when DirectComposition is unavailable. D3DMetal then renders into a Metal layer
+that lives in the GPU process, in a view that is in no Cocoa window: only the process
+that owns the Windows window has one. Nothing was ever displayed.
+
+The rendering process now publishes its layer tree in a Core Animation context and sends
+the context id to the window's owner, which shows it through a CALayerHost in a client
+surface of its own (placed and resized by win32u like any D3D surface). This is the
+mechanism browsers use on macOS to composite the output of their GPU process. The
+published tree follows the swapchain size, the only size the rendering process knows.
+
+
+--- a/dlls/winemac.drv/macdrv.h
++++ b/dlls/winemac.drv/macdrv.h
+@@ -100,6 +100,7 @@
+ {
+     WM_MACDRV_SET_WIN_REGION = WM_WINE_FIRST_DRIVER_MSG,
+     WM_MACDRV_ACTIVATE_ON_FOLLOWING_FOCUS,
++    WM_MACDRV_HOST_REMOTE_LAYER,    /* engine-packager: wparam = id of the layer context to show in the window */
+ };
+ 
+ struct macdrv_thread_data
+@@ -197,6 +198,9 @@
+ 
+     /* CW HACK 22435 */
+     CFMutableArrayRef   d3dmetal_client_surfaces;
++
++    /* engine-packager: content rendered by another process into this window */
++    struct macdrv_client_surface *remote_layer_surface;
+ };
+ 
+ struct macdrv_client_surface
+--- a/dlls/winemac.drv/macdrv_cocoa.h
++++ b/dlls/winemac.drv/macdrv_cocoa.h
+@@ -613,5 +613,8 @@
+ extern void macdrv_client_surface_presented(const macdrv_event *event);
+ extern void *macdrv_get_view_d3dmetal_client_surface(macdrv_view v);
+ void macdrv_set_view_d3dmetal_client_surface(macdrv_view v, void *client_surface);
++/* engine-packager: rendering into a window owned by another process */
++extern unsigned int macdrv_view_export_remote_layer(macdrv_view v);
++extern void macdrv_view_set_remote_layer(macdrv_view v, unsigned int context_id);
+ 
+ #endif  /* __WINE_MACDRV_COCOA_H */
+--- a/dlls/winemac.drv/cocoa_window.m
++++ b/dlls/winemac.drv/cocoa_window.m
+@@ -25,6 +25,7 @@
+ #import <Metal/Metal.h>
+ #import <QuartzCore/QuartzCore.h>
+ #include <dlfcn.h>
++#import <objc/runtime.h>
+ 
+ #import "cocoa_window.h"
+ 
+@@ -4033,6 +4034,10 @@
+ }
+ }
+ 
++static char remote_layer_context_key;
++static char remote_layer_host_key;
++static void attach_metal_layer_to_remote_context(WineContentView* view, WineMetalView* metalView);
++
+ macdrv_metal_view macdrv_view_create_metal_view(macdrv_view v, macdrv_metal_device d)
+ {
+     id<MTLDevice> device = (id<MTLDevice>)d;
+@@ -4041,6 +4046,7 @@
+ 
+     OnMainThread(^{
+         metalView = [view newMetalViewWithDevice:device];
++        attach_metal_layer_to_remote_context(view, metalView);
+     });
+ 
+     return (macdrv_metal_view)metalView;
+@@ -4084,8 +4090,126 @@
+ 
+     if ([view isKindOfClass:[WineContentView class]])
+         [view wine_setBackingSize:backing_size];
++}
++
++/* engine-packager: rendering into a window owned by another process.
++ *
++ * A Windows process may create a D3D swapchain on a window that belongs to
++ * another process (Chromium's GPU process does, on the browser process' window,
++ * when DirectComposition is unavailable). The Metal layer then lives in the
++ * rendering process, but only the owning process has a Cocoa window to show it
++ * in. Core Animation can show a layer tree of one process inside a layer of
++ * another: the renderer publishes its tree in a CAContext and the owner
++ * displays it with a CALayerHost carrying that context's id. This is how
++ * browsers composite their GPU process' output on macOS.
++ */
++@interface CAContext : NSObject
+++ (id) contextWithCGSConnection:(uint32_t)connection options:(NSDictionary*)options;
++@property (readonly) uint32_t contextId;
++@property (retain) CALayer* layer;
++@end
++
++@interface CALayerHost : CALayer
++@property uint32_t contextId;
++@end
++
++extern uint32_t CGSMainConnectionID(void);
++
++
++/***********************************************************************
++ *              macdrv_view_export_remote_layer
++ *
++ * Publish the layer tree of a view that is in no window, so that another
++ * process can display it.  Returns the id to pass to
++ * macdrv_view_set_remote_layer() in that process, 0 on failure.
++ */
++unsigned int macdrv_view_export_remote_layer(macdrv_view v)
++{
++    WineContentView* view = (WineContentView*)v;
++    __block uint32_t contextId = 0;
++
++    OnMainThread(^{
++        Class contextClass = NSClassFromString(@"CAContext");
++        CAContext* context = objc_getAssociatedObject(view, &remote_layer_context_key);
++
++        if (!context && [contextClass respondsToSelector:@selector(contextWithCGSConnection:options:)])
++        {
++            NSSize size = [view frame].size;
++            CALayer* root = [CALayer layer];
++
++            /* The tree is positioned relative to the origin of the layer that hosts it. */
++            root.anchorPoint = CGPointZero;
++            root.frame = CGRectMake(0, 0, size.width, size.height);
++            context = [contextClass contextWithCGSConnection:CGSMainConnectionID() options:@{}];
++            [root setValue:@YES forKey:@"wineRemoteLayerRoot"];
++            [context setLayer:root];
++            if (context)
++                objc_setAssociatedObject(view, &remote_layer_context_key, context, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
++        }
++        contextId = [context contextId];
++        [CATransaction flush];
++    });
++
++    return contextId;
+ }
+ 
++/* AppKit only builds the layer tree of views that are in a window, and the
++ * published view is in none: put the Metal layer in the published tree by hand. */
++static void attach_metal_layer_to_remote_context(WineContentView* view, WineMetalView* metalView)
++{
++    CAContext* context = objc_getAssociatedObject(view, &remote_layer_context_key);
++    CALayer* root = [context layer];
++    CALayer* layer = [metalView layer];
++
++    if (!root || !layer || [layer superlayer] == root) return;
++
++    [CATransaction begin];
++    [CATransaction setDisableActions:YES];
++    [layer removeFromSuperlayer];
++    layer.anchorPoint = CGPointZero;
++    layer.frame = root.bounds;
++    layer.autoresizingMask = kCALayerWidthSizable | kCALayerHeightSizable;
++    [root addSublayer:layer];
++    [CATransaction commit];
++    [CATransaction flush];
++}
++
++/***********************************************************************
++ *              macdrv_view_set_remote_layer
++ *
++ * Display in a view the layer tree another process published with
++ * macdrv_view_export_remote_layer().  A context id of 0 removes it.
++ */
++void macdrv_view_set_remote_layer(macdrv_view v, unsigned int context_id)
++{
++    WineContentView* view = (WineContentView*)v;
++
++    OnMainThreadAsync(^{
++        CALayerHost* host = objc_getAssociatedObject(view, &remote_layer_host_key);
++
++        if (!context_id)
++        {
++            [host removeFromSuperlayer];
++            objc_setAssociatedObject(view, &remote_layer_host_key, nil, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
++            return;
++        }
++
++        if (!host)
++        {
++            Class hostClass = NSClassFromString(@"CALayerHost");
++            if (!hostClass) return;
++
++            host = [[[hostClass alloc] init] autorelease];
++            host.anchorPoint = CGPointZero;
++            host.position = CGPointZero;
++            [[view layer] addSublayer:host];
++            objc_setAssociatedObject(view, &remote_layer_host_key, host, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
++        }
++        host.contextId = context_id;
++        [(WineWindow*)[view window] windowDidDrawContent];
++    });
++}
++
+ /* CW HACK 22435 */
+ void *macdrv_get_view_d3dmetal_client_surface(macdrv_view v)
+ {
+--- a/dlls/winemac.drv/d3dmetal.c
++++ b/dlls/winemac.drv/d3dmetal.c
+@@ -121,6 +121,7 @@
+          * The surface is kept alive for the process lifetime, like the swapchain. */
+         static CFMutableArrayRef orphan_surfaces;
+         RECT rect;
++        DWORD pid = 0;
+ 
+         if (!client_surface) return NULL;
+         macdrv_set_view_d3dmetal_client_surface(client_surface->cocoa_view, &client_surface->client);
+@@ -131,6 +132,18 @@
+         }
+         CFArrayAppendValue(orphan_surfaces, client_surface);
+ 
++        /* The window belongs to another process: only that process has a Cocoa
++         * window to show the Metal layer in. Publish the layer tree and ask the
++         * owner to display it (see macdrv_view_export_remote_layer). */
++        if (NtUserGetWindowThread(hwnd, &pid) && pid != GetCurrentProcessId())
++        {
++            unsigned int context_id = macdrv_view_export_remote_layer(client_surface->cocoa_view);
++
++            TRACE("window %p of process %04x: remote layer context %#x\n", hwnd, (unsigned int)pid, context_id);
++            if (context_id) NtUserPostMessage(hwnd, WM_MACDRV_HOST_REMOTE_LAYER, context_id, 0);
++            else WARN("cannot publish the layer tree for window %p\n", hwnd);
++        }
++
+         d3dm_data = calloc(1, sizeof(*d3dm_data));
+         d3dm_data->hwnd = hwnd;
+         d3dm_data->cocoa_window = macdrv_get_cocoa_window(NtUserGetAncestor(hwnd, GA_ROOT), FALSE);
+--- a/dlls/winemac.drv/d3dmetal_objc.h
++++ b/dlls/winemac.drv/d3dmetal_objc.h
+@@ -23,7 +23,12 @@
+ #import <QuartzCore/QuartzCore.h>
+ 
+ @interface WineMetalLayer : CAMetalLayer
++{
++    CGSize _remoteRootSize;   /* engine-packager: last size given to the remote layer root */
++}
+ 
++- (void) syncRemoteRootSize;
++
+ @end
+ 
+ #endif
+--- a/dlls/winemac.drv/d3dmetal_objc.m
++++ b/dlls/winemac.drv/d3dmetal_objc.m
+@@ -67,9 +67,34 @@
+             }
+         }
+ 
++        [self syncRemoteRootSize];
+         return [super nextDrawable];
+     }
+ 
++    /* engine-packager: when this layer is shown by another process (see
++     * macdrv_view_export_remote_layer), nothing tells this process that the
++     * window was resized: the view is in no window. The swapchain is the
++     * reference, it is resized by the application that renders into it. */
++    - (void) syncRemoteRootSize
++    {
++        CALayer* root = self.superlayer;
++        CGSize drawable = self.drawableSize;
++        CGFloat scale = self.contentsScale > 0 ? self.contentsScale : 1;
++        CGSize size = CGSizeMake(drawable.width / scale, drawable.height / scale);
++
++        if (![[root valueForKey:@"wineRemoteLayerRoot"] boolValue]) return;
++        if (drawable.width < 1 || drawable.height < 1 || CGSizeEqualToSize(size, _remoteRootSize)) return;
++        _remoteRootSize = size;
++
++        dispatch_async(dispatch_get_main_queue(), ^{
++            [CATransaction begin];
++            [CATransaction setDisableActions:YES];
++            root.bounds = CGRectMake(0, 0, size.width, size.height);
++            self.frame = root.bounds;
++            [CATransaction commit];
++        });
++    }
++
+ @end
+ 
+ #endif
+--- a/dlls/winemac.drv/window.c
++++ b/dlls/winemac.drv/window.c
+@@ -1335,6 +1335,7 @@
+ 
+     /* CW HACK 22435 */
+     if (data->d3dmetal_client_surfaces) CFRelease(data->d3dmetal_client_surfaces);
++    if (data->remote_layer_surface) client_surface_release(&data->remote_layer_surface->client);
+ 
+     CFDictionaryRemoveValue(win_datas, hwnd);
+     release_win_data(data);
+@@ -1598,6 +1599,40 @@
+ /**********************************************************************
+  *              WindowMessage   (MACDRV.@)
+  */
++/* engine-packager: show in one of our windows what another process renders into it.
++ * The other process published its layer tree and sent us the context id (see
++ * macdrv_view_export_remote_layer). It is displayed through a client surface of
++ * our own, which win32u keeps placed over the window's client area like any
++ * other D3D/GL/Vulkan surface. A new context replaces the previous one (the
++ * renderer recreated its swapchain, or was restarted). */
++static void host_remote_layer(HWND hwnd, unsigned int context_id)
++{
++    struct macdrv_client_surface *surface, *old;
++    struct macdrv_win_data *data;
++
++    TRACE("hwnd %p context %#x\n", hwnd, context_id);
++
++    /* as in d3dmetal.c, the client surface must be created before taking the window data */
++    if (!context_id || !(surface = macdrv_client_surface_create(hwnd))) return;
++
++    if (!(data = get_win_data(hwnd)))
++    {
++        client_surface_release(&surface->client);
++        return;
++    }
++    old = data->remote_layer_surface;
++    data->remote_layer_surface = surface;
++    macdrv_view_set_remote_layer(surface->cocoa_view, context_id);
++    release_win_data(data);
++
++    if (old)
++    {
++        macdrv_view_set_remote_layer(old->cocoa_view, 0);
++        client_surface_release(&old->client);
++    }
++}
++
++
+ LRESULT macdrv_WindowMessage(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
+ {
+     struct macdrv_win_data *data;
+@@ -1617,6 +1652,9 @@
+         activate_on_following_focus();
+         TRACE("WM_MACDRV_ACTIVATE_ON_FOLLOWING_FOCUS time %u\n", activate_on_focus_time);
+         return 0;
++    case WM_MACDRV_HOST_REMOTE_LAYER:
++        host_remote_layer(hwnd, (unsigned int)wp);
++        return 0;
+     }
+ 
+     FIXME("unrecognized window msg %x hwnd %p wp %lx lp %lx\n", msg, hwnd, (unsigned long)wp, lp);
