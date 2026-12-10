@@ -105,7 +105,7 @@ cd engine-packager
 
 `verify.sh` must end with `ALL CHECKS PASSED`. The first build takes about 15 minutes,
 plus the downloads. Then install it with `./install-in-app.sh` (Unported closed). If the app
-can't reach the releases, its welcome screen also offers *Utiliser mon propre moteur…* to
+can't reach the releases, its welcome screen also offers *Use My Own Engine…* to
 pick `engine-packager/out/game-porting-toolkit-<version>.tar.xz`.
 
 </details>

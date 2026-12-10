@@ -22,7 +22,7 @@ It is the engine of the Unported app (`app/` folder of this repository).
    ```
    It must end with `ALL CHECKS PASSED`.
 5. **Install into Unported**, either from the app's welcome screen when it can't reach the
-   releases (*Utiliser mon propre moteur…*, then pick the archive in `out/`), or with:
+   releases (*Use My Own Engine…*, then pick the archive in `out/`), or with:
    ```
    ./install-in-app.sh
    ```
