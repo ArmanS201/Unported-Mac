@@ -63,12 +63,11 @@ If you are not sure whether something is acceptable, open an issue and ask first
 - Write interface text in English in the Swift code. SwiftUI literals (`Text("…")`,
   `Button("…")`, …) are localized automatically; any other text shown to the user goes
   through `String(localized: "…")`.
-- Translations live in `app/Resources/<language>.lproj/Localizable.strings`, keyed by the
-  English text (French is in `fr.lproj`). When you add or change a text, you can add or
-  update its translations, keeping the same placeholders (`%@`, `%lld`). This is optional:
-  a text with no translation is shown in English.
-- Translations into other languages are welcome: add a `<language>.lproj` folder with a
-  `Localizable.strings` and an `InfoPlist.strings`, like `fr.lproj`.
+- The app always ships in English and French. The French translation lives in
+  `app/Resources/fr.lproj/Localizable.strings`, keyed by the English text. When you add or
+  change a text, add or update its French line, keeping the same placeholders (`%@`,
+  `%lld`). If you don't speak French, say so in the pull request and the maintainers will
+  add it before merging.
 - Diagnostic logs (`NSLog`) stay in English only.
 
 ### Pull requests
