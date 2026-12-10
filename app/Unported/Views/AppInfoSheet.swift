@@ -13,7 +13,6 @@ struct AppInfoSheet: View {
 
     private static let dateFormatter: DateFormatter = {
         let f = DateFormatter()
-        f.locale = Locale(identifier: "fr_FR")
         f.dateStyle = .medium
         f.timeStyle = .short
         return f
@@ -27,27 +26,27 @@ struct AppInfoSheet: View {
                 VStack(alignment: .leading, spacing: 14) {
                     logoRow
                     if !app.isSteamGame, app.exePath.isEmpty == false {
-                        row("Chemin", value: app.exePath, mono: true, reveal: app.exeURL)
+                        row("Path", value: app.exePath, mono: true, reveal: app.exeURL)
                     }
-                    row("Taille", value: app.sizeString ?? "—")
+                    row("Size", value: app.sizeString ?? "—")
                     row("Type", value: typeLabel)
-                    row("Moteur", value: engineLabel)
+                    row("Engine", value: engineLabel)
                     if app.needsEmulator, let emu = app.emulatorPath {
-                        row("Émulateur", value: emu, mono: true,
+                        row("Emulator", value: emu, mono: true,
                             reveal: app.emulatorIsNative ? URL(fileURLWithPath: emu) : nil)
                     }
                     if let appID = app.steamAppID {
-                        row("App ID Steam", value: appID)
+                        row("Steam App ID", value: appID)
                     }
                     if usesWine {
-                        row("Préfixe Wine", value: app.prefixName, mono: true, open: prefixURL)
+                        row("Wine Prefix", value: app.prefixName, mono: true, open: prefixURL)
                     }
                     if app.platform == .windows {
-                        row("Rendu", value: app.compatibilityRenderer ? "WineD3D (compatibilité)" : "D3DMetal")
-                        row("Bureau virtuel", value: app.virtualDesktop ? "Oui · \(app.virtualDesktopResolution)" : "Non")
+                        row("Renderer", value: app.compatibilityRenderer ? String(localized: "WineD3D (compatibility)") : "D3DMetal")
+                        row("Virtual Desktop", value: app.virtualDesktop ? String(localized: "Yes · \(app.virtualDesktopResolution)") : String(localized: "No"))
                     }
-                    row("Ajouté le", value: Self.dateFormatter.string(from: app.addedDate))
-                    row("Dernier lancement", value: lastUsed)
+                    row("Added", value: Self.dateFormatter.string(from: app.addedDate))
+                    row("Last Launched", value: lastUsed)
                 }
                 .padding(.bottom, 4)
             }
@@ -78,7 +77,7 @@ struct AppInfoSheet: View {
             AppIconView(app: app, artwork: artwork, size: 52)
             VStack(alignment: .leading, spacing: 2) {
                 Text(app.name).font(.system(size: 18, weight: .semibold))
-                Text("Informations").font(.system(size: 12)).foregroundStyle(Theme.textSecondary)
+                Text("Information").font(.system(size: 12)).foregroundStyle(Theme.textSecondary)
             }
             Spacer()
         }
@@ -87,7 +86,7 @@ struct AppInfoSheet: View {
     private var footer: some View {
         HStack {
             Spacer()
-            Button("Fermer", action: onClose).buttonStyle(.borderedProminent).tint(Theme.accent)
+            Button("Close", action: onClose).buttonStyle(.borderedProminent).tint(Theme.accent)
                 .keyboardShortcut(.cancelAction)
         }
         .padding(.top, 16)
@@ -105,12 +104,12 @@ struct AppInfoSheet: View {
                 .frame(width: 130, alignment: .leading)
             Spacer()
             if app.artworkPath != nil {
-                Button("Réinitialiser") {
+                Button("Reset") {
                     library.setArtworkPath(app, nil)
                 }
                 .buttonStyle(.bordered)
             }
-            Button(app.artworkPath == nil ? "Choisir un logo…" : "Changer…") {
+            Button(app.artworkPath == nil ? "Choose a Logo…" : "Change…") {
                 chooseLogo()
             }
             .buttonStyle(.borderedProminent)
@@ -125,14 +124,14 @@ struct AppInfoSheet: View {
         panel.canChooseDirectories = false
         panel.allowsMultipleSelection = false
         panel.allowedContentTypes = [.png, .jpeg]
-        panel.prompt = "Choisir"
+        panel.prompt = String(localized: "Choose")
         guard panel.runModal() == .OK, let url = panel.url else { return }
         library.setArtworkPath(app, url.path)
     }
 
     /// One label/value line, with optional monospaced value and a Finder action.
     @ViewBuilder
-    private func row(_ label: String, value: String, mono: Bool = false,
+    private func row(_ label: LocalizedStringKey, value: String, mono: Bool = false,
                      reveal: URL? = nil, open: URL? = nil) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 12) {
             Text(label)
@@ -149,14 +148,14 @@ struct AppInfoSheet: View {
                     NSWorkspace.shared.activateFileViewerSelecting([reveal])
                 } label: { Image(systemName: "magnifyingglass") }
                     .buttonStyle(.borderless)
-                    .help("Révéler dans le Finder")
+                    .help("Show in Finder")
             } else if let open {
                 Button {
                     try? FileManager.default.createDirectory(at: open, withIntermediateDirectories: true)
                     NSWorkspace.shared.open(open)
                 } label: { Image(systemName: "folder") }
                     .buttonStyle(.borderless)
-                    .help("Ouvrir le dossier")
+                    .help("Open Folder")
             }
         }
     }
@@ -175,11 +174,11 @@ struct AppInfoSheet: View {
     }
 
     private var typeLabel: String {
-        if app.isSteamGame { return "Jeu Steam" }
+        if app.isSteamGame { return String(localized: "Steam game") }
         switch app.platform {
-        case .windows:        return app.category == .tool ? "Outil Windows" : "Jeu Windows"
-        case .console:        return "Jeu console (émulé)"
-        case .nintendoSwitch: return "Jeu Nintendo Switch"
+        case .windows:        return app.category == .tool ? String(localized: "Windows tool") : String(localized: "Windows game")
+        case .console:        return String(localized: "Console game (emulated)")
+        case .nintendoSwitch: return String(localized: "Nintendo Switch game")
         }
     }
 
@@ -189,13 +188,13 @@ struct AppInfoSheet: View {
         case .windows:
             return app.compatibilityRenderer ? "Wine · WineD3D" : "Wine · D3DMetal"
         case .console, .nintendoSwitch:
-            guard let emu = app.emulatorPath else { return "Émulateur intégré (libretro)" }
-            return app.emulatorIsNative ? "Émulateur natif macOS"
-                                        : "Émulateur Windows (\(URL(fileURLWithPath: emu).lastPathComponent))"
+            guard let emu = app.emulatorPath else { return String(localized: "Built-in emulator (libretro)") }
+            return app.emulatorIsNative ? String(localized: "Native macOS emulator")
+                                        : String(localized: "Windows emulator (\(URL(fileURLWithPath: emu).lastPathComponent))")
         }
     }
 
     private var lastUsed: String {
-        app.lastUsedDate.map(Self.dateFormatter.string(from:)) ?? "Jamais lancé"
+        app.lastUsedDate.map(Self.dateFormatter.string(from:)) ?? String(localized: "Never launched")
     }
 }

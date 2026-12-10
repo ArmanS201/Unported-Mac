@@ -12,10 +12,14 @@ enum SteamClientAction: Equatable {
 
     init(isRunning: Bool) { self = isRunning ? .show : .launch }
 
-    /// "Lancer Steam" / "Afficher Steam", with " (Windows)" for the Wine client.
+    /// "Launch Steam" / "Show Steam", with " (Windows)" for the Wine client.
     func title(windowsClient: Bool) -> String {
-        let base = self == .launch ? "Lancer Steam" : "Afficher Steam"
-        return windowsClient ? base + " (Windows)" : base
+        switch (self, windowsClient) {
+        case (.launch, false): String(localized: "Launch Steam")
+        case (.show, false):   String(localized: "Show Steam")
+        case (.launch, true):  String(localized: "Launch Steam (Windows)")
+        case (.show, true):    String(localized: "Show Steam (Windows)")
+        }
     }
 
     var systemImage: String { self == .launch ? "play.fill" : "macwindow" }

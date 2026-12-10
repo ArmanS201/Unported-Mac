@@ -57,7 +57,7 @@ final class MoltenVKManager {
                 try await URLSession.shared.download(from: Self.releaseURL)
             }
             if let http = response as? HTTPURLResponse, !(200...299).contains(http.statusCode) {
-                throw MVKError(text: "Téléchargement de MoltenVK impossible (HTTP \(http.statusCode)).")
+                throw MVKError(text: String(localized: "Could not download MoltenVK (HTTP \(http.statusCode))."))
             }
             try? FileManager.default.removeItem(at: tmp)
             try FileManager.default.moveItem(at: downloaded, to: tmp)
@@ -66,17 +66,17 @@ final class MoltenVKManager {
             phase = .extracting
             try await extractDylib(from: tmp)
             guard Self.isInstalled else {
-                throw MVKError(text: "libMoltenVK.dylib introuvable après extraction.")
+                throw MVKError(text: String(localized: "libMoltenVK.dylib not found after extraction."))
             }
             // Graduated code-signature gate: refuse a *tampered* signature, allow
             // signed/unsigned (TOFU pin below tracks later changes). The dylib is
             // loaded into our own address space, so this runs before we trust it.
             let verdict = await CodeSigning.verifyDylib(at: Self.dylibURL)
             if verdict.shouldRefuse {
-                throw MVKError(text: "MoltenVK : signature de code invalide (binaire potentiellement altéré) — installation refusée (sécurité).")
+                throw MVKError(text: String(localized: "MoltenVK: invalid code signature (the binary may have been tampered with). Installation refused (security)."))
             }
             if verdict != .notarized {
-                NSLog("MoltenVKManager: MoltenVK non notarisé (\(verdict)) — autorisé, intégrité suivie par empreinte SHA-256.")
+                NSLog("MoltenVKManager: MoltenVK not notarized (\(verdict)), allowed; integrity tracked by SHA-256 digest.")
             }
             // Record/verify the integrity pin BEFORE stripping quarantine: anchor
             // trust on its bytes first, then dequarantine so dlopen will accept it.
@@ -133,11 +133,11 @@ final class MoltenVKManager {
     /// pin is keyed by version so a deliberate version bump re-pins cleanly.
     private func verifyOrPin() async throws {
         guard let hash = await sha256OfDylib() else {
-            throw MVKError(text: "Impossible de vérifier l'intégrité de MoltenVK.")
+            throw MVKError(text: String(localized: "Could not verify the integrity of MoltenVK."))
         }
         if let pinned = Self.pinnedHash {
             guard hash == pinned else {
-                throw MVKError(text: "MoltenVK : empreinte non conforme au pin connu — chargement refusé (sécurité).")
+                throw MVKError(text: String(localized: "MoltenVK: digest does not match the known pin. Loading refused (security)."))
             }
             return
         }
@@ -145,7 +145,7 @@ final class MoltenVKManager {
         let key = Self.version
         if let known = pins[key] {
             guard hash == known else {
-                throw MVKError(text: "MoltenVK : le binaire a changé depuis son installation (sécurité). Supprimez le dossier MoltenVK pour le réinstaller proprement.")
+                throw MVKError(text: String(localized: "MoltenVK: the binary has changed since it was installed (security). Delete the MoltenVK folder to reinstall it cleanly."))
             }
         } else {
             pins[key] = hash          // trust on first use
@@ -169,11 +169,11 @@ final class MoltenVKManager {
             try p.run(); p.waitUntilExit()
             return p.terminationStatus
         }.value
-        guard status == 0 else { throw MVKError(text: "Échec de l'extraction (tar code \(status)).") }
+        guard status == 0 else { throw MVKError(text: String(localized: "Extraction failed (tar code \(status)).")) }
 
         // Locate libMoltenVK.dylib in the extracted tree and copy it into place.
         guard let found = locateDylib(in: scratch) else {
-            throw MVKError(text: "libMoltenVK.dylib absent de l'archive MoltenVK.")
+            throw MVKError(text: String(localized: "libMoltenVK.dylib is missing from the MoltenVK archive."))
         }
         try FileManager.default.createDirectory(at: Self.installDir, withIntermediateDirectories: true)
         try? FileManager.default.removeItem(at: Self.dylibURL)

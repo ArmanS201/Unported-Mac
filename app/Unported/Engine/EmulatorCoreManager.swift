@@ -258,7 +258,7 @@ final class EmulatorCoreManager {
                                    expectedName: spec.dylibName)
 
             guard Self.isInstalled(spec) else {
-                throw CoreError(text: "\(spec.displayName) introuvable après l'extraction.")
+                throw CoreError(text: String(localized: "\(spec.displayName) not found after extraction."))
             }
             // Graduated code-signature gate (parity with MoltenVK / the native
             // emulators): refuse only a *tampered* signature; an unsigned nightly
@@ -268,7 +268,7 @@ final class EmulatorCoreManager {
             // own process.
             let verdict = await CodeSigning.verifyDylib(at: Self.dylibURL(for: spec))
             if verdict.shouldRefuse {
-                throw CoreError(text: "\(spec.displayName) : signature de code invalide (binaire potentiellement altéré) — chargement refusé (sécurité).")
+                throw CoreError(text: String(localized: "\(spec.displayName): invalid code signature (the binary may have been tampered with). Loading refused (security)."))
             }
             // URLSession marks every downloaded file with com.apple.quarantine.
             // dlopen will refuse a quarantined unsigned dylib at first launch,
@@ -321,16 +321,16 @@ final class EmulatorCoreManager {
     /// Enforce the pinned hash, or record/verify the trust-on-first-use pin.
     private func verifyOrPin(_ spec: LibretroCoreSpec) async throws {
         guard let hash = await sha256OfDylib(spec) else {
-            throw CoreError(text: "Impossible de vérifier l'intégrité de \(spec.displayName).")
+            throw CoreError(text: String(localized: "Could not verify the integrity of \(spec.displayName)."))
         }
         var pins = Self.loadPins()
         if let pinned = spec.pinnedHash {
             guard hash == pinned else {
-                throw CoreError(text: "\(spec.displayName) : empreinte non conforme au pin connu — chargement refusé (sécurité).")
+                throw CoreError(text: String(localized: "\(spec.displayName): digest does not match the known pin. Loading refused (security)."))
             }
         } else if let known = pins[spec.id] {
             guard hash == known else {
-                throw CoreError(text: "\(spec.displayName) : le binaire a changé depuis son installation (sécurité). Supprimez le core pour le réinstaller proprement.")
+                throw CoreError(text: String(localized: "\(spec.displayName): the binary has changed since it was installed (security). Delete the core to reinstall it cleanly."))
             }
         } else {
             pins[spec.id] = hash          // trust on first use
@@ -355,7 +355,7 @@ final class EmulatorCoreManager {
         }
         // The stream ends without an event only when this task was cancelled.
         session.invalidateAndCancel()
-        throw CoreError(text: "Téléchargement interrompu.")
+        throw CoreError(text: String(localized: "Download interrupted."))
     }
 
     /// Unzip a single .dylib out of the libretro archive into `dir`. The archive
@@ -384,7 +384,7 @@ final class EmulatorCoreManager {
             try p.run(); p.waitUntilExit()
             return p.terminationStatus
         }.value
-        guard status == 0 else { throw CoreError(text: "Échec de l'extraction (unzip code \(status)).") }
+        guard status == 0 else { throw CoreError(text: String(localized: "Extraction failed (unzip code \(status)).")) }
         // Some libretro builds nest the dylib in a subfolder — flatten it.
         let target = dir.appendingPathComponent(expectedName)
         let dirCopy = dir
@@ -432,7 +432,7 @@ private final class DownloadDelegate: NSObject, URLSessionDownloadDelegate, @unc
                     didFinishDownloadingTo location: URL) {
         // A 404/5xx body (an HTML error page) must not be installed as the file.
         if let http = downloadTask.response as? HTTPURLResponse, !(200...299).contains(http.statusCode) {
-            continuation.yield(.failed("Téléchargement refusé (HTTP \(http.statusCode))."))
+            continuation.yield(.failed(String(localized: "Download refused (HTTP \(http.statusCode)).")))
             return
         }
         do {

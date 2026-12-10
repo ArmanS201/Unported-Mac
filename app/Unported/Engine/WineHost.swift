@@ -2,7 +2,7 @@
 
 import Foundation
 
-/// Makes every Wine process count as Unported for macOS (Temps d'écran, limits and their
+/// Makes every Wine process count as Unported for macOS (Screen Time, limits and their
 /// extensions), instead of one unknown app per `.exe`.
 ///
 /// Why: macOS (Screen Time included) identifies an app by the bundle its executable

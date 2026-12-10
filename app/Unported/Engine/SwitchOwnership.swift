@@ -21,22 +21,19 @@ enum SwitchOwnership {
     }
 
     static func title(count: Int) -> String {
-        count == 1 ? "Ajouter ce jeu Switch ?" : "Ajouter ces \(count) jeux Switch ?"
+        count == 1 ? String(localized: "Add this Switch game?") : String(localized: "Add these \(count) Switch games?")
     }
 
     static func message(names: [String]) -> String {
-        let what = names.count == 1 ? "« \(names[0]) »\n\n" : ""
-        return what
-            + "Ajoutez uniquement des jeux que vous possédez : la copie de votre propre cartouche, "
-            + "ou d'un jeu acheté sur l'eShop, faite depuis votre console. Une copie téléchargée "
-            + "n'est pas autorisée, même si vous possédez le jeu."
+        let what = names.count == 1 ? String(localized: "“\(names[0])”") + "\n\n" : ""
+        return what + String(localized: "Only add games you own: a copy of your own cartridge, or of a game bought on the eShop, made from your console. A downloaded copy is not allowed, even if you own the game.")
     }
 
     static func confirmLabel(count: Int) -> String {
-        count == 1 ? "C'est une copie d'un jeu que je possède" : "Ce sont des copies de jeux que je possède"
+        count == 1 ? String(localized: "It’s a copy of a game I own") : String(localized: "They’re copies of games I own")
     }
 
     static func refuseLabel(count: Int) -> String {
-        count == 1 ? "Ne pas l'ajouter" : "Ne pas les ajouter"
+        count == 1 ? String(localized: "Don’t Add It") : String(localized: "Don’t Add Them")
     }
 }

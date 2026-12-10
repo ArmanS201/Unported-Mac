@@ -23,13 +23,6 @@ enum RetroSaveImport {
         /// so a state from another emulator is very likely to be rejected. We
         /// still import it (some frontends share libretro cores) but warn.
         case saveState
-
-        var label: String {
-            switch self {
-            case .saveRAM:   "sauvegarde du jeu"
-            case .saveState: "sauvegarde instantanée (save-state)"
-            }
-        }
     }
 
     /// Extensions we treat as raw save RAM. Covers the common per-system names:
@@ -54,17 +47,15 @@ enum RetroSaveImport {
         var errorDescription: String? {
             switch self {
             case .notRetroGame:
-                "Cette entrée n'est pas un jeu rétro émulé."
+                String(localized: "This entry is not an emulated retro game.")
             case .unknownCore(let ext):
-                "Aucun cœur d'émulation ne gère l'extension « .\(ext) » de cette ROM."
+                String(localized: "No emulation core handles this ROM's “.\(ext)” extension.")
             case .unrecognizedFormat(let ext):
-                "Format de sauvegarde non reconnu (« .\(ext) »). "
-                + "Formats acceptés : .srm, .sav, .state, .oesavestate…"
+                String(localized: "Unrecognized save format (“.\(ext)”). Accepted formats: .srm, .sav, .state, .oesavestate…")
             case .emptyPayload:
-                "Le fichier de sauvegarde est vide ou illisible."
+                String(localized: "The save file is empty or unreadable.")
             case .gameRunning:
-                "Arrête d'abord le jeu : il réécrit sa sauvegarde en quittant, "
-                + "ce qui écraserait l'import."
+                String(localized: "Quit the game first: it rewrites its save when it quits, which would overwrite the import.")
             }
         }
     }

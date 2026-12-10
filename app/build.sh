@@ -55,6 +55,12 @@ mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$BIN" "$APP/Contents/MacOS/Unported"
 cp Info.plist "$APP/Contents/Info.plist"
 
+# Localizations: English is the source language (Info.plist and the Swift strings),
+# fr.lproj holds the French translation. macOS picks one from the user's languages.
+for LPROJ in Resources/*.lproj; do
+  [ -d "$LPROJ" ] && cp -R "$LPROJ" "$APP/Contents/Resources/"
+done
+
 ICON_SRC="Resources/AppIcon.png"
 ICON_COMPOSER="Resources/AppIcon.icon"
 if [ -d "$ICON_COMPOSER" ]; then
@@ -110,7 +116,7 @@ if [ -n "${UNPORTED_SIGN_IDENTITY:-}" ]; then
     "$APP"
   codesign --verify --strict --deep "$APP"
 else
-  echo "▸ Ad-hoc signing (local only — ne sera pas ouvrable sur un autre Mac)…"
+  echo "▸ Ad-hoc signing (local only: the app will not open on another Mac)…"
   codesign --force --sign - --timestamp=none "$APP" >/dev/null 2>&1 || true
 fi
 

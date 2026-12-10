@@ -9,7 +9,7 @@ import AppKit
 ///
 /// Source today: a Steam game's locally-cached library capsule
 /// (`…/Steam/appcache/librarycache/<appid>/library_600x900.jpg`). Switch ROM icons need
-/// decrypting the ROM with the user's keys (à la Astris/LibHac) — tracked separately;
+/// decrypting the ROM with the user's keys (like Astris/LibHac do) — tracked separately;
 /// those tiles fall back to the initials squircle until then.
 @MainActor
 enum TileArtwork {
@@ -137,7 +137,7 @@ struct AppTileView: View {
                         .foregroundStyle(Theme.textPrimary)
                         .lineLimit(1)
                     if isRunning {
-                        Text("En cours d'utilisation…")
+                        Text("In use…")
                             .font(.system(size: 11, weight: .medium))
                             .foregroundStyle(Theme.success)
                             .lineLimit(1)
@@ -175,14 +175,14 @@ struct AppTileView: View {
             savesDropTargeted = targeted && acceptsSaveDrop
         }
         .contextMenu {
-            Button("Lancer", systemImage: "play.fill", action: onLaunch)
-            Button("Informations…", systemImage: "info.circle", action: onShowInfo)
+            Button("Launch", systemImage: "play.fill", action: onLaunch)
+            Button("Information…", systemImage: "info.circle", action: onShowInfo)
             if app.category == .game {
-                Button("Chrono Speedrun", systemImage: "stopwatch", action: onSpeedrun)
+                Button("Speedrun Timer", systemImage: "stopwatch", action: onSpeedrun)
             }
             if app.isSteamGame || app.id == SteamManager.appID {
                 // Steam client / Steam-managed game: managed entirely inside Steam.
-                Label("Géré par Steam", systemImage: "cart")
+                Label("Managed by Steam", systemImage: "cart")
             } else {
                 steamlessMenu
             }
@@ -192,45 +192,45 @@ struct AppTileView: View {
     @ViewBuilder private var steamlessMenu: some View {
         // Reveal the launchable file. Windows games point at an executable (.exe/.msi);
         // emulated games point at a ROM/disc image, so the label adapts.
-        Button(app.platform == .windows ? "Afficher le fichier dans le Finder"
-                                         : "Afficher la ROM dans le Finder",
+        Button(app.platform == .windows ? "Show File in Finder"
+                                         : "Show ROM in Finder",
                systemImage: "folder") {
             NSWorkspace.shared.activateFileViewerSelecting([app.exeURL])
         }
         if app.needsEmulator {
             Divider()
-            Button(app.emulatorMissing ? "Choisir l'émulateur…" : "Changer l'émulateur…",
+            Button(app.emulatorMissing ? "Choose Emulator…" : "Change Emulator…",
                    systemImage: "gamecontroller", action: onChooseEmulator)
         }
         // Retro games keep their saves in our own Saves/<core> folder, so we can
         // both reveal them and drop a save in from another emulator.
         if app.platform == .console {
             Divider()
-            Button("Importer une sauvegarde…", systemImage: "square.and.arrow.down") {
+            Button("Import a Save…", systemImage: "square.and.arrow.down") {
                 onImportSave(nil)
             }
-            Button("Afficher les sauvegardes", systemImage: "externaldrive.badge.timemachine",
+            Button("Show Saves", systemImage: "externaldrive.badge.timemachine",
                    action: onShowSaves)
         }
         // Wine-only options: saves live in the Wine prefix, and the compatibility
         // renderer / virtual desktop are Wine settings — none apply to emulated games.
         if app.platform == .windows {
             Divider()
-            Button("Afficher les sauvegardes", systemImage: "externaldrive.badge.timemachine", action: onShowSaves)
-            Button("Réglages du jeu…", systemImage: "slider.horizontal.3", action: onOpenSettings)
+            Button("Show Saves", systemImage: "externaldrive.badge.timemachine", action: onShowSaves)
+            Button("Game Settings…", systemImage: "slider.horizontal.3", action: onOpenSettings)
             Button(action: onToggleCompat) {
-                Label("Mode compatibilité graphique (WineD3D)",
+                Label("Graphics Compatibility Mode (WineD3D)",
                       systemImage: app.compatibilityRenderer ? "checkmark" : "wand.and.stars")
             }
             Button(action: onToggleDesktop) {
-                Label("Fenêtre unique (bureau virtuel)",
+                Label("Single Window (Virtual Desktop)",
                       systemImage: app.virtualDesktop ? "checkmark" : "macwindow")
             }
         }
         Divider()
         Button(role: .destructive, action: onRemove) {
             Label {
-                Text("Retirer de la bibliothèque").foregroundStyle(.red)
+                Text("Remove from Library").foregroundStyle(.red)
             } icon: {
                 Image(systemName: "trash")
             }

@@ -1,0 +1,6 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+/* English values for the user-visible Info.plist keys (same as Info.plist). This
+   folder also declares English as a supported language of the app. */
+
+"NSMicrophoneUsageDescription" = "Windows games launched by Unported (and Steam) use the microphone for voice chat.";
+"CFBundleTypeName" = "Unported Extension";

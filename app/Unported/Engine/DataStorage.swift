@@ -48,8 +48,10 @@ struct StoragePlace: Sendable {
 
     /// Message for an action refused because the disk is missing.
     var unavailableMessage: String {
-        let disk = externalLocation.flatMap { DataStorage.volumeName(of: $0) } ?? "externe"
-        return "Le disque « \(disk) » qui contient \(contents) n'est pas connecté. Branchez-le puis relancez."
+        if let disk = externalLocation.flatMap({ DataStorage.volumeName(of: $0) }) {
+            return String(localized: "The drive “\(disk)” that holds \(contents) is not connected. Plug it in, then try again.")
+        }
+        return String(localized: "The external drive that holds \(contents) is not connected. Plug it in, then try again.")
     }
 
     // MARK: Moves
@@ -60,11 +62,11 @@ struct StoragePlace: Sendable {
     func moveToExternal(into folder: URL,
                         progress: @escaping @Sendable (Double) -> Void = { _ in }) async throws -> URL {
         let fm = FileManager.default
-        guard !isExternal else { throw DataStorage.StorageError(text: "\(subject) est déjà sur un autre disque.") }
-        guard hasPrefix else { throw DataStorage.StorageError(text: "Rien à déplacer pour l'instant : le préfixe n'est pas encore créé.") }
+        guard !isExternal else { throw DataStorage.StorageError(text: String(localized: "\(subject) is already on another drive.")) }
+        guard hasPrefix else { throw DataStorage.StorageError(text: String(localized: "Nothing to move yet: the prefix has not been created.")) }
         let dest = folder.appendingPathComponent(folderName, isDirectory: true)
         guard !fm.fileExists(atPath: dest.path) else {
-            throw DataStorage.StorageError(text: "« \(dest.path) » existe déjà. Choisissez un autre emplacement ou supprimez ce dossier.")
+            throw DataStorage.StorageError(text: String(localized: "“\(dest.path)” already exists. Choose another location or delete that folder."))
         }
         try await DataStorage.copyVerified(from: path, to: dest, progress: progress)
 
@@ -103,7 +105,7 @@ struct StoragePlace: Sendable {
         if isAlready(in: folder) { progress(1); return dest }
         guard isAvailable else { throw DataStorage.StorageError(text: unavailableMessage) }
         guard !fm.fileExists(atPath: dest.path) else {
-            throw DataStorage.StorageError(text: "« \(dest.path) » existe déjà. Choisissez un autre emplacement ou supprimez ce dossier.")
+            throw DataStorage.StorageError(text: String(localized: "“\(dest.path)” already exists. Choose another location or delete that folder."))
         }
         let renamed = DataStorage.sameVolume(source, folder)
         if renamed {
@@ -118,7 +120,7 @@ struct StoragePlace: Sendable {
         do {
             try fm.createSymbolicLink(at: newLink, withDestinationURL: dest)
             guard rename(newLink.path, path.path) == 0 else {
-                throw DataStorage.StorageError(text: "Impossible de mettre à jour le lien (\(errno)). Rien n'a été déplacé.")
+                throw DataStorage.StorageError(text: String(localized: "Could not update the link (\(errno)). Nothing was moved."))
             }
         } catch {
             try? fm.removeItem(at: newLink)
@@ -133,7 +135,7 @@ struct StoragePlace: Sendable {
     /// Brings the folder back from the external disk to its normal place.
     func moveBackToInternal(progress: @escaping @Sendable (Double) -> Void = { _ in }) async throws {
         let fm = FileManager.default
-        guard let source = externalLocation else { throw DataStorage.StorageError(text: "\(subject) est déjà sur ce Mac.") }
+        guard let source = externalLocation else { throw DataStorage.StorageError(text: String(localized: "\(subject) is already on this Mac.")) }
         guard isAvailable else { throw DataStorage.StorageError(text: unavailableMessage) }
         let incoming = path.deletingLastPathComponent()
             .appendingPathComponent(path.lastPathComponent + ".moving-in", isDirectory: true)
@@ -175,7 +177,7 @@ enum DataStorage {
         let (size, count) = await Task.detached(priority: .userInitiated) { tally(source) }.value
         let free = freeSpace(at: dest.deletingLastPathComponent())
         guard free > size + 2_000_000_000 else {
-            throw StorageError(text: "Pas assez de place : \(gb(size)) nécessaires, \(gb(free)) libres.")
+            throw StorageError(text: String(localized: "Not enough space: \(gb(size)) needed, \(gb(free)) available."))
         }
 
         let destParent = dest.deletingLastPathComponent()
@@ -201,12 +203,12 @@ enum DataStorage {
         }.value
         guard status == 0 else {
             try? fm.removeItem(at: partial)
-            throw StorageError(text: "La copie a échoué (ditto code \(status)). Rien n'a été déplacé.")
+            throw StorageError(text: String(localized: "The copy failed (ditto code \(status)). Nothing was moved."))
         }
         let copied = await Task.detached(priority: .userInitiated) { tally(partial) }.value
         guard copied.count == count else {
             try? fm.removeItem(at: partial)
-            throw StorageError(text: "Copie incomplète (\(copied.count)/\(count) fichiers). Rien n'a été déplacé.")
+            throw StorageError(text: String(localized: "Incomplete copy (\(copied.count) of \(count) files). Nothing was moved."))
         }
         try fm.moveItem(at: partial, to: dest)
         progress(1)
@@ -239,7 +241,7 @@ enum DataStorage {
         await Task.detached(priority: .utility) { try? FileManager.default.removeItem(at: url) }.value
     }
 
-    static func gb(_ bytes: Int64) -> String { String(format: "%.0f Go", Double(bytes) / 1e9) }
+    static func gb(_ bytes: Int64) -> String { ByteCountFormatter.string(fromByteCount: bytes, countStyle: .file) }
 
     static func samePath(_ a: URL, _ b: URL) -> Bool {
         a.standardizedFileURL.resolvingSymlinksInPath().path == b.standardizedFileURL.resolvingSymlinksInPath().path
@@ -270,7 +272,7 @@ enum DataStorage {
             if !place.isAvailable { throw StorageError(text: place.unavailableMessage) }
             let dest = place.destination(in: folder)
             guard !fm.fileExists(atPath: dest.path) else {
-                throw StorageError(text: "« \(dest.path) » existe déjà. Choisissez un autre emplacement ou supprimez ce dossier.")
+                throw StorageError(text: String(localized: "“\(dest.path)” already exists. Choose another location or delete that folder."))
             }
             let source = place.externalLocation ?? place.path
             if !sameVolume(source, folder) { needed += tally(source).size + 2_000_000_000 }
@@ -278,7 +280,7 @@ enum DataStorage {
         }
         let free = freeSpace(at: folder)
         guard needed == 0 || free > needed else {
-            throw StorageError(text: "Pas assez de place pour les deux : \(gb(needed)) nécessaires, \(gb(free)) libres. Rien n'a été déplacé.")
+            throw StorageError(text: String(localized: "Not enough space for all of them: \(gb(needed)) needed, \(gb(free)) available. Nothing was moved."))
         }
         return steps
     }
@@ -298,12 +300,11 @@ enum DataStorage {
             } catch {
                 let text = (error as? StorageError)?.text ?? error.localizedDescription
                 guard !moved.isEmpty else { throw StorageError(text: text) }
-                let done = moved.joined(separator: " et ")
-                throw StorageError(text: "\(done) déplacé, mais pas \(lowerFirst(place.subject)) : \(text)")
+                let done = ListFormatter.localizedString(byJoining: moved)
+                throw StorageError(text: String(localized: "\(done) moved, but not \(place.subject): \(text)"))
             }
         }
         return steps
     }
 
-    static func lowerFirst(_ text: String) -> String { text.prefix(1).lowercased() + text.dropFirst() }
 }

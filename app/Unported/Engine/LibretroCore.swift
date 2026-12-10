@@ -415,14 +415,14 @@ final class LibretroCore {
         case LibretroEnv.SET_HW_RENDER:
             // Accept only Vulkan, and only when a shared Vulkan context was provided.
             guard let data, let vk = vulkan else {
-                NSLog("LibretroCore: SET_HW_RENDER refusé (pas de contexte Vulkan — core software requis).")
+                NSLog("LibretroCore: SET_HW_RENDER refused (no Vulkan context; a software core is required).")
                 return false
             }
             if unported_vk_accept_hw_render(vk, data) != 0 {
                 hwRenderActive = true
                 return true
             }
-            NSLog("LibretroCore: SET_HW_RENDER refusé (contexte HW non-Vulkan, non supporté).")
+            NSLog("LibretroCore: SET_HW_RENDER refused (non-Vulkan HW context, not supported).")
             return false
         case LibretroEnv.SET_HW_RENDER_CONTEXT_NEGOTIATION_INTERFACE:
             // The core offers to create the VkDevice with the features it needs.

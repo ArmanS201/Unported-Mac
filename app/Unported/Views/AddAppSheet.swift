@@ -13,11 +13,11 @@ struct AddAppSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text("Ajouter une application")
+            Text("Add an Application")
                 .font(.system(size: 22, weight: .semibold))
                 .padding(.bottom, 6)
             HStack(alignment: .firstTextBaseline, spacing: 6) {
-                Text("Glissez une app Windows ou un jeu console / Switch, ou cliquez pour parcourir.")
+                Text("Drag a Windows app or a console / Switch game, or click to browse.")
                     .font(.system(size: 13))
                     .foregroundStyle(Theme.textSecondary)
                 Button { showFormats.toggle() } label: {
@@ -25,7 +25,7 @@ struct AddAppSheet: View {
                 }
                 .buttonStyle(.plain)
                 .foregroundStyle(Theme.textSecondary)
-                .help("Voir les formats pris en charge")
+                .help("Show supported formats")
                 .popover(isPresented: $showFormats, arrowEdge: .bottom) { formatsPopover }
             }
             .padding(.bottom, 22)
@@ -34,8 +34,8 @@ struct AddAppSheet: View {
 
             HStack {
                 Spacer()
-                Button("Annuler") { dismiss() }.buttonStyle(.bordered).keyboardShortcut(.cancelAction)
-                Button("Parcourir mon Mac") { browse() }
+                Button("Cancel") { dismiss() }.buttonStyle(.bordered).keyboardShortcut(.cancelAction)
+                Button("Browse My Mac") { browse() }
                     .buttonStyle(.borderedProminent).tint(Theme.accent)
             }
             .padding(.top, 18)
@@ -50,7 +50,7 @@ struct AddAppSheet: View {
             Image(systemName: targeted ? "arrow.down.circle.fill" : "folder")
                 .font(.system(size: 34, weight: .light))
                 .foregroundStyle(targeted ? Theme.accent : Theme.textSecondary)
-            Text(targeted ? "Relâchez pour ajouter" : "Déposez un jeu ou une app ici")
+            Text(targeted ? "Release to Add" : "Drop a Game or an App Here")
                 .font(.system(size: 13, weight: .semibold))
                 .foregroundStyle(targeted ? Theme.accent : Theme.textPrimary)
         }
@@ -79,7 +79,7 @@ struct AddAppSheet: View {
     /// so it never drifts from what the drop/browse paths actually accept.
     private var formatsPopover: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Formats pris en charge")
+            Text("Supported Formats")
                 .font(.system(size: 13, weight: .semibold))
                 .foregroundStyle(Theme.textPrimary)
             formatRow("Windows", WindowsApp.windowsExtensions)
@@ -110,8 +110,8 @@ struct AddAppSheet: View {
         let types = WindowsApp.supportedExtensions.compactMap { UTType(filenameExtension: $0) }
         // `.data` alone leaves a package such as a .unportedext greyed out.
         panel.allowedContentTypes = types + [.data, .unportedExtension]
-        panel.prompt = "Ajouter"
-        panel.message = "Sélectionnez une app Windows ou un jeu console / Switch"
+        panel.prompt = String(localized: "Add")
+        panel.message = String(localized: "Select a Windows app or a console / Switch game")
         if panel.runModal() == .OK, let url = panel.url {
             onAdd(url); dismiss()
         }

@@ -57,8 +57,8 @@ struct AstrisView: View {
                 .foregroundStyle(Theme.textPrimary)
                 .padding(.bottom, 6)
             Text(isInstalled
-                 ? "Émulateur Nintendo Switch optimisé Apple Silicon. Lancez vos jeux Switch directement depuis votre bibliothèque Unported."
-                 : "Émulateur Nintendo Switch optimisé Apple Silicon. Installez-le, puis lancez vos jeux Switch directement depuis votre bibliothèque Unported.")
+                 ? "Nintendo Switch emulator optimized for Apple silicon. Launch your Switch games straight from your Unported library."
+                 : "Nintendo Switch emulator optimized for Apple silicon. Install it, then launch your Switch games straight from your Unported library.")
                 .font(.system(size: 14))
                 .foregroundStyle(Theme.textSecondary)
                 .multilineTextAlignment(.center)
@@ -87,7 +87,7 @@ struct AstrisView: View {
     @ViewBuilder private var installedActions: some View {
         VStack(spacing: 12) {
             Button(action: onOpen) {
-                Label("Ouvrir Astris", systemImage: "play.fill")
+                Label("Open Astris", systemImage: "play.fill")
                     .font(.system(size: 14, weight: .semibold))
                     .frame(maxWidth: .infinity)
             }
@@ -95,18 +95,18 @@ struct AstrisView: View {
 
             if let update = manager.availableAstrisUpdate {
                 Button(action: onUpdate) {
-                    Label("Mettre à jour vers \(update.version)", systemImage: "arrow.down.circle")
+                    Label("Update to \(update.version)", systemImage: "arrow.down.circle")
                         .font(.system(size: 13, weight: .medium))
                 }
                 .buttonStyle(.borderless).tint(Theme.accent)
             }
 
-            Label("Lancez un jeu Switch depuis votre bibliothèque pour l'ouvrir directement dans Astris.",
+            Label("Launch a Switch game from your library to open it directly in Astris.",
                   systemImage: "gamecontroller.fill")
                 .font(.system(size: 12)).foregroundStyle(Theme.textSecondary)
                 .multilineTextAlignment(.center)
 
-            Text("Astris gère lui-même vos clés et firmware Nintendo (à fournir depuis votre console). Unported n'en télécharge ni n'en génère jamais.")
+            Text("Astris manages your Nintendo keys and firmware itself (you provide them from your own console). Unported never downloads or generates them.")
                 .font(.system(size: 11.5)).foregroundStyle(Theme.textTertiary)
                 .multilineTextAlignment(.center).padding(.top, 2)
         }
@@ -117,13 +117,13 @@ struct AstrisView: View {
     @ViewBuilder private var installActions: some View {
         VStack(spacing: 12) {
             Button(action: onInstall) {
-                Label("Installer Astris", systemImage: "arrow.down.circle.fill")
+                Label("Install Astris", systemImage: "arrow.down.circle.fill")
                     .font(.system(size: 14, weight: .semibold))
                     .frame(maxWidth: .infinity)
             }
             .controlSize(.large).buttonStyle(.borderedProminent).tint(Theme.accent)
 
-            Text("Télécharge la dernière version d'Astris (Apple Silicon, macOS 14+) et la gère pour vous — aucun réglage manuel.")
+            Text("Downloads the latest version of Astris (Apple silicon, macOS 14 or later) and manages it for you, with no manual setup.")
                 .font(.system(size: 12)).foregroundStyle(Theme.textSecondary)
                 .multilineTextAlignment(.center)
         }
@@ -133,17 +133,17 @@ struct AstrisView: View {
         VStack(spacing: 14) {
             switch manager.phase {
             case .downloading(let p):
-                Text("Téléchargement d'Astris…").font(.system(size: 14, weight: .semibold))
+                Text("Downloading Astris…").font(.system(size: 14, weight: .semibold))
                 ProgressView(value: p).tint(Theme.accent)
-                Text("\(Int(p * 100)) %").font(.system(size: 12).monospacedDigit())
+                Text("\(Int(p * 100))%").font(.system(size: 12).monospacedDigit())
                     .foregroundStyle(Theme.textSecondary)
             case .extracting:
                 ProgressView().controlSize(.large)
-                Text("Installation d'Astris…").font(.system(size: 14, weight: .semibold))
-                Text("Cela peut prendre un moment.").font(.system(size: 12)).foregroundStyle(Theme.textSecondary)
+                Text("Installing Astris…").font(.system(size: 14, weight: .semibold))
+                Text("This may take a moment.").font(.system(size: 12)).foregroundStyle(Theme.textSecondary)
             default:
                 ProgressView().controlSize(.large)
-                Text("Préparation…").font(.system(size: 14, weight: .semibold))
+                Text("Preparing…").font(.system(size: 14, weight: .semibold))
             }
         }
         .frame(maxWidth: .infinity)

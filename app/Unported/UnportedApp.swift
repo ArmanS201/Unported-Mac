@@ -68,7 +68,7 @@ struct UnportedApp: App {
                                    appID: launch.appID)
                     .environment(library)
             } else {
-                Text("Lancement invalide.").padding()
+                Text("Invalid launch.").padding()
             }
         }
         .windowStyle(.titleBar)
@@ -77,7 +77,7 @@ struct UnportedApp: App {
         // Speedrun stopwatch: a small utility window kept at the floating level so
         // it stays visible above game windows (Wine games run in their own windows,
         // outside Unported). One chrono per game (each with its own PB/golds records),
-        // plus the generic one — opened from the Outils tile or a game tile's
+        // plus the generic one — opened from the Tools tile or a game tile's
         // context menu. A nil launch value (plain window restore) falls back to
         // the generic chrono.
         WindowGroup(id: "speedrun", for: SpeedrunLaunch.self) { $launch in
@@ -89,9 +89,9 @@ struct UnportedApp: App {
         .windowLevel(.floating)
         .defaultPosition(.topTrailing)
 
-        // In-app help book, opened from the Aide menu (⌘?) — replaces macOS's default
-        // "Aucune aide n'est disponible pour Unported".
-        Window("Aide Unported", id: "unported-help") {
+        // In-app help book, opened from the Help menu (⌘?) — replaces macOS's default
+        // "Help isn't available for Unported".
+        Window("Unported Help", id: "unported-help") {
             HelpView()
         }
         .defaultSize(width: 620, height: 640)
@@ -111,7 +111,7 @@ struct RootView: View {
             }
         }
         .background(AppBackground())
-        // The Aide menu command posts this; opening the window needs a view's
+        // The Help menu command posts this; opening the window needs a view's
         // `openWindow` environment, and RootView is always present (Welcome or library).
         .onReceive(NotificationCenter.default.publisher(for: .unportedShowHelp)) { _ in
             openWindow(id: "unported-help")

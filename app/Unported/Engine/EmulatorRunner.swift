@@ -34,7 +34,7 @@ final class EmulatorRunner {
     var nativeSize: CGSize = .zero
     /// Title shown by the player window.
     let title: String
-    /// Transient HUD message (e.g. "État sauvegardé"), auto-cleared after a beat.
+    /// Transient HUD message (e.g. String(localized: "State saved")), auto-cleared after a beat.
     var statusMessage: String?
 
     // MARK: Internals
@@ -88,12 +88,12 @@ final class EmulatorRunner {
         // before the (possibly long) core download so a second window neither
         // downloads the same core concurrently nor binds the slot later.
         guard !LibretroCore.isCoreActive else {
-            state = .failed("Un seul jeu émulé peut tourner à la fois. Fermez l'autre fenêtre de jeu.")
+            state = .failed(String(localized: "Only one emulated game can run at a time. Close the other game window."))
             return
         }
         guard let dylib = await EmulatorCoreManager.shared.ensure(coreSpec) else {
             if state == .loading {
-                state = .failed(EmulatorCoreManager.shared.lastErrorText ?? "Téléchargement du core impossible.")
+                state = .failed(EmulatorCoreManager.shared.lastErrorText ?? String(localized: "Could not download the core."))
             }
             return
         }
@@ -110,26 +110,26 @@ final class EmulatorRunner {
                 vulkan = vk
                 vkHandle = vk.rawHandle
             } else {
-                state = .failed("Initialisation Vulkan (MoltenVK) impossible pour ce core.")
+                state = .failed(String(localized: "Could not initialize Vulkan (MoltenVK) for this core."))
                 return
             }
         }
         guard let c = LibretroCore(dylib: dylib, systemDirectory: systemDir, saveDirectory: saveDir,
                                    variableOverrides: coreSpec.variableOverrides,
                                    vulkan: vkHandle) else {
-            state = .failed("Le core libretro n'a pas pu être chargé (symboles manquants).")
+            state = .failed(String(localized: "The libretro core could not be loaded (missing symbols)."))
             return
         }
         // Single global callback slot → only one emulated game at a time. Checked
         // here (no await before c.start()) so two windows can't both bind it.
         guard !LibretroCore.isCoreActive else {
-            state = .failed("Un seul jeu émulé peut tourner à la fois. Fermez l'autre fenêtre de jeu.")
+            state = .failed(String(localized: "Only one emulated game can run at a time. Close the other game window."))
             return
         }
         c.start()
         guard c.loadGame(at: romURL) else {
             c.shutdown()
-            state = .failed("Le core a refusé la ROM (\(romURL.lastPathComponent)).")
+            state = .failed(String(localized: "The core refused the ROM (\(romURL.lastPathComponent))."))
             return
         }
         self.core = c
@@ -160,7 +160,7 @@ final class EmulatorRunner {
 
         startTimer(fps: c.fps > 0 ? c.fps : 60)
         state = .running
-        if c.supportsSaveStates { flash("F2 : sauvegarder l'état · F4 : charger") }
+        if c.supportsSaveStates { flash(String(localized: "F2: save state · F4: load")) }
     }
 
     /// Stop the loop and tear down the core. Safe to call multiple times.
@@ -226,14 +226,14 @@ final class EmulatorRunner {
     func saveState() {
         guard let core else { return }
         guard core.supportsSaveStates, let data = core.saveState() else {
-            flash("Sauvegarde d'état non supportée par ce core")
+            flash(String(localized: "Save states are not supported by this core"))
             return
         }
         do {
             try data.write(to: saveStateURL, options: .atomic)
-            flash("État sauvegardé")
+            flash(String(localized: "State saved"))
         } catch {
-            flash("Échec de la sauvegarde d'état")
+            flash(String(localized: "Could not save the state"))
         }
     }
 
@@ -241,10 +241,10 @@ final class EmulatorRunner {
     func loadState() {
         guard let core else { return }
         guard let data = try? Data(contentsOf: saveStateURL) else {
-            flash("Aucun état sauvegardé")
+            flash(String(localized: "No saved state"))
             return
         }
-        flash(core.loadState(data) ? "État chargé" : "Échec du chargement de l'état")
+        flash(core.loadState(data) ? String(localized: "State loaded") : String(localized: "Could not load the state"))
     }
 
     /// Show a transient HUD message, clearing it after a short delay (unless a

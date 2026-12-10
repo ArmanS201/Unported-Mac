@@ -58,6 +58,19 @@ If you are not sure whether something is acceptable, open an issue and ask first
 - Follow the style of the code around your change.
 - Keep pure logic in files with no UI dependencies, so `app/tests/run.sh` can test it.
 
+### Interface text
+
+- Write interface text in English in the Swift code. SwiftUI literals (`Text("…")`,
+  `Button("…")`, …) are localized automatically; any other text shown to the user goes
+  through `String(localized: "…")`.
+- Translations live in `app/Resources/<language>.lproj/Localizable.strings`, keyed by the
+  English text (French is in `fr.lproj`). When you add or change a text, you can add or
+  update its translations, keeping the same placeholders (`%@`, `%lld`). This is optional:
+  a text with no translation is shown in English.
+- Translations into other languages are welcome: add a `<language>.lproj` folder with a
+  `Localizable.strings` and an `InfoPlist.strings`, like `fr.lproj`.
+- Diagnostic logs (`NSLog`) stay in English only.
+
 ### Pull requests
 
 - One topic per pull request, with commits that each do one thing.

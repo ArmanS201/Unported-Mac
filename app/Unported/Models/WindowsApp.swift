@@ -177,7 +177,7 @@ struct WindowsApp: Identifiable, Codable, Hashable {
 
     /// Stable UUID derived from the ROM's path (FNV-1a, two passes for the two halves),
     /// so the same game always maps to the same id across re-scans — keeping running
-    /// state and "Récentes" attribution consistent.
+    /// state and "Recent" attribution consistent.
     static func astrisUUID(path: String) -> UUID {
         func fnv(_ bytes: [UInt8]) -> UInt64 {
             var h: UInt64 = 0xcbf2_9ce4_8422_2325
@@ -218,7 +218,6 @@ struct WindowsApp: Identifiable, Codable, Hashable {
     }()
     private static let relativeFormatter: RelativeDateTimeFormatter = {
         let f = RelativeDateTimeFormatter()
-        f.locale = Locale(identifier: "fr_FR")
         f.unitsStyle = .short
         return f
     }()
@@ -231,7 +230,7 @@ struct WindowsApp: Identifiable, Codable, Hashable {
     }
 
     var lastUsedString: String {
-        guard let d = lastUsedDate else { return "Jamais lancé" }
+        guard let d = lastUsedDate else { return String(localized: "Never launched") }
         let s = Self.relativeFormatter.localizedString(for: d, relativeTo: Date())
         return s.isEmpty ? s : s.prefix(1).uppercased() + s.dropFirst()
     }

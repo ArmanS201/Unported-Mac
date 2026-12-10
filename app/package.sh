@@ -8,7 +8,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 
 # 1) Bump the build number. Every packaged .dmg must carry a distinct
-#    CFBundleVersion, otherwise two différent builds ship as the same version and
+#    CFBundleVersion, otherwise two different builds ship as the same version and
 #    become impossible to tell apart after the fact. Done BEFORE build.sh so the
 #    number lands in the bundle we're about to package.
 PREV_BUILD="$(/usr/libexec/PlistBuddy -c "Print CFBundleVersion" Info.plist)"
@@ -47,16 +47,16 @@ rm -rf "$STAGING"
 #    credentials profile is configured — with a loud warning, because an
 #    un-notarized .dmg is the exact failure this whole path exists to fix.
 if [ -n "${UNPORTED_NOTARY_PROFILE:-}" ]; then
-  echo "▸ Notarisation Apple (peut prendre quelques minutes)…"
+  echo "▸ Apple notarization (may take a few minutes)…"
   xcrun notarytool submit "$DMG" \
     --keychain-profile "$UNPORTED_NOTARY_PROFILE" \
     --wait
-  echo "▸ Agrafage du ticket…"
+  echo "▸ Stapling the ticket…"
   xcrun stapler staple "$DMG"
   xcrun stapler validate "$DMG"
 else
-  echo "⚠️  UNPORTED_NOTARY_PROFILE non défini — .dmg NON notarisé."
-  echo "   Il rebondira sans fin dans le Dock sur un autre Mac."
+  echo "⚠️  UNPORTED_NOTARY_PROFILE not set: the .dmg is NOT notarized."
+  echo "   It will bounce endlessly in the Dock on another Mac."
 fi
 
 # 4) Verify by observation: mount the finished .dmg and confirm the app inside it
@@ -64,30 +64,30 @@ fi
 echo "▸ Verifying the packaged app (mounting the .dmg)…"
 MNT="$(mktemp -d /tmp/unported-dmg-verify.XXXXXX)"
 hdiutil attach -nobrowse -quiet -mountpoint "$MNT" "$DMG"
-codesign --verify --strict "$MNT/Unported.app" && echo "    ✓ signature valide dans le .dmg"
+codesign --verify --strict "$MNT/Unported.app" && echo "    ✓ valid signature inside the .dmg"
 # The verdict that actually predicts what happens on someone else's Mac: a plain
 # codesign --verify passes for ad-hoc too, so it alone proves nothing about
 # distributability. spctl is what Gatekeeper itself will answer.
 if spctl -a -vvv -t exec "$MNT/Unported.app" 2>&1 | grep -q "accepted"; then
-  echo "    ✓ Gatekeeper accepte l'app — ouvrable sur un autre Mac"
+  echo "    ✓ Gatekeeper accepts the app: it will open on another Mac"
 else
-  echo "    ⚠️  Gatekeeper REJETTE l'app — elle rebondira dans le Dock ailleurs"
+  echo "    ⚠️  Gatekeeper REJECTS the app: it will bounce in the Dock elsewhere"
 fi
 hdiutil detach -quiet "$MNT"
 rmdir "$MNT" 2>/dev/null || true
 
 SIZE="$(du -h "$DMG" | cut -f1)"
 echo ""
-echo "✓ Packagé : $DMG  (version $VERSION build $BUILD, $SIZE)"
+echo "✓ Packaged: $DMG  (version $VERSION build $BUILD, $SIZE)"
 shasum -a 256 "$DMG"
 echo ""
-echo "Sur l'AUTRE Mac (Apple Silicon, macOS 26+) :"
-echo "  1. Ouvre le .dmg, glisse Unported.app dans Applications."
+echo "On the OTHER Mac (Apple silicon, macOS 26 or later):"
+echo "  1. Open the .dmg and drag Unported.app to Applications."
 if [ -n "${UNPORTED_NOTARY_PROFILE:-}" ]; then
-  echo "  2. Lance Unported normalement (Developer ID + notarisé — aucun xattr ni menu Ouvrir)."
+  echo "  2. Launch Unported normally (Developer ID + notarized: no xattr, no Open menu needed)."
 elif [ -n "${UNPORTED_SIGN_IDENTITY:-}" ]; then
-  echo "  2. Signé Developer ID mais NON notarisé : clic droit → Ouvrir au 1er lancement."
+  echo "  2. Signed with Developer ID but NOT notarized: right-click → Open on first launch."
 else
-  echo "  2. Signature ad-hoc : xattr -dr com.apple.quarantine /Applications/Unported.app, puis clic droit → Ouvrir."
+  echo "  2. Ad-hoc signature: xattr -dr com.apple.quarantine /Applications/Unported.app, then right-click → Open."
 fi
-echo "  3. Au 1er lancement, Unported télécharge le moteur depuis les releases GitHub ; Astris et les cores se téléchargent à la demande."
+echo "  3. On first launch, Unported downloads the engine from the GitHub releases; Astris and the cores are downloaded on demand."

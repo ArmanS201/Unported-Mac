@@ -56,9 +56,9 @@ final class ExtensionManager {
         do {
             pendingInstall = PendingExtensionInstall(manifest: try ExtensionManifest.read(from: url), url: url)
         } catch ExtensionManifest.Problem.unsupportedAPI {
-            notice = "Cette extension n'est pas compatible avec cette version de Unported."
+            notice = String(localized: "This extension is not compatible with this version of Unported.")
         } catch {
-            notice = "Ce fichier n'est pas une extension Unported valide."
+            notice = String(localized: "This file is not a valid Unported extension.")
         }
     }
 
@@ -66,7 +66,7 @@ final class ExtensionManager {
         let source = pending.url
         let verdict = await CodeSigning.verifyDylib(at: source)
         guard verdict == .signedNotNotarized || verdict == .notarized else {
-            notice = "La signature de cette extension est absente ou invalide."
+            notice = String(localized: "This extension's signature is missing or invalid.")
             return
         }
         let target = Self.directory.appendingPathComponent(
@@ -83,11 +83,11 @@ final class ExtensionManager {
                 try FileManager.default.moveItem(at: staged, to: target)
             }
         } catch {
-            notice = "Installation impossible : \(error.localizedDescription)"
+            notice = String(localized: "Could not install: \(error.localizedDescription)")
             return
         }
         scan()
-        if wasLoaded { notice = "Relancez Unported pour utiliser la nouvelle version." }
+        if wasLoaded { notice = String(localized: "Relaunch Unported to use the new version.") }
     }
 
     /// The user chose to install this bundle; the signature was checked just before.
@@ -104,7 +104,7 @@ final class ExtensionManager {
         do {
             try FileManager.default.trashItem(at: item.url, resultingItemURL: nil)
         } catch {
-            notice = "Suppression impossible : \(error.localizedDescription)"
+            notice = String(localized: "Could not remove: \(error.localizedDescription)")
         }
         scan()
     }

@@ -24,7 +24,7 @@ final class SteamManager {
     // MARK: Settings
 
     /// Apple Metal HUD (FPS / frame time) on Steam and its games. On by default.
-    /// Toggled from the Système page (`@AppStorage` on the same key).
+    /// Toggled from the System page (`@AppStorage` on the same key).
     nonisolated static let metalHUDKey = "UnportedSteamMetalHUD"
     nonisolated static var metalHUDEnabled: Bool {
         UserDefaults.standard.object(forKey: metalHUDKey) as? Bool ?? true
@@ -38,7 +38,7 @@ final class SteamManager {
     /// The prefix (client, games, saves) can live on another disk: see `StoragePlace`.
     static var storage: StoragePlace {
         StoragePlace(path: prefixURL, folderName: "Unported Steam",
-                     subject: "Steam", contents: "Steam et ses jeux")
+                     subject: "Steam", contents: String(localized: "Steam and its games"))
     }
 
     /// Steam's default install location inside the prefix.
@@ -146,7 +146,7 @@ final class SteamManager {
             nativePhase = .downloading
             let (downloaded, response) = try await URLSession.shared.download(from: Self.nativeInstallerURL)
             if let http = response as? HTTPURLResponse, !(200...299).contains(http.statusCode) {
-                throw SteamError(text: "Téléchargement de Steam impossible (HTTP \(http.statusCode)).")
+                throw SteamError(text: String(localized: "Could not download Steam (HTTP \(http.statusCode))."))
             }
             let dmg = fm.temporaryDirectory.appendingPathComponent("steam-\(UUID().uuidString).dmg")
             try? fm.removeItem(at: dmg)
@@ -163,13 +163,13 @@ final class SteamManager {
                                         ["attach", dmg.path, "-nobrowse", "-readonly", "-quiet",
                                          "-mountpoint", mountPoint.path])
             guard attach == 0 else {
-                throw SteamError(text: "Impossible de monter l'image disque de Steam.")
+                throw SteamError(text: String(localized: "Could not mount Steam's disk image."))
             }
             mounted = mountPoint
 
             let contents = (try? fm.contentsOfDirectory(at: mountPoint, includingPropertiesForKeys: nil)) ?? []
             guard let source = contents.first(where: { $0.pathExtension == "app" }) else {
-                throw SteamError(text: "Steam.app introuvable dans l'image disque.")
+                throw SteamError(text: String(localized: "Steam.app not found in the disk image."))
             }
 
             var installed: URL?
@@ -187,7 +187,7 @@ final class SteamManager {
                 }
             }
             guard let dest = installed else {
-                throw SteamError(text: "Copie de Steam.app impossible. \(lastError ?? "")")
+                throw SteamError(text: String(localized: "Could not copy Steam.app. \(lastError ?? "")"))
             }
             // `nativeSteamURL()` also probes both destinations by path, so the app is
             // seen immediately — no wait for Launch Services to register the bundle.
@@ -299,7 +299,7 @@ final class SteamManager {
                 throw SteamError(text: Self.storage.unavailableMessage)
             }
             guard let winePath = env.winePath else {
-                throw SteamError(text: "Moteur Wine introuvable. Reconfigurez le moteur.")
+                throw SteamError(text: String(localized: "Wine engine not found. Set up the engine again."))
             }
             if let reason = Rosetta.blockingReason(forExecutable: winePath) {
                 throw SteamError(text: reason)
@@ -310,7 +310,7 @@ final class SteamManager {
                 .appendingPathComponent("SteamSetup-\(UUID().uuidString).exe")
             let (downloaded, response) = try await URLSession.shared.download(from: Self.installerURL)
             if let http = response as? HTTPURLResponse, !(200...299).contains(http.statusCode) {
-                throw SteamError(text: "Téléchargement de Steam impossible (HTTP \(http.statusCode)).")
+                throw SteamError(text: String(localized: "Could not download Steam (HTTP \(http.statusCode))."))
             }
             try? FileManager.default.removeItem(at: tmp)
             try FileManager.default.moveItem(at: downloaded, to: tmp)
@@ -337,7 +337,7 @@ final class SteamManager {
             let code = await runWine(winePath, [#"C:\SteamSetup.exe"#, "/S"], environment, prefix)
 
             guard Self.isInstalled else {
-                throw SteamError(text: "Steam introuvable après l'installation (code \(code)). Réessayez.")
+                throw SteamError(text: String(localized: "Steam not found after installation (code \(code)). Try again."))
             }
             phase = .ready
             return true

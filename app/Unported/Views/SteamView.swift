@@ -13,9 +13,9 @@ struct SteamView: View {
     let onInstall: () -> Void
     let onLaunch: () -> Void
     let onLaunchNative: () -> Void
-    /// Bring the running Windows client forward (replaces "Lancer" while it runs).
+    /// Bring the running Windows client forward (replaces "Launch" while it runs).
     var onShow: () -> Void = {}
-    /// Bring the running native Steam forward (replaces "Lancer" while it runs).
+    /// Bring the running native Steam forward (replaces "Launch" while it runs).
     var onShowNative: () -> Void = {}
     /// Download and install the native macOS Steam (offered when it's absent).
     var onInstallNative: () -> Void = {}
@@ -72,7 +72,7 @@ struct SteamView: View {
                 .font(.system(size: 28, weight: .bold))
                 .foregroundStyle(Theme.textPrimary)
                 .padding(.bottom, 6)
-            Text("Installez Steam, connectez-vous, téléchargez et jouez à vos jeux — comme sur un PC.")
+            Text("Install Steam, sign in, download and play your games, just like on a PC.")
                 .font(.system(size: 14))
                 .foregroundStyle(Theme.textSecondary)
                 .multilineTextAlignment(.center)
@@ -104,7 +104,7 @@ struct SteamView: View {
     @ViewBuilder private var nativeActions: some View {
         VStack(spacing: 12) {
             if nativeRunning {
-                Label("Steam est en cours d'exécution", systemImage: "checkmark.circle.fill")
+                Label("Steam is running", systemImage: "checkmark.circle.fill")
                     .font(.system(size: 13, weight: .semibold))
                     .foregroundStyle(Theme.success)
             }
@@ -116,21 +116,21 @@ struct SteamView: View {
             }
             .controlSize(.large).buttonStyle(.borderedProminent).tint(Theme.accent)
 
-            Label("Steam est déjà installé sur votre Mac (version native) — utilisé par défaut.",
+            Label("Steam is already installed on your Mac (native version) and is used by default.",
                   systemImage: "checkmark.seal.fill")
                 .font(.system(size: 12)).foregroundStyle(Theme.textSecondary)
                 .multilineTextAlignment(.center)
 
             DisclosureGroup(isExpanded: $showWindowsClient) {
                 VStack(spacing: 10) {
-                    Text("Pour les jeux disponibles uniquement sur Windows, vous pouvez aussi installer le client Steam Windows dans un préfixe Wine dédié.")
+                    Text("For games that are only available on Windows, you can also install the Windows Steam client in a dedicated Wine prefix.")
                         .font(.system(size: 12)).foregroundStyle(Theme.textSecondary)
                         .multilineTextAlignment(.leading)
                     wineActions
                 }
                 .padding(.top, 10)
             } label: {
-                Text("Jeux Windows uniquement ?")
+                Text("Windows-only games?")
                     .font(.system(size: 12.5, weight: .medium))
                     .foregroundStyle(Theme.accent)
             }
@@ -147,19 +147,19 @@ struct SteamView: View {
     @ViewBuilder private var noNativeActions: some View {
         VStack(spacing: 12) {
             Button(action: onInstallNative) {
-                Label("Installer Steam pour Mac", systemImage: "arrow.down.circle.fill")
+                Label("Install Steam for Mac", systemImage: "arrow.down.circle.fill")
                     .font(.system(size: 14, weight: .semibold))
                     .frame(maxWidth: .infinity)
             }
             .controlSize(.large).buttonStyle(.borderedProminent).tint(Theme.accent)
 
-            Text("Télécharge Steam.app depuis Valve et l'installe dans vos Applications. Version native macOS : pas de Wine, pas d'émulation, aucun mot de passe demandé.")
+            Text("Downloads Steam.app from Valve and installs it in your Applications folder. Native macOS version: no Wine, no emulation, no password required.")
                 .font(.system(size: 12)).foregroundStyle(Theme.textSecondary)
                 .multilineTextAlignment(.center)
 
             Divider().padding(.vertical, 4)
 
-            Text("Client Steam Windows")
+            Text("Windows Steam Client")
                 .font(.system(size: 12.5, weight: .semibold))
                 .foregroundStyle(Theme.textSecondary)
             wineActions
@@ -172,7 +172,7 @@ struct SteamView: View {
         VStack(spacing: 12) {
             if SteamManager.isInstalled {
                 if isRunning {
-                    Label("Le client Windows est en cours d'exécution", systemImage: "checkmark.circle.fill")
+                    Label("The Windows client is running", systemImage: "checkmark.circle.fill")
                         .font(.system(size: 13, weight: .semibold))
                         .foregroundStyle(Theme.success)
                 }
@@ -184,43 +184,43 @@ struct SteamView: View {
                 }
                 .controlSize(.large).buttonStyle(.borderedProminent).tint(Theme.accent)
 
-                Text("La bibliothèque et les téléchargements restent dans son préfixe dédié, isolé de vos fichiers personnels.")
+                Text("Its library and downloads stay in its dedicated prefix, isolated from your personal files.")
                     .font(.system(size: 12)).foregroundStyle(Theme.textSecondary)
                     .multilineTextAlignment(.center)
 
                 Divider().padding(.vertical, 2)
                 if SteamManager.isClientAutoUpdateInhibited {
-                    Label("Mise à jour automatique de Steam désactivée", systemImage: "pause.circle.fill")
+                    Label("Steam automatic updates turned off", systemImage: "pause.circle.fill")
                         .font(.system(size: 12, weight: .medium))
                         .foregroundStyle(Theme.textSecondary)
                     Button(action: onAllowUpdate) {
-                        Label("Réactiver la mise à jour de Steam", systemImage: "arrow.triangle.2.circlepath")
+                        Label("Turn Steam Updates Back On", systemImage: "arrow.triangle.2.circlepath")
                             .font(.system(size: 12.5, weight: .medium))
                     }
                     .buttonStyle(.bordered)
-                    Text("Steam démarre avec le client actuel (la connexion et les téléchargements de jeux fonctionnent). Réactivez la mise à jour quand vous voulez passer à la dernière version du client.")
+                    Text("Steam starts with the current client (sign-in and game downloads work). Turn updates back on when you want to move to the latest client version.")
                         .font(.system(size: 11)).foregroundStyle(Theme.textTertiary)
                         .multilineTextAlignment(.center)
                 } else {
                     Button(action: onRepair) {
-                        Label("Débloquer la mise à jour de Steam", systemImage: "wrench.and.screwdriver")
+                        Label("Unblock Steam Update", systemImage: "wrench.and.screwdriver")
                             .font(.system(size: 12.5, weight: .medium))
                     }
                     .buttonStyle(.bordered)
-                    Text("La mise à jour de Steam reste bloquée à un pourcentage ? Ceci redémarre Steam et désactive sa mise à jour automatique (qui restait coincée), pour qu'il démarre avec le client actuel. Réversible.")
+                    Text("Steam's update stuck at a percentage? This restarts Steam and turns off its automatic update (which was stuck), so it starts with the current client. Reversible.")
                         .font(.system(size: 11)).foregroundStyle(Theme.textTertiary)
                         .multilineTextAlignment(.center)
                 }
             } else {
                 Button(action: onInstall) {
-                    Label("Installer Steam (Windows)", systemImage: "arrow.down.circle.fill")
+                    Label("Install Steam (Windows)", systemImage: "arrow.down.circle.fill")
                         .font(.system(size: 14, weight: .semibold))
                         .frame(maxWidth: .infinity)
                 }
                 .controlSize(.large).buttonStyle(.borderedProminent).tint(Theme.accent)
                 .disabled(library.environment?.isValid != true)
 
-                Text("Télécharge le client Steam officiel et l'installe dans un préfixe Wine dédié.")
+                Text("Downloads the official Steam client and installs it in a dedicated Wine prefix.")
                     .font(.system(size: 12)).foregroundStyle(Theme.textSecondary)
                     .multilineTextAlignment(.center)
             }
@@ -232,18 +232,18 @@ struct SteamView: View {
             ProgressView().controlSize(.large)
             switch manager.phase {
             case .downloading:
-                Text("Téléchargement du client Steam…").font(.system(size: 14, weight: .semibold))
+                Text("Downloading the Steam client…").font(.system(size: 14, weight: .semibold))
             case .installing:
-                Text("Installation de Steam…").font(.system(size: 14, weight: .semibold))
-                Text("Cela peut prendre un moment.").font(.system(size: 12)).foregroundStyle(Theme.textSecondary)
+                Text("Installing Steam…").font(.system(size: 14, weight: .semibold))
+                Text("This may take a moment.").font(.system(size: 12)).foregroundStyle(Theme.textSecondary)
             default:
                 switch manager.nativePhase {
                 case .downloading:
-                    Text("Téléchargement de Steam pour Mac…").font(.system(size: 14, weight: .semibold))
+                    Text("Downloading Steam for Mac…").font(.system(size: 14, weight: .semibold))
                 case .installing:
-                    Text("Installation de Steam pour Mac…").font(.system(size: 14, weight: .semibold))
+                    Text("Installing Steam for Mac…").font(.system(size: 14, weight: .semibold))
                 default:
-                    Text("Préparation…").font(.system(size: 14, weight: .semibold))
+                    Text("Preparing…").font(.system(size: 14, weight: .semibold))
                 }
             }
         }

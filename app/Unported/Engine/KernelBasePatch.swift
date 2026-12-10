@@ -98,15 +98,15 @@ enum KernelBasePatch {
         func le16(_ v: Int) -> [UInt8] { [UInt8(v & 0xff), UInt8((v >> 8) & 0xff)] }
         func align(_ v: Int, _ a: Int) -> Int { a == 0 ? v : (v + a - 1) / a * a }
 
-        guard d.count > 0x40 else { throw PatchError(text: "Fichier trop court.") }
+        guard d.count > 0x40 else { throw PatchError(text: String(localized: "File too short.")) }
         let pe = u32(0x3C)
         guard pe + 24 < d.count, d[pe] == 0x50, d[pe + 1] == 0x45 else {
-            throw PatchError(text: "Signature PE absente.")
+            throw PatchError(text: String(localized: "PE signature missing."))
         }
         let nsec = u16(pe + 6)
         let optSize = u16(pe + 20)
         let opt = pe + 24
-        guard u16(opt) == 0x20b else { throw PatchError(text: "Image non PE32+.") }
+        guard u16(opt) == 0x20b else { throw PatchError(text: String(localized: "Not a PE32+ image.")) }
 
         let sectionAlign = u32(opt + 32)
         let fileAlign = u32(opt + 36)
@@ -124,7 +124,7 @@ enum KernelBasePatch {
             for s in secs where s.va <= rva && rva < s.va + max(s.vsz, s.rsz) {
                 return s.raw + (rva - s.va)
             }
-            throw PatchError(text: "RVA hors sections.")
+            throw PatchError(text: String(localized: "RVA outside of sections."))
         }
         func string(_ rva: Int) throws -> String {
             var o = try offset(rva)
@@ -147,7 +147,7 @@ enum KernelBasePatch {
         // Room for one more section header?
         let firstRaw = secs.map(\.raw).filter { $0 > 0 }.min() ?? sizeOfHeaders
         guard sections + (nsec + 1) * 40 <= min(sizeOfHeaders, firstRaw) else {
-            throw PatchError(text: "Pas de place pour un en-tête de section.")
+            throw PatchError(text: String(localized: "No room for a section header."))
         }
 
         let last = secs[nsec - 1]

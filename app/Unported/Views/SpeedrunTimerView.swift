@@ -4,13 +4,13 @@ import SwiftUI
 import Observation
 
 /// Identifies which chrono a speedrun window drives: one per game (keyed by the
-/// game's stable UUID) plus the generic "Général" chrono from the Outils tile.
+/// game's stable UUID) plus the generic "General" timer from the Tools tile.
 /// Codable+Hashable so it can ride through `WindowGroup(for:)`.
 struct SpeedrunLaunch: Codable, Hashable {
     let key: String
     let name: String
 
-    static let general = SpeedrunLaunch(key: "global", name: "Général")
+    static let general = SpeedrunLaunch(key: "global", name: String(localized: "General"))
     static func forGame(_ app: WindowsApp) -> SpeedrunLaunch {
         SpeedrunLaunch(key: app.id.uuidString, name: app.name)
     }
@@ -44,7 +44,7 @@ final class SpeedrunTimerStore {
 final class SpeedrunTimer {
     /// Record-store key (game UUID, or "global" for the generic chrono).
     let key: String
-    /// Display name (game name, or "Général").
+    /// Display name (game name, or "General").
     let name: String
 
     // MARK: Run state (transient)
@@ -291,7 +291,7 @@ struct SpeedrunTimerView: View {
         }
         .padding(11)
         .animation(.spring(response: 0.32, dampingFraction: 0.84), value: expanded)
-        .navigationTitle("Chrono · \(launch.name)")
+        .navigationTitle("Timer · \(launch.name)")
     }
 
     // MARK: Compact bubble (always visible — the run-mode glass capsule)
@@ -310,7 +310,7 @@ struct SpeedrunTimerView: View {
                         .padding(4).contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .help(expanded ? "Réduire" : "Voir les splits et records")
+                .help(expanded ? "Collapse" : "Show splits and records")
             }
 
             TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: !timer.isRunning)) { _ in
@@ -338,11 +338,11 @@ struct SpeedrunTimerView: View {
                 .font(.system(size: 11, weight: .medium).monospacedDigit())
                 .foregroundStyle(txtDim)
         } else if timer.isFinished {
-            Text(timer.lastRunWasPB ? "Nouveau record !" : "Run terminée")
+            Text(timer.lastRunWasPB ? "New record!" : "Run finished")
                 .font(.system(size: 11, weight: .semibold))
                 .foregroundStyle(timer.lastRunWasPB ? gold : txtDim)
         } else {
-            Text("Espace pour démarrer")
+            Text("Space to start")
                 .font(.system(size: 11)).foregroundStyle(txtDim)
         }
     }
@@ -361,10 +361,10 @@ struct SpeedrunTimerView: View {
                 .keyboardShortcut("p", modifiers: []).help("Pause (P)")
             Button(action: timer.finish) { Image(systemName: "flag.pattern.checkered") }
                 .buttonStyle(.glass).disabled(!timer.isRunning)
-                .keyboardShortcut(.return, modifiers: []).help("Terminer — enregistre PB et ors (Entrée)")
+                .keyboardShortcut(.return, modifiers: []).help("Finish: saves PB and golds (Return)")
             Button(action: timer.resetRun) { Image(systemName: "arrow.counterclockwise") }
                 .buttonStyle(.glass).disabled(!timer.hasStarted)
-                .keyboardShortcut("r", modifiers: []).help("Nouvelle run — garde les records (R)")
+                .keyboardShortcut("r", modifiers: []).help("New run: keeps records (R)")
         }
         .controlSize(.small)
     }
@@ -375,13 +375,13 @@ struct SpeedrunTimerView: View {
         VStack(spacing: 8) {
             Divider().overlay(Color.primary.opacity(0.10))
             HStack {
-                Text(timer.pbSplits.last.map { "PB \(SpeedrunTimer.format($0))" } ?? "Aucun record")
+                Text(timer.pbSplits.last.map { "PB \(SpeedrunTimer.format($0))" } ?? String(localized: "No record"))
                     .font(.system(size: 11, weight: .semibold).monospacedDigit()).foregroundStyle(txt)
                 Spacer()
-                Text("Essais : \(timer.attempts)")
+                Text("Attempts: \(timer.attempts)")
                     .font(.system(size: 10).monospacedDigit()).foregroundStyle(txtDim)
                 Menu {
-                    Button("Effacer les records (PB, ors, essais)", role: .destructive) {
+                    Button("Clear Records (PB, Golds, Attempts)", role: .destructive) {
                         timer.clearRecords()
                     }
                 } label: {
@@ -434,7 +434,7 @@ struct SpeedrunTimerView: View {
     @ViewBuilder private var splitsList: some View {
         let rows = self.rows
         if rows.isEmpty {
-            Text("Espace pour démarrer, puis Espace à chaque split.")
+            Text("Space to start, then Space at each split.")
                 .font(.system(size: 11))
                 .foregroundStyle(txtDim)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -522,7 +522,7 @@ struct SpeedrunTimerView: View {
     private var footer: some View {
         VStack(spacing: 3) {
             HStack {
-                Text("Segment précédent")
+                Text("Previous segment")
                     .font(.system(size: 11)).foregroundStyle(txtDim)
                 Spacer()
                 if let i = timer.splits.indices.last, i < timer.pbSplits.count {
@@ -535,7 +535,7 @@ struct SpeedrunTimerView: View {
                 }
             }
             HStack {
-                Text("Somme des meilleurs")
+                Text("Sum of best")
                     .font(.system(size: 11)).foregroundStyle(txtDim)
                 Spacer()
                 Text(timer.sumOfBest.map(SpeedrunTimer.format) ?? "—")
@@ -547,10 +547,10 @@ struct SpeedrunTimerView: View {
     }
 
     private var primaryLabel: String {
-        if timer.isFinished { return "Nouvelle run" }
-        if timer.isRunning { return "Split" }
-        if timer.isPaused { return "Reprendre" }
-        return "Départ"
+        if timer.isFinished { return String(localized: "New Run") }
+        if timer.isRunning { return String(localized: "Split") }
+        if timer.isPaused { return String(localized: "Resume") }
+        return String(localized: "Start")
     }
     private var primarySymbol: String {
         if timer.isRunning { return "flag.fill" }

@@ -15,7 +15,7 @@ enum Rosetta {
         FileManager.default.fileExists(atPath: runtimePath)
     }
 
-    static let missingMessage = "Rosetta 2 n'est pas installé sur ce Mac. Le moteur Wine de GPTK est une application Intel (x86_64) et en a besoin pour démarrer. Installez-le avec le bouton « Installer Rosetta 2 », puis relancez."
+    static let missingMessage = String(localized: "Rosetta 2 is not installed on this Mac. GPTK's Wine engine is an Intel (x86_64) app and needs it to start. Install it with the “Install Rosetta 2” button, then try again.")
 
     /// True if `executable` is Intel-only code on Apple silicon, i.e. needs Rosetta 2.
     static func isNeeded(forExecutable executable: String) -> Bool {
@@ -90,7 +90,7 @@ final class RosettaInstaller {
             phase = .idle   // the user cancelled the password prompt
         } else {
             let detail = output.trimmingCharacters(in: .whitespacesAndNewlines)
-            phase = .failed("L'installation de Rosetta 2 a échoué (code \(status)). \(detail)")
+            phase = .failed(String(localized: "Rosetta 2 installation failed (code \(status)). \(detail)"))
         }
     }
 

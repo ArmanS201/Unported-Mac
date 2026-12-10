@@ -28,9 +28,9 @@ struct RunningGameHUD: View {
             Divider().padding(.vertical, 16)
             VStack(alignment: .leading, spacing: 18) {
                 thermalRow
-                meter("Processeur", fraction: stats.cpuFraction,
-                      detail: "\(Int(stats.cpuFraction * 100)) %", tint: load(stats.cpuFraction))
-                meter("Mémoire", fraction: stats.memoryFraction,
+                meter("CPU", fraction: stats.cpuFraction,
+                      detail: String(localized: "\(Int(stats.cpuFraction * 100))%"), tint: load(stats.cpuFraction))
+                meter("Memory", fraction: stats.memoryFraction,
                       detail: memoryDetail, tint: load(stats.memoryFraction))
                 elapsedRow
             }
@@ -53,7 +53,7 @@ struct RunningGameHUD: View {
             AppIconView(app: app, artwork: TileArtwork.resolved(for: app), size: 52)
             VStack(alignment: .leading, spacing: 2) {
                 Text(app.name).font(.system(size: 18, weight: .semibold))
-                Text("En cours · état du système").font(.system(size: 12)).foregroundStyle(Theme.textSecondary)
+                Text("Running · system status").font(.system(size: 12)).foregroundStyle(Theme.textSecondary)
             }
             Spacer()
         }
@@ -61,7 +61,7 @@ struct RunningGameHUD: View {
 
     private var thermalRow: some View {
         HStack {
-            Text("Thermique")
+            Text("Thermal")
                 .font(.system(size: 13, weight: .medium)).foregroundStyle(Theme.textSecondary)
             Spacer()
             Label(thermalLabel, systemImage: "thermometer.medium")
@@ -71,7 +71,7 @@ struct RunningGameHUD: View {
         }
     }
 
-    private func meter(_ title: String, fraction: Double, detail: String, tint: Color) -> some View {
+    private func meter(_ title: LocalizedStringKey, fraction: Double, detail: String, tint: Color) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack {
                 Text(title).font(.system(size: 13, weight: .medium)).foregroundStyle(Theme.textSecondary)
@@ -86,7 +86,7 @@ struct RunningGameHUD: View {
 
     private var elapsedRow: some View {
         HStack {
-            Text("Temps de jeu")
+            Text("Play Time")
                 .font(.system(size: 13, weight: .medium)).foregroundStyle(Theme.textSecondary)
             Spacer()
             Text(elapsed).font(.system(size: 13, weight: .semibold)).foregroundStyle(Theme.textPrimary)
@@ -96,17 +96,17 @@ struct RunningGameHUD: View {
 
     private var footer: some View {
         HStack(spacing: 10) {
-            Text("Le FPS s'affiche sur le jeu (HUD Metal).")
+            Text("FPS is shown over the game (Metal HUD).")
                 .font(.system(size: 11)).foregroundStyle(Theme.textTertiary)
             Spacer()
             if let onForceQuit {
-                Button("Forcer la fermeture", role: .destructive, action: onForceQuit)
+                Button("Force Quit", role: .destructive, action: onForceQuit)
                     .buttonStyle(.bordered)
             }
             if let onShowLog {
-                Button("Journal…", action: onShowLog).buttonStyle(.bordered)
+                Button("Log…", action: onShowLog).buttonStyle(.bordered)
             }
-            Button("Fermer", action: onClose).buttonStyle(.borderedProminent).tint(Theme.accent)
+            Button("Close", action: onClose).buttonStyle(.borderedProminent).tint(Theme.accent)
         }
         .padding(.top, 18)
     }
@@ -114,8 +114,9 @@ struct RunningGameHUD: View {
     // MARK: Derived
 
     private var memoryDetail: String {
-        let gb = 1024.0 * 1024 * 1024
-        return String(format: "%.1f / %.0f Go", stats.memoryUsedBytes / gb, stats.memoryTotalBytes / gb)
+        let f = ByteCountFormatter()
+        f.countStyle = .memory
+        return "\(f.string(fromByteCount: Int64(stats.memoryUsedBytes))) / \(f.string(fromByteCount: Int64(stats.memoryTotalBytes)))"
     }
 
     private var elapsed: String {
@@ -137,10 +138,10 @@ struct RunningGameHUD: View {
 
     private var thermalLabel: String {
         switch stats.thermal {
-        case .nominal:  return "Normal"
-        case .fair:     return "Modéré"
-        case .serious:  return "Élevé"
-        case .critical: return "Critique"
+        case .nominal:  return String(localized: "Normal")
+        case .fair:     return String(localized: "Moderate")
+        case .serious:  return String(localized: "High")
+        case .critical: return String(localized: "Critical")
         @unknown default: return "—"
         }
     }

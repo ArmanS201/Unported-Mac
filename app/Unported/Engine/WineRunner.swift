@@ -63,7 +63,7 @@ final class WineRunner {
 
         let session = LaunchSession(app: app)
         guard let winePath = env.winePath else {
-            session.phase = .failed("Binaire Wine introuvable. Reconfigurez le moteur.")
+            session.phase = .failed(String(localized: "Wine binary not found. Set up the engine again."))
             return session
         }
         if let reason = Rosetta.blockingReason(forExecutable: winePath) {
@@ -77,7 +77,7 @@ final class WineRunner {
         let romURL: URL?      // the ROM/disc image to hand the emulator, if any
         if app.needsEmulator {
             guard let emu = app.emulatorPath, FileManager.default.fileExists(atPath: emu) else {
-                session.phase = .failed("Aucun émulateur configuré pour ce jeu \(app.platform.label). Choisissez un émulateur (app native .app ou émulateur Windows .exe) pour l'ouvrir.")
+                session.phase = .failed(String(localized: "No emulator is set up for this \(app.platform.label) game. Choose an emulator (a native .app or a Windows .exe emulator) to open it."))
                 return session
             }
             programURL = URL(fileURLWithPath: emu)
@@ -105,7 +105,7 @@ final class WineRunner {
                 await MainActor.run {
                     session.phase = .preparingPrefix
                     session.progress = 0.1
-                    session.appendLog("Création du préfixe Wine (premier lancement, cela peut prendre une minute)…")
+                    session.appendLog(String(localized: "Creating the Wine prefix (first launch, this may take a minute)…"))
                 }
                 try? FileManager.default.createDirectory(at: prefixURL, withIntermediateDirectories: true)
                 let code = await Self.runToCompletion(executable: winePath,
@@ -115,7 +115,7 @@ final class WineRunner {
                                                       session: session)
                 if code != 0 {
                     await MainActor.run {
-                        session.phase = .failed("Échec de l'initialisation du préfixe Wine (code \(code)).")
+                        session.phase = .failed(String(localized: "Could not initialize the Wine prefix (code \(code))."))
                         onExit()
                     }
                     return
@@ -132,7 +132,7 @@ final class WineRunner {
                 if !needsPrefix {
                     await MainActor.run {
                         session.phase = .preparingPrefix
-                        session.appendLog("Mise à jour du préfixe pour le nouveau moteur Wine…")
+                        session.appendLog(String(localized: "Updating the prefix for the new Wine engine…"))
                     }
                     _ = await Self.runToCompletion(executable: winePath,
                                                    arguments: ["wineboot", "--update"],
@@ -157,7 +157,7 @@ final class WineRunner {
             await MainActor.run {
                 session.phase = .launching
                 session.progress = 0.6
-                session.appendLog("Démarrage de \(programURL.lastPathComponent) sous Wine…")
+                session.appendLog(String(localized: "Starting \(programURL.lastPathComponent) under Wine…"))
             }
 
             // Program + optional ROM argument.
@@ -194,7 +194,7 @@ final class WineRunner {
                       onExit: @escaping @MainActor () -> Void = {}) -> LaunchSession {
         let session = LaunchSession(app: app)
         guard let emu = app.emulatorPath, FileManager.default.fileExists(atPath: emu) else {
-            session.phase = .failed("Aucun émulateur configuré pour ce jeu \(app.platform.label).")
+            session.phase = .failed(String(localized: "No emulator is set up for this \(app.platform.label) game."))
             return session
         }
         let exeURL = Self.nativeExecutable(in: URL(fileURLWithPath: emu))
@@ -204,7 +204,7 @@ final class WineRunner {
 
         Task.detached(priority: .userInitiated) {
             await MainActor.run {
-                session.appendLog("Démarrage de \(URL(fileURLWithPath: emu).lastPathComponent) (émulateur natif macOS)…")
+                session.appendLog(String(localized: "Starting \(URL(fileURLWithPath: emu).lastPathComponent) (native macOS emulator)…"))
             }
             await Self.spawnApp(executable: exeURL.path,
                                 arguments: [romPath],
@@ -224,7 +224,7 @@ final class WineRunner {
                            onExit: @escaping @MainActor () -> Void = {}) -> LaunchSession {
         let session = LaunchSession(app: app)
         guard let emu = EmulatorManager.emulator(for: app) else {
-            session.phase = .failed("Aucun émulateur intégré ne gère ce format.")
+            session.phase = .failed(String(localized: "No built-in emulator handles this format."))
             return session
         }
         // Skip the "installing" step entirely if the emulator is already on the Mac.
@@ -240,7 +240,7 @@ final class WineRunner {
             }
             guard let appURL = installed else {
                 await MainActor.run {
-                    session.phase = .failed(EmulatorManager.shared.lastError ?? "Installation de \(emu.name) impossible.")
+                    session.phase = .failed(EmulatorManager.shared.lastError ?? String(localized: "Could not install \(emu.name)."))
                     onExit()
                 }
                 return
@@ -249,7 +249,7 @@ final class WineRunner {
             await MainActor.run {
                 session.phase = .launching
                 session.progress = 0.6
-                session.appendLog("Démarrage de \(emu.name) (émulateur intégré)…")
+                session.appendLog(String(localized: "Starting \(emu.name) (built-in emulator)…"))
             }
 
             switch emu.launch {
@@ -291,7 +291,7 @@ final class WineRunner {
                 }
             }
         } catch {
-            session.phase = .failed("Impossible d'ouvrir avec \(appURL.lastPathComponent) : \(error.localizedDescription)")
+            session.phase = .failed(String(localized: "Could not open with \(appURL.lastPathComponent): \(error.localizedDescription)"))
             onExit()
         }
     }
@@ -330,7 +330,7 @@ final class WineRunner {
             return session
         }
         guard let winePath = env.winePath else {
-            session.phase = .failed("Moteur Wine introuvable. Reconfigurez le moteur.")
+            session.phase = .failed(String(localized: "Wine engine not found. Set up the engine again."))
             return session
         }
         if let reason = Rosetta.blockingReason(forExecutable: winePath) {
@@ -351,7 +351,7 @@ final class WineRunner {
             // Without this the current Steam client's webhelper aborts on startup and
             // Steam relaunches it every 10 seconds forever (see KernelBasePatch).
             if KernelBasePatch.ensure(forWineAt: winePath) {
-                await MainActor.run { session.appendLog("Moteur préparé pour le client Steam actuel.") }
+                await MainActor.run { session.appendLog(String(localized: "Engine prepared for the current Steam client.")) }
             }
             _ = MetalFXDLSS.ensureNVAPIBuiltin(wineLib: MetalFXDLSS.wineLib(forWineAt: winePath))
             await Self.ensureAngleEnv(winePath: winePath, prefix: prefixURL,
@@ -366,8 +366,8 @@ final class WineRunner {
             await MainActor.run {
                 session.phase = .launching
                 session.progress = 0.6
-                session.appendLog("Démarrage de Steam (Apple GPTK / D3DMetal)…")
-                session.appendLog("La fenêtre Steam met en général 1 à 2 minutes à apparaître. Ne relancez pas Steam pendant ce temps.")
+                session.appendLog(String(localized: "Starting Steam (Apple GPTK / D3DMetal)…"))
+                session.appendLog(String(localized: "The Steam window usually takes 1 to 2 minutes to appear. Don't relaunch Steam in the meantime."))
             }
             // No CEF workaround flags: with D3DMetal, Steam picks its own software-ANGLE
             // path and renders fine. Launch directly (not in a virtual desktop) —
@@ -404,7 +404,7 @@ final class WineRunner {
             return session
         }
         guard let winePath = env.winePath else {
-            session.phase = .failed("Moteur Wine introuvable. Reconfigurez le moteur.")
+            session.phase = .failed(String(localized: "Wine engine not found. Set up the engine again."))
             return session
         }
         if let reason = Rosetta.blockingReason(forExecutable: winePath) {
@@ -443,8 +443,8 @@ final class WineRunner {
                     session.phase = .waitingForSteam
                     session.progress = 0.2
                     session.appendLog(steamRunning
-                        ? "Steam démarre encore… connecte-toi si Steam le demande."
-                        : "Démarrage de Steam… connecte-toi si Steam le demande.")
+                        ? String(localized: "Steam is still starting… sign in if Steam asks you to.")
+                        : String(localized: "Starting Steam… sign in if Steam asks you to."))
                 }
                 let ready = await Self.waitForSteamReady(log: connectionLog,
                                                          fromOffset: logStartOffset,
@@ -452,7 +452,7 @@ final class WineRunner {
                 if !ready {
                     guard steamRunning else {
                         await MainActor.run {
-                            session.phase = .failed("Steam n'a pas fini de se connecter à temps. Une fois connecté à Steam, relancez le jeu.")
+                            session.phase = .failed(String(localized: "Steam did not finish signing in in time. Once you are signed in to Steam, launch the game again."))
                             onExit()
                         }
                         return
@@ -460,7 +460,7 @@ final class WineRunner {
                     // A client that is up but never reported a login (offline mode,
                     // unreadable log): hand the launch over anyway and let Steam decide.
                     await MainActor.run {
-                        session.appendLog("Connexion Steam non confirmée, lancement transmis quand même.")
+                        session.appendLog(String(localized: "Steam sign-in not confirmed; the launch was passed on anyway."))
                     }
                 } else {
                     // Steam is logged in; give it a moment to settle before handing it the launch.
@@ -476,9 +476,9 @@ final class WineRunner {
             await MainActor.run {
                 session.phase = .launching
                 session.progress = 0.6
-                session.appendLog("Lancement de \(app.name) via Steam (app \(appID))…")
+                session.appendLog(String(localized: "Launching \(app.name) via Steam (app \(appID))…"))
                 if !gameArguments.isEmpty {
-                    session.appendLog("Moteur Source : fenêtre sans bordure à la taille de l'écran (\(screen.width)x\(screen.height)).")
+                    session.appendLog(String(localized: "Source engine: borderless window at screen size (\(screen.width)x\(screen.height))."))
                 }
             }
             let handedOff = await Self.spawnSteamHandoff(executable: winePath,
@@ -515,7 +515,7 @@ final class WineRunner {
                 await MainActor.run {
                     session.steamGameExecutable = exe
                     session.progress = 1.0
-                    session.appendLog("Steam a démarré \(exe).")
+                    session.appendLog(String(localized: "Steam started \(exe)."))
                     if session.phase == .handedOffToSteam { session.phase = .running }
                 }
             }
@@ -675,7 +675,7 @@ final class WineRunner {
     /// Steam's launch environment: the standard D3DMetal game environment, plus two
     /// fixes that let Steam *and the games it spawns* actually run (env vars are
     /// inherited by every child process Steam launches, so this covers both the in-app
-    /// "Lancer" path and Steam's own PLAY button):
+    /// "Launch" path and Steam's own PLAY button):
     ///
     /// 1. **`ANGLE_DEFAULT_PLATFORM=swiftshader`** — makes Chromium/ANGLE use the pure
     ///    software SwiftShader backend instead of trying (and failing) to create a
@@ -796,7 +796,7 @@ final class WineRunner {
         p.waitUntilExit()
     }
 
-    // MARK: - Windows installer ("Installer une app")
+    // MARK: - Windows installer ("Install Windows App")
 
     enum InstallResult { case installed(prefix: URL); case failed(String) }
 
@@ -809,7 +809,7 @@ final class WineRunner {
     func runInstaller(_ installer: URL, env: EngineEnvironment, prefixName: String,
                       log: @escaping @MainActor (String) -> Void,
                       progress: @escaping @MainActor (Double) -> Void) async -> InstallResult {
-        guard let winePath = env.winePath else { return .failed("Binaire Wine introuvable. Reconfigurez le moteur.") }
+        guard let winePath = env.winePath else { return .failed(String(localized: "Wine binary not found. Set up the engine again.")) }
         let prefixURL = AppLibrary.prefixesDir.appendingPathComponent(prefixName, isDirectory: true)
         // Computed on the main actor (buildEnvironment is MainActor-isolated).
         let environment = Self.buildEnvironment(env: env, prefix: prefixURL, compatibility: false)
@@ -818,22 +818,22 @@ final class WineRunner {
             let needsPrefix = !FileManager.default.fileExists(
                 atPath: prefixURL.appendingPathComponent("system.reg").path)
             if needsPrefix {
-                await log("Création du préfixe Wine (premier lancement)…"); await progress(0.1)
+                await log(String(localized: "Creating the Wine prefix (first launch)…")); await progress(0.1)
                 try? FileManager.default.createDirectory(at: prefixURL, withIntermediateDirectories: true)
                 let code = await Self.runProcess(winePath, ["wineboot", "--init"], environment, prefixURL, log: log)
-                if code != 0 { return .failed("Échec de l'initialisation du préfixe Wine (code \(code)).") }
+                if code != 0 { return .failed(String(localized: "Could not initialize the Wine prefix (code \(code)).")) }
             }
             // Expose the installer file to Wine via a mapped drive (no prefix hardening:
             // the installer must write into C: and may read assets next to itself).
             let dosInstaller = Self.mapFileDrive(prefix: prefixURL, fileURL: installer, letter: "y")
-            await log("Lancement de l'installateur \(installer.lastPathComponent)… terminez l'assistant Windows."); await progress(0.5)
+            await log(String(localized: "Launching the installer \(installer.lastPathComponent)… finish the Windows setup assistant.")); await progress(0.5)
             let args = installer.pathExtension.lowercased() == "msi"
                 ? ["msiexec", "/i", dosInstaller]
                 : [dosInstaller]
             // Installers often relaunch a child and exit nonzero — don't hard-fail on the
             // code; the prefix scan that follows is the real success signal.
             let code = await Self.runProcess(winePath, args, environment, prefixURL, log: log)
-            await log("Installateur terminé (code \(code)).")
+            await log(String(localized: "Installer finished (code \(code))."))
             return .installed(prefix: prefixURL)
         }.value
     }
@@ -970,7 +970,7 @@ final class WineRunner {
                 cont.resume(returning: proc.terminationStatus)
             }
             do { try p.run() } catch {
-                Task { @MainActor in session.appendLog("Erreur: \(error.localizedDescription)") }
+                Task { @MainActor in session.appendLog(String(localized: "Error: \(error.localizedDescription)")) }
                 cont.resume(returning: -1)
             }
         }
@@ -1020,7 +1020,7 @@ final class WineRunner {
             Task { @MainActor in
                 switch session.phase {
                 case .running, .launching:
-                    session.phase = status == 0 ? .finished(status) : .failed("Le processus s'est arrêté (code \(status)).")
+                    session.phase = status == 0 ? .finished(status) : .failed(String(localized: "The process stopped (code \(status))."))
                 default:
                     break
                 }
@@ -1068,7 +1068,7 @@ final class WineRunner {
     /// mean Steam closed (the real client keeps running as a separate Wine process
     /// Unported can't track). So on termination we check whether Steam is still up before
     /// choosing the phase: if it is, we show "running" instead of the misleading
-    /// "l'application s'est fermée" banner the generic spawnApp would land on, and
+    /// "The application has quit." banner the generic spawnApp would land on, and
     /// `onExit` is NOT called — the caller's Steam watcher (`isSteamClientRunning`)
     /// reports the real end. It used to be called here, which cleared the "running"
     /// state seconds after Steam started.
@@ -1095,10 +1095,10 @@ final class WineRunner {
                 switch session.phase {
                 case .running, .launching:
                     if steamStillUp {
-                        session.phase = .running   // banner: "Steam est en cours d'exécution"
+                        session.phase = .running   // banner: "Steam is running"
                     } else {
                         session.phase = status == 0 ? .finished(status)
-                                                    : .failed("Le processus s'est arrêté (code \(status)).")
+                                                    : .failed(String(localized: "The process stopped (code \(status))."))
                     }
                 default:
                     break
@@ -1254,7 +1254,7 @@ final class WineRunner {
     /// the system's bare "Bad CPU type in executable".
     private nonisolated static func spawnFailure(_ what: String, _ error: Error) -> String {
         Rosetta.isBadArchitecture(error) ? Rosetta.missingMessage
-                                         : "Impossible de lancer \(what): \(error.localizedDescription)"
+                                         : String(localized: "Could not launch \(what): \(error.localizedDescription)")
     }
 
     private static func attachPipes(to p: Process, session: LaunchSession) {

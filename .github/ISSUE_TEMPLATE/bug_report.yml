@@ -102,8 +102,8 @@ body:
     id: unported-version
     attributes:
       label: Unported version
-      description: Système page, "Application Unported" card ("Version 1.0.0 (build 1)"). If you built it yourself, add the commit (`git rev-parse --short HEAD`).
-      placeholder: "1.0.0 (build 1), commit 246e807"
+      description: System page, "Unported Application" card ("Version 1.1.0 (build 2)"). If you built it yourself, add the commit (`git rev-parse --short HEAD`).
+      placeholder: "1.1.0 (build 2), commit 246e807"
     validations:
       required: true
 
@@ -111,7 +111,7 @@ body:
     id: engine-version
     attributes:
       label: Engine and emulator versions
-      description: Système page, "Apple Game Porting Toolkit · D3DMetal" card, and the Astris or Dolphin card if the problem concerns them.
+      description: System page, "Apple Game Porting Toolkit · D3DMetal" card, and the Astris or Dolphin card if the problem concerns them.
       placeholder: "Engine 4.0-beta3, Astris 1.2.0"
     validations:
       required: true
@@ -150,7 +150,7 @@ body:
     id: rosetta
     attributes:
       label: Rosetta 2 installed
-      description: Shown on the Système page. Windows games and Steam need it.
+      description: Shown on the System page. Windows games and Steam need it.
       options:
         - "Yes"
         - "No"
@@ -188,7 +188,7 @@ body:
       description: |
         If relevant:
         - Steam: `connection_log.txt` and `gameprocess_log.txt`, in the `logs` folder of the
-          Steam folder (Système page, "Stockage de Steam et des jeux" shows where it is), under
+          Steam folder (System page, "Steam and Games Storage" shows where it is), under
           `drive_c/Program Files (x86)/Steam/logs`.
         - A crash of Unported or of an emulator: the newest matching report in Console >
           Crash Reports (or `~/Library/Logs/DiagnosticReports`).
@@ -210,8 +210,8 @@ body:
     attributes:
       label: What you already tried
       description: |
-        For example: restarting the Mac, another game, reinstalling the engine (Système page,
-        "Reconfigurer Unported"), the same game on Windows or with CrossOver/Whisky.
+        For example: restarting the Mac, another game, reinstalling the engine (System page,
+        "Reconfigure Unported"), the same game on Windows or with CrossOver/Whisky.
     validations:
       required: false
 

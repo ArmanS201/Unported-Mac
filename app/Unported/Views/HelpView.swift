@@ -2,8 +2,8 @@
 
 import SwiftUI
 
-/// In-app help shown from the Aide menu (⌘?). A real help book replaces macOS's default
-/// "Aucune aide n'est disponible pour Unported" — there's no `.help` bundle, so we ship the
+/// In-app help shown from the Help menu (⌘?). A real help book replaces macOS's default
+/// "Help isn't available for Unported" — there's no `.help` bundle, so we ship the
 /// guide inside the app. Covers the whole flow: engine, adding games, Steam, Switch,
 /// emulators, extensions, updates and the common gotchas (microphone, anti-cheat,
 /// external-volume TCC, quarantine).
@@ -13,56 +13,56 @@ struct HelpView: View {
             VStack(alignment: .leading, spacing: 26) {
                 header
 
-                section("Démarrage", icon: "sparkles") {
-                    para("Au premier lancement, téléchargez le moteur (le Game Porting Toolkit d'Apple, Wine + D3DMetal), publié avec Unported sur GitHub et vérifié avant l'installation. Si le moteur est introuvable en ligne, l'écran d'accueil propose de réessayer, puis d'utiliser un moteur construit vous-même avec engine-packager (le ⓘ explique comment).")
-                    para("Le moteur est un programme Intel : sur un Mac Apple silicon, il a besoin de **Rosetta 2**, que Unported propose d'installer.")
-                    para("Une fois le moteur installé, la bibliothèque s'ouvre. Vous pouvez alors ajouter vos jeux.")
+                section("Getting Started", icon: "sparkles") {
+                    para("On first launch, download the engine (Apple's Game Porting Toolkit, Wine + D3DMetal), published with Unported on GitHub and verified before installation. If the engine can't be found online, the welcome screen offers to try again, then to use an engine you built yourself with engine-packager (the ⓘ explains how).")
+                    para("The engine is an Intel program: on a Mac with Apple silicon it needs **Rosetta 2**, which Unported offers to install.")
+                    para("Once the engine is installed, the library opens. You can then add your games.")
                 }
 
-                section("Ajouter un jeu", icon: "plus.app") {
-                    para("Glissez un fichier dans la fenêtre, ou cliquez sur **+** puis **Ajouter un fichier…** (aussi **Fichier ▸ Ajouter une app…**, ⌘O). Formats pris en charge :")
-                    bullet("Windows : .exe, .msi")
-                    bullet("Console / rétro : images de disque et ROMs (.cue, .iso…)")
-                    bullet("Nintendo Switch : .nsp, .xci, .nca, .nro, .nso")
-                    para("Chaque jeu Windows reçoit son propre préfixe Wine isolé. Unported ne fournit aucun jeu, ROM, BIOS, clé ni firmware : n'ajoutez que vos propres jeux.")
+                section("Add a Game", icon: "plus.app") {
+                    para("Drag a file into the window, or click **+** then **Add a File…** (also **File ▸ Add App…**, ⌘O). Supported formats:")
+                    bullet("Windows: .exe, .msi")
+                    bullet("Console / retro: disc images and ROMs (.cue, .iso…)")
+                    bullet("Nintendo Switch: .nsp, .xci, .nca, .nro, .nso")
+                    para("Each Windows game gets its own isolated Wine prefix. Unported provides no games, ROMs, BIOS, keys or firmware: only add your own games.")
                 }
 
-                section("Installer une app Windows", icon: "arrow.down.app") {
-                    para("Pour un jeu livré sous forme d'installeur (setup.exe, …) plutôt que d'un exécutable direct, cliquez sur **+** puis **Installer une app Windows…** (ou **Fichier ▸ Installer une app Windows…**, ⇧⌘O). « Ajouter un fichier… », sous le même +, ajoute directement un exécutable ou une ROM. Unported exécute l'installeur sous Wine, puis vous propose les exécutables installés à ajouter à votre bibliothèque.")
+                section("Install a Windows App", icon: "arrow.down.app") {
+                    para("For a game that comes as an installer (setup.exe, …) rather than a ready-to-run executable, click **+** then **Install Windows App…** (or **File ▸ Install Windows App…**, ⇧⌘O). “Add a File…”, under the same +, adds an executable or a ROM directly. Unported runs the installer under Wine, then offers the installed executables to add to your library.")
                 }
 
-                section("Jeux Steam", icon: "gamecontroller") {
-                    para("La section **Steam** installe le client Steam dans un préfixe dédié. Connectez-vous, installez vos jeux, et lancez-les depuis Unported. Les jaquettes Steam apparaissent automatiquement sur les tuiles.")
-                    para("La page **Système** règle le Metal HUD (images par seconde), le DLSS traduit en MetalFX et l'emplacement de Steam et de ses jeux, par exemple sur un disque externe.")
+                section("Steam Games", icon: "gamecontroller") {
+                    para("The **Steam** section installs the Steam client in a dedicated prefix. Sign in, install your games, and launch them from Unported. Steam artwork appears on the tiles automatically.")
+                    para("The **System** page sets the Metal HUD (frames per second), DLSS translated to MetalFX, and where Steam and its games are stored, for example on an external drive.")
                 }
 
-                section("Jeux Nintendo Switch", icon: "n.square") {
-                    para("Les jeux Switch sont lancés via **Astris** (installé à la demande). Unported lit votre bibliothèque Astris et extrait les icônes directement des ROMs.")
-                    para("Quand vous ajoutez un jeu Switch à la main, Unported vous demande de confirmer qu'il s'agit d'une copie d'un jeu que vous possédez (votre cartouche, ou un achat eShop copié depuis votre console).")
-                    para("Si vos ROMs sont sur un **volume externe**, macOS exige une autorisation d'accès (Réglages Système ▸ Confidentialité et sécurité ▸ Fichiers et dossiers). Sans elle, les jeux Switch n'apparaissent pas.")
+                section("Nintendo Switch Games", icon: "n.square") {
+                    para("Switch games are launched through **Astris** (installed on demand). Unported reads your Astris library and extracts icons directly from the ROMs.")
+                    para("When you add a Switch game by hand, Unported asks you to confirm that it is a copy of a game you own (your cartridge, or an eShop purchase copied from your console).")
+                    para("If your ROMs are on an **external volume**, macOS requires access permission (System Settings ▸ Privacy & Security ▸ Files & Folders). Without it, Switch games don't appear.")
                 }
 
-                section("Jeux console & rétro", icon: "opticaldisc") {
-                    para("GameCube / Wii passent par **Dolphin** ; les autres systèmes par un cœur libretro intégré. Les émulateurs s'installent au premier lancement d'un jeu concerné.")
-                    para("La page **Contrôles** personnalise le clavier et la manette pour chaque système. Pour reprendre une partie faite ailleurs, faites un clic droit sur la tuile du jeu ▸ **Importer une sauvegarde…**.")
-                    para("**Fichier ▸ Chrono Speedrun** (⌘T) ouvre un chronomètre de speedrun.")
+                section("Console & Retro Games", icon: "opticaldisc") {
+                    para("GameCube / Wii run through **Dolphin**; other systems through a built-in libretro core. Emulators are installed the first time you launch a game that needs them.")
+                    para("The **Controls** page customizes the keyboard and controller for each system. To continue a game played elsewhere, right-click the game's tile ▸ **Import a Save…**.")
+                    para("**File ▸ Speedrun Timer** (⌘T) opens a speedrun stopwatch.")
                 }
 
-                section("Outils et extensions", icon: "puzzlepiece.extension") {
-                    para("La section **Outils** regroupe les apps Windows qui ne sont pas des jeux, et les extensions. Pour ajouter une extension, ouvrez **Outils**, cliquez sur **+** et choisissez un fichier .unportedext.")
-                    para("Une extension s'exécute dans Unported avec les mêmes droits que l'app : n'installez que celles dont vous connaissez l'auteur.")
+                section("Tools and Extensions", icon: "puzzlepiece.extension") {
+                    para("The **Tools** section holds Windows apps that aren't games, and extensions. To add an extension, open **Tools**, click **+** and choose a .unportedext file.")
+                    para("An extension runs inside Unported with the same rights as the app: only install extensions whose author you know.")
                 }
 
-                section("Mises à jour", icon: "arrow.triangle.2.circlepath") {
-                    para("La page **Système** (aussi **Unported ▸ Réglages…**, ⌘,) garde le moteur GPTK et les émulateurs à jour. Quittez Steam et vos jeux Windows avant de mettre à jour le moteur : l'ancien est gardé en sauvegarde.")
+                section("Updates", icon: "arrow.triangle.2.circlepath") {
+                    para("The **System** page (also **Unported ▸ Settings…**, ⌘,) keeps the GPTK engine and the emulators up to date. Quit Steam and your Windows games before updating the engine: the previous one is kept as a backup.")
                 }
 
-                section("Dépannage", icon: "wrench.and.screwdriver") {
-                    bullet("Steam reste figé sans fenêtre : autorisez l'accès au micro (Réglages Système ▸ Confidentialité et sécurité ▸ Micro), puis relancez Steam.")
-                    bullet("Un jeu protégé par un anti-triche noyau (Easy Anti-Cheat, BattlEye, Vanguard…) ne fonctionne pas sous Wine. Pour un jeu Steam, Unported vous prévient avant de le lancer et propose la version Mac quand elle existe.")
-                    bullet("Un fichier téléchargé d'internet demande une confirmation avant son lancement : ne le lancez que si vous faites confiance à sa provenance.")
-                    bullet("Jeux Switch disparus après une mise à jour d'Unported : autorisez à nouveau l'accès au volume des ROMs.")
-                    bullet("Pour repartir de zéro : **Système ▸ Reconfigurer Unported** réinstalle moteur et émulateurs sans toucher à votre bibliothèque ni vos sauvegardes.")
+                section("Troubleshooting", icon: "wrench.and.screwdriver") {
+                    bullet("Steam hangs without a window: allow microphone access (System Settings ▸ Privacy & Security ▸ Microphone), then relaunch Steam.")
+                    bullet("A game protected by a kernel anti-cheat (Easy Anti-Cheat, BattlEye, Vanguard…) does not work under Wine. For a Steam game, Unported warns you before launching it and offers the Mac version when there is one.")
+                    bullet("A file downloaded from the internet asks for confirmation before it launches: only launch it if you trust where it came from.")
+                    bullet("Switch games gone after an Unported update: allow access to the ROMs volume again.")
+                    bullet("To start over: **System ▸ Reconfigure Unported** reinstalls the engine and emulators without touching your library or your saves.")
                 }
             }
             .padding(32)
@@ -78,8 +78,8 @@ struct HelpView: View {
                 Image(nsImage: icon).resizable().frame(width: 56, height: 56)
             }
             VStack(alignment: .leading, spacing: 3) {
-                Text("Aide Unported").font(.system(size: 26, weight: .bold)).foregroundStyle(Theme.textPrimary)
-                Text("Jouez à vos jeux Windows, Steam, Switch et console sur Mac.")
+                Text("Unported Help").font(.system(size: 26, weight: .bold)).foregroundStyle(Theme.textPrimary)
+                Text("Play your Windows, Steam, Switch and console games on a Mac.")
                     .font(.system(size: 13)).foregroundStyle(Theme.textSecondary)
             }
             Spacer()
@@ -87,7 +87,7 @@ struct HelpView: View {
     }
 
     @ViewBuilder
-    private func section(_ title: String, icon: String, @ViewBuilder _ content: () -> some View) -> some View {
+    private func section(_ title: LocalizedStringKey, icon: String, @ViewBuilder _ content: () -> some View) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Label(title, systemImage: icon)
                 .font(.system(size: 16, weight: .semibold))
@@ -96,17 +96,17 @@ struct HelpView: View {
         }
     }
 
-    private func para(_ text: String) -> some View {
-        Text(.init(text))
+    private func para(_ text: LocalizedStringKey) -> some View {
+        Text(text)
             .font(.system(size: 13))
             .foregroundStyle(Theme.textSecondary)
             .fixedSize(horizontal: false, vertical: true)
     }
 
-    private func bullet(_ text: String) -> some View {
+    private func bullet(_ text: LocalizedStringKey) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
             Text("•").foregroundStyle(Theme.accent)
-            Text(.init(text)).font(.system(size: 13)).foregroundStyle(Theme.textSecondary)
+            Text(text).font(.system(size: 13)).foregroundStyle(Theme.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }

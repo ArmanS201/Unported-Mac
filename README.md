@@ -21,7 +21,7 @@ launched from a single native macOS app.
 
 > [!NOTE]
 > Unported is a personal project, shared to show how it works and to welcome
-> contributions. The interface is in French for now, and there is no prebuilt app yet:
+> contributions. The interface is in English and French, and there is no prebuilt app yet:
 > you build the app yourself. The engine is published in the
 > [releases](https://github.com/ArmanS201/Unported-Mac/releases) and the app downloads it.
 
@@ -63,7 +63,7 @@ CrossOver sources of Wine, Apple's D3DMetal and a few patches of our own (Steam 
 rendering, Chromium and Electron windows, Unity and Mono games, removable drives). A test
 suite checks it before it is published. The app downloads it from this project's
 [releases](https://github.com/ArmanS201/Unported-Mac/releases), checks its SHA-256 and
-offers each new version in *Mises à jour*. You can also build it yourself.
+offers each new version on its *Updates* page. You can also build it yourself.
 
 ## Requirements
 
@@ -85,9 +85,9 @@ The app is in `app/build/Unported.app`. Run the unit tests with `app/tests/run.s
 
 **2. Install the engine**
 
-Open Unported and choose *Télécharger le moteur GPTK*. The app downloads the engine from the
+Open Unported and choose *Download GPTK Engine*. The app downloads the engine from the
 [releases](https://github.com/ArmanS201/Unported-Mac/releases) (about 240 MB), checks it
-and installs it. Later versions appear in *Système ▸ Mises à jour*.
+and installs it. Later versions appear in *System ▸ Updates*.
 
 <details>
 <summary><b>Or build the engine yourself</b></summary>
@@ -199,7 +199,7 @@ them.
 Unported est une app macOS qui réunit dans une seule bibliothèque les jeux qui ne
 tournent pas sur Mac : jeux Windows (Wine et D3DMetal d'Apple), Steam, Nintendo Switch
 (avec Astris), GameCube et Wii (avec Dolphin) et consoles rétro (cœurs libretro intégrés).
-L'interface est en français.
+L'interface est en anglais et en français, selon la langue du Mac.
 
 Il faut un Mac Apple silicon sous macOS 26 et construire soi-même l'app (`app/build.sh`).
 L'app télécharge son moteur depuis les releases du projet et le tient à jour ; on peut aussi
@@ -221,7 +221,7 @@ GPL-3.0-or-later.
 Unported ist eine macOS-App, die Spiele, die nicht auf dem Mac laufen, in einer einzigen
 Bibliothek zusammenführt: Windows-Spiele (Wine und Apples D3DMetal), Steam, Nintendo
 Switch (mit Astris), GameCube und Wii (mit Dolphin) sowie Retro-Konsolen (integrierte
-libretro-Cores). Die Benutzeroberfläche ist auf Französisch.
+libretro-Cores). Die Benutzeroberfläche ist auf Englisch und Französisch, je nach Sprache des Mac.
 
 Benötigt wird ein Mac mit Apple Silicon und macOS 26. Die App (`app/build.sh`) baut man
 selbst. Ihre Engine lädt die App aus den Releases des Projekts herunter und hält sie aktuell;

@@ -41,30 +41,30 @@ struct LaunchSheet: View {
     @ViewBuilder private var phaseContent: some View {
         switch session.phase {
         case .installingEmulator:
-            progressBlock(title: "Installation de l'émulateur intégré",
+            progressBlock(title: String(localized: "Installing the built-in emulator"),
                           caption: emulatorInstallCaption)
         case .preparingPrefix:
-            progressBlock(title: "Préparation du préfixe Wine",
-                          caption: "Premier lancement · création de l'environnement Windows")
+            progressBlock(title: String(localized: "Preparing the Wine prefix"),
+                          caption: String(localized: "First launch · creating the Windows environment"))
         case .waitingForSteam:
-            progressBlock(title: "En attente de Steam",
-                          caption: "Steam démarre · connecte-toi si Steam le demande")
+            progressBlock(title: String(localized: "Waiting for Steam"),
+                          caption: String(localized: "Steam is starting · sign in if Steam asks you to"))
         case .launching:
-            progressBlock(title: "Démarrage de Wine",
+            progressBlock(title: String(localized: "Starting Wine"),
                           caption: "DirectX → Metal · D3DMetal")
         case .running:
-            statusBanner(color: Theme.success, text: "\(session.app.name) est en cours d'exécution")
+            statusBanner(color: Theme.success, text: String(localized: "\(session.app.name) is running"))
         case .handedOffToSteam:
             VStack(alignment: .leading, spacing: 8) {
-                statusBanner(color: Theme.success, text: "Lancement confié à Steam")
-                Text("Steam ouvre \(session.app.name). Suivez la progression (téléchargement, mises à jour, lancement) directement dans Steam ; la tuile passera « En cours » dès que le jeu tourne.")
+                statusBanner(color: Theme.success, text: String(localized: "Launch handed over to Steam"))
+                Text("Steam is opening \(session.app.name). Follow its progress (download, updates, launch) directly in Steam; the tile will switch to “Running” as soon as the game is up.")
                     .font(.system(size: 12)).foregroundStyle(Theme.textSecondary)
             }
         case .finished(let code):
-            statusBanner(color: Theme.textSecondary, text: code == 0 ? "L'application s'est fermée." : "Fermée (code \(code)).")
+            statusBanner(color: Theme.textSecondary, text: code == 0 ? String(localized: "The application has quit.") : String(localized: "Exited (code \(code))."))
         case .failed(let msg):
             VStack(alignment: .leading, spacing: 10) {
-                statusBanner(color: .orange, text: "Le lancement a échoué")
+                statusBanner(color: .orange, text: String(localized: "The launch failed"))
                 Text(msg).font(.system(size: 12)).foregroundStyle(Theme.textSecondary)
                 if msg == Rosetta.missingMessage {
                     RosettaInstallButton()
@@ -73,11 +73,11 @@ struct LaunchSheet: View {
                     Button {
                         retry()
                     } label: {
-                        Label("Réessayer en mode compatibilité (WineD3D)", systemImage: "wand.and.stars")
+                        Label("Retry in compatibility mode (WineD3D)", systemImage: "wand.and.stars")
                             .font(.system(size: 12, weight: .medium))
                     }
                     .buttonStyle(.borderless).tint(Theme.accent)
-                    Text("Recommandé pour les jeux GameMaker qui plantent à l'ouverture.")
+                    Text("Recommended for GameMaker games that crash on startup.")
                         .font(.system(size: 11)).foregroundStyle(Theme.textSecondary)
                 }
             }
@@ -87,9 +87,9 @@ struct LaunchSheet: View {
     /// Names the emulator being fetched (Dolphin / Astris) for the game.
     private var emulatorInstallCaption: String {
         if let emu = EmulatorManager.emulator(for: session.app) {
-            return "Premier lancement · téléchargement de \(emu.name) (\(emu.systemsLabel))"
+            return String(localized: "First launch · downloading \(emu.name) (\(emu.systemsLabel))")
         }
-        return "Premier lancement · téléchargement de l'émulateur natif"
+        return String(localized: "First launch · downloading the native emulator")
     }
 
     private func progressBlock(title: String, caption: String) -> some View {
@@ -101,7 +101,7 @@ struct LaunchSheet: View {
             HStack {
                 Text(title).font(.system(size: 11)).foregroundStyle(Theme.textSecondary)
                 Spacer()
-                Text("\(Int(session.progress * 100)) %")
+                Text("\(Int(session.progress * 100))%")
                     .font(.system(size: 11).monospacedDigit())
                     .foregroundStyle(Theme.textSecondary)
             }
@@ -136,11 +136,11 @@ struct LaunchSheet: View {
 
     private var footer: some View {
         HStack {
-            Button(showLog ? "Masquer le journal" : "Journal") { showLog.toggle() }
+            Button(showLog ? "Hide Log" : "Log") { showLog.toggle() }
                 .buttonStyle(.borderless)
                 .foregroundStyle(Theme.textSecondary)
             if showLog, !session.log.isEmpty {
-                Button("Copier") {
+                Button("Copy") {
                     NSPasteboard.general.clearContents()
                     NSPasteboard.general.setString(session.log.joined(separator: "\n"), forType: .string)
                 }
@@ -157,30 +157,30 @@ struct LaunchSheet: View {
         switch session.phase {
         case .running:
             HStack(spacing: 8) {
-                Button("Quitter l'app") {
+                Button("Quit App") {
                     WineRunner.shared.terminate(session)
                     library.running.remove(session.app.id)
                     onClose()
                 }
                 .buttonStyle(.bordered)
-                Button("Passer en arrière-plan") { onClose() }
+                Button("Move to Background") { onClose() }
                     .buttonStyle(.borderedProminent).tint(Theme.accent)
                     .keyboardShortcut(.cancelAction)
             }
         case .handedOffToSteam:
             // Steam still has to start the game; the session keeps following it.
-            Button("Passer en arrière-plan") { onClose() }
+            Button("Move to Background") { onClose() }
                 .buttonStyle(.borderedProminent).tint(Theme.accent)
                 .keyboardShortcut(.cancelAction)
         case .failed, .finished:
-            Button("Fermer") {
+            Button("Close") {
                 library.running.remove(session.app.id)
                 onClose()
             }
             .buttonStyle(.borderedProminent).tint(Theme.accent)
             .keyboardShortcut(.cancelAction)
         default:
-            Button("Annuler") {
+            Button("Cancel") {
                 WineRunner.shared.terminate(session)
                 library.running.remove(session.app.id)
                 onClose()

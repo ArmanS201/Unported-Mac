@@ -4,7 +4,7 @@ import SwiftUI
 import AppKit
 import UniformTypeIdentifiers
 
-/// "Mises à jour" pane: shows the app version, the installed Apple Game Porting
+/// "Updates" pane: shows the app version, the installed Apple Game Porting
 /// Toolkit engine (vs the project's GitHub releases) and the managed
 /// console emulators — Astris (vs GitHub releases) and Dolphin (vs the Dolphin update
 /// API) — installing newer ones on request. Steam updates itself, so it isn't managed here.
@@ -24,19 +24,19 @@ struct UpdatesView: View {
     }
 
     private var engineVersionText: String {
-        EngineManager.installedVersion ?? "non installé"
+        EngineManager.installedVersion ?? String(localized: "not installed")
     }
 
     private var astrisInstalled: Bool { EmulatorManager.isAvailable(EmulatorManager.astris) }
     private var astrisVersionText: String {
         if let v = EmulatorManager.installedVersion(for: EmulatorManager.astris.id) { return v }
-        return astrisInstalled ? "version inconnue" : "non installé"
+        return astrisInstalled ? String(localized: "unknown version") : String(localized: "not installed")
     }
 
     private var dolphinInstalled: Bool { EmulatorManager.isAvailable(EmulatorManager.dolphin) }
     private var dolphinVersionText: String {
-        if let v = EmulatorManager.installedVersion(for: EmulatorManager.dolphin.id) { return "révision \(v)" }
-        return dolphinInstalled ? "version inconnue" : "non installé"
+        if let v = EmulatorManager.installedVersion(for: EmulatorManager.dolphin.id) { return String(localized: "revision \(v)") }
+        return dolphinInstalled ? String(localized: "unknown version") : String(localized: "not installed")
     }
 
     var body: some View {
@@ -70,15 +70,15 @@ struct UpdatesView: View {
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text("Système")
+            Text("System")
                 .font(.system(size: 11, weight: .semibold))
                 .tracking(0.6).textCase(.uppercase)
                 .foregroundStyle(Theme.accent)
-            Text("Mises à jour")
+            Text("Updates")
                 .font(.system(size: 28, weight: .semibold))
                 .tracking(-0.5)
                 .foregroundStyle(Theme.textPrimary)
-            Text("Gardez le moteur Wine/D3DMetal et les émulateurs (Switch, GameCube/Wii) à jour.")
+            Text("Keep the Wine/D3DMetal engine and the emulators (Switch, GameCube/Wii) up to date.")
                 .font(.system(size: 13))
                 .foregroundStyle(Theme.textSecondary)
         }
@@ -91,7 +91,7 @@ struct UpdatesView: View {
             HStack(spacing: 14) {
                 icon("app.badge", Theme.accent)
                 VStack(alignment: .leading, spacing: 3) {
-                    Text("Application Unported").font(.system(size: 15, weight: .semibold))
+                    Text("Unported Application").font(.system(size: 15, weight: .semibold))
                         .foregroundStyle(Theme.textPrimary)
                     Text("Version \(appVersion)")
                         .font(.system(size: 12.5)).foregroundStyle(Theme.textSecondary)
@@ -118,8 +118,8 @@ struct UpdatesView: View {
                         Text("Rosetta 2").font(.system(size: 15, weight: .semibold))
                             .foregroundStyle(Theme.textPrimary)
                         Text(RosettaInstaller.shared.isInstalled
-                             ? "Installé · requis par le moteur Wine (Intel)"
-                             : "Non installé · requis pour lancer Wine, Steam Windows et les jeux PC")
+                             ? "Installed · required by the Wine engine (Intel)"
+                             : "Not installed · required to run Wine, Windows Steam and PC games")
                             .font(.system(size: 12.5)).foregroundStyle(Theme.textSecondary)
                     }
                     Spacer()
@@ -138,7 +138,7 @@ struct UpdatesView: View {
             VStack(alignment: .leading, spacing: 14) {
                 HStack(spacing: 14) {
                     icon("gamecontroller", Theme.textSecondary)
-                    Text("Jeux Steam").font(.system(size: 15, weight: .semibold))
+                    Text("Steam Games").font(.system(size: 15, weight: .semibold))
                         .foregroundStyle(Theme.textPrimary)
                     Spacer()
                 }
@@ -146,7 +146,7 @@ struct UpdatesView: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Metal HUD")
                             .font(.system(size: 13, weight: .medium)).foregroundStyle(Theme.textPrimary)
-                        Text("Affiche les FPS et le temps par image sur les jeux Steam. Pour les jeux lancés depuis Steam, le changement s'applique au prochain démarrage de Steam.")
+                        Text("Shows FPS and frame time on Steam games. For games launched from Steam, the change applies the next time Steam starts.")
                             .font(.system(size: 11)).foregroundStyle(Theme.textTertiary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
@@ -157,7 +157,7 @@ struct UpdatesView: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("DLSS via MetalFX")
                             .font(.system(size: 13, weight: .medium)).foregroundStyle(Theme.textPrimary)
-                        Text("Les jeux DirectX 11 et 12 voient une carte NVIDIA RTX et peuvent proposer le DLSS, traduit en MetalFX par D3DMetal. À désactiver si un jeu se comporte mal. Pour les jeux lancés depuis Steam, le changement s'applique au prochain démarrage de Steam.")
+                        Text("DirectX 11 and 12 games see an NVIDIA RTX card and can offer DLSS, which D3DMetal translates to MetalFX. Turn it off if a game misbehaves. For games launched from Steam, the change applies the next time Steam starts.")
                             .font(.system(size: 11)).foregroundStyle(Theme.textTertiary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
@@ -165,8 +165,8 @@ struct UpdatesView: View {
                 .toggleStyle(.switch)
                 .tint(Theme.accent)
                 Divider().opacity(0.4)
-                StorageMoveRow(place: SteamManager.storage, title: "Stockage de Steam et des jeux",
-                               busyReason: { WineRunner.isSteamClientRunning() ? "Quittez Steam avant de le déplacer." : nil })
+                StorageMoveRow(place: SteamManager.storage, title: String(localized: "Steam and Games Storage"),
+                               busyReason: { WineRunner.isSteamClientRunning() ? String(localized: "Quit Steam before moving it.") : nil })
             }
         }
     }
@@ -181,7 +181,7 @@ struct UpdatesView: View {
                     VStack(alignment: .leading, spacing: 3) {
                         Text("Apple Game Porting Toolkit · D3DMetal").font(.system(size: 15, weight: .semibold))
                             .foregroundStyle(Theme.textPrimary)
-                        Text(EngineManager.isInstalled ? "Version installée : \(engineVersionText)" : "Non installé")
+                        Text(EngineManager.isInstalled ? "Installed version: \(engineVersionText)" : "Not installed")
                             .font(.system(size: 12.5)).foregroundStyle(Theme.textSecondary)
                     }
                     Spacer()
@@ -203,14 +203,14 @@ struct UpdatesView: View {
                     if let env = await engine.downloadAndInstall(update) { library.setEnvironment(env) }
                 }
             } label: {
-                Label("Mettre à jour", systemImage: "arrow.down.circle.fill")
+                Label("Update", systemImage: "arrow.down.circle.fill")
             }
             .buttonStyle(.borderedProminent).tint(Theme.accent)
         } else if EngineManager.isInstalled {
             Button {
                 Task { await engine.refreshUpdateStatus() }
             } label: {
-                Label("Vérifier", systemImage: "arrow.triangle.2.circlepath")
+                Label("Check", systemImage: "arrow.triangle.2.circlepath")
             }
             .buttonStyle(.bordered)
         }
@@ -219,29 +219,29 @@ struct UpdatesView: View {
     @ViewBuilder private var engineDetail: some View {
         switch engine.phase {
         case .downloading(let p):
-            progressRow("Téléchargement du moteur…", value: p)
+            progressRow(String(localized: "Downloading the engine…"), value: p)
         case .verifying:
-            progressRow("Vérification de l'intégrité…", value: nil)
+            progressRow(String(localized: "Verifying integrity…"), value: nil)
         case .extracting:
-            progressRow("Installation…", value: nil)
+            progressRow(String(localized: "Installing…"), value: nil)
         case .failed(let msg):
             statusLine(msg, color: Theme.textSecondary, symbol: "exclamationmark.triangle.fill", tint: .orange)
         default:
             VStack(alignment: .leading, spacing: 6) {
                 if let update = engine.availableUpdate {
-                    statusLine("Nouvelle version \(update.version) disponible.",
+                    statusLine(String(localized: "New version \(update.version) available."),
                                color: Theme.textPrimary, symbol: "sparkles", tint: Theme.accent)
-                    Text("Quittez Steam et vos jeux Windows avant de mettre à jour. Le moteur actuel est gardé en sauvegarde.")
+                    Text("Quit Steam and your Windows games before updating. The current engine is kept as a backup.")
                         .font(.system(size: 11.5)).foregroundStyle(Theme.textTertiary)
                         .fixedSize(horizontal: false, vertical: true)
                 } else if engine.isCheckingUpdate {
-                    statusLine("Recherche de mises à jour…", color: Theme.textSecondary, symbol: "arrow.triangle.2.circlepath", tint: Theme.textSecondary)
+                    statusLine(String(localized: "Checking for updates…"), color: Theme.textSecondary, symbol: "arrow.triangle.2.circlepath", tint: Theme.textSecondary)
                 } else if EngineManager.isInstalled {
                     statusLine(engine.latestRelease == nil || EngineManager.installedVersion == nil
-                               ? "Moteur installé." : "Le moteur est à jour.",
+                               ? String(localized: "Engine installed.") : String(localized: "The engine is up to date."),
                                color: Theme.textSecondary, symbol: "checkmark.circle.fill", tint: Theme.success)
                 } else {
-                    statusLine("Moteur non installé.", color: Theme.textSecondary, symbol: "xmark.circle", tint: Theme.textTertiary)
+                    statusLine(String(localized: "Engine not installed."), color: Theme.textSecondary, symbol: "xmark.circle", tint: Theme.textTertiary)
                 }
             }
         }
@@ -255,9 +255,9 @@ struct UpdatesView: View {
                 HStack(spacing: 14) {
                     icon("gamecontroller", Theme.textSecondary)
                     VStack(alignment: .leading, spacing: 3) {
-                        Text("Astris · Émulateur Switch").font(.system(size: 15, weight: .semibold))
+                        Text("Astris · Switch Emulator").font(.system(size: 15, weight: .semibold))
                             .foregroundStyle(Theme.textPrimary)
-                        Text(astrisInstalled ? "Version installée : \(astrisVersionText)" : "Non installé")
+                        Text(astrisInstalled ? "Installed version: \(astrisVersionText)" : "Not installed")
                             .font(.system(size: 12.5)).foregroundStyle(Theme.textSecondary)
                     }
                     Spacer()
@@ -279,14 +279,14 @@ struct UpdatesView: View {
                 Button {
                     Task { await emulators.updateAstris() }
                 } label: {
-                    Label("Mettre à jour", systemImage: "arrow.down.circle.fill")
+                    Label("Update", systemImage: "arrow.down.circle.fill")
                 }
                 .buttonStyle(.borderedProminent).tint(Theme.accent)
             } else if astrisInstalled {
                 Button {
                     Task { await emulators.refreshAstrisUpdateStatus() }
                 } label: {
-                    Label("Vérifier", systemImage: "arrow.triangle.2.circlepath")
+                    Label("Check", systemImage: "arrow.triangle.2.circlepath")
                 }
                 .buttonStyle(.bordered)
             } else {
@@ -296,7 +296,7 @@ struct UpdatesView: View {
                         await emulators.refreshAstrisUpdateStatus()
                     }
                 } label: {
-                    Label("Télécharger", systemImage: "arrow.down.circle.fill")
+                    Label("Download", systemImage: "arrow.down.circle.fill")
                 }
                 .buttonStyle(.borderedProminent).tint(Theme.accent)
             }
@@ -306,25 +306,25 @@ struct UpdatesView: View {
     @ViewBuilder private var astrisDetail: some View {
         switch phase(for: EmulatorManager.astris.id) {
         case .downloading(let p):
-            progressRow("Téléchargement d'Astris…", value: p)
+            progressRow(String(localized: "Downloading Astris…"), value: p)
         case .extracting:
-            progressRow("Installation…", value: nil)
+            progressRow(String(localized: "Installing…"), value: nil)
         case .failed(let msg):
             statusLine(msg, color: Theme.textSecondary, symbol: "exclamationmark.triangle.fill", tint: .orange)
         default:
             if let update = emulators.availableAstrisUpdate {
                 VStack(alignment: .leading, spacing: 6) {
-                    statusLine("Nouvelle version \(update.version) disponible.",
+                    statusLine(String(localized: "New version \(update.version) available."),
                                color: Theme.textPrimary, symbol: "sparkles", tint: Theme.accent)
-                    Text("Fermez Astris avant de le mettre à jour.")
+                    Text("Quit Astris before updating it.")
                         .font(.system(size: 11.5)).foregroundStyle(Theme.textTertiary)
                 }
             } else if emulators.isCheckingAstrisUpdate {
-                statusLine("Recherche de mises à jour…", color: Theme.textSecondary, symbol: "arrow.triangle.2.circlepath", tint: Theme.textSecondary)
+                statusLine(String(localized: "Checking for updates…"), color: Theme.textSecondary, symbol: "arrow.triangle.2.circlepath", tint: Theme.textSecondary)
             } else if astrisInstalled {
-                statusLine("Astris est à jour.", color: Theme.textSecondary, symbol: "checkmark.circle.fill", tint: Theme.success)
+                statusLine(String(localized: "Astris is up to date."), color: Theme.textSecondary, symbol: "checkmark.circle.fill", tint: Theme.success)
             } else {
-                statusLine("Astris s'installe au premier lancement d'un jeu Switch.",
+                statusLine(String(localized: "Astris is installed the first time you launch a Switch game."),
                            color: Theme.textSecondary, symbol: "arrow.down.circle", tint: Theme.textTertiary)
             }
         }
@@ -338,9 +338,9 @@ struct UpdatesView: View {
                 HStack(spacing: 14) {
                     icon("opticaldisc", Theme.textSecondary)
                     VStack(alignment: .leading, spacing: 3) {
-                        Text("Dolphin · Émulateur GameCube / Wii").font(.system(size: 15, weight: .semibold))
+                        Text("Dolphin · GameCube / Wii Emulator").font(.system(size: 15, weight: .semibold))
                             .foregroundStyle(Theme.textPrimary)
-                        Text(dolphinInstalled ? "Version installée : \(dolphinVersionText)" : "Non installé")
+                        Text(dolphinInstalled ? "Installed version: \(dolphinVersionText)" : "Not installed")
                             .font(.system(size: 12.5)).foregroundStyle(Theme.textSecondary)
                     }
                     Spacer()
@@ -362,14 +362,14 @@ struct UpdatesView: View {
                 Button {
                     Task { await emulators.updateDolphin() }
                 } label: {
-                    Label("Mettre à jour", systemImage: "arrow.down.circle.fill")
+                    Label("Update", systemImage: "arrow.down.circle.fill")
                 }
                 .buttonStyle(.borderedProminent).tint(Theme.accent)
             } else if dolphinInstalled {
                 Button {
                     Task { await emulators.refreshDolphinUpdateStatus() }
                 } label: {
-                    Label("Vérifier", systemImage: "arrow.triangle.2.circlepath")
+                    Label("Check", systemImage: "arrow.triangle.2.circlepath")
                 }
                 .buttonStyle(.bordered)
             } else {
@@ -379,7 +379,7 @@ struct UpdatesView: View {
                         await emulators.refreshDolphinUpdateStatus()
                     }
                 } label: {
-                    Label("Télécharger", systemImage: "arrow.down.circle.fill")
+                    Label("Download", systemImage: "arrow.down.circle.fill")
                 }
                 .buttonStyle(.borderedProminent).tint(Theme.accent)
             }
@@ -389,25 +389,25 @@ struct UpdatesView: View {
     @ViewBuilder private var dolphinDetail: some View {
         switch phase(for: EmulatorManager.dolphin.id) {
         case .downloading(let p):
-            progressRow("Téléchargement de Dolphin…", value: p)
+            progressRow(String(localized: "Downloading Dolphin…"), value: p)
         case .extracting:
-            progressRow("Installation…", value: nil)
+            progressRow(String(localized: "Installing…"), value: nil)
         case .failed(let msg):
             statusLine(msg, color: Theme.textSecondary, symbol: "exclamationmark.triangle.fill", tint: .orange)
         default:
             if let update = emulators.availableDolphinUpdate {
                 VStack(alignment: .leading, spacing: 6) {
-                    statusLine("Nouvelle révision \(update) disponible.",
+                    statusLine(String(localized: "New revision \(update) available."),
                                color: Theme.textPrimary, symbol: "sparkles", tint: Theme.accent)
-                    Text("Fermez vos jeux GameCube/Wii avant de mettre à jour.")
+                    Text("Quit your GameCube/Wii games before updating.")
                         .font(.system(size: 11.5)).foregroundStyle(Theme.textTertiary)
                 }
             } else if emulators.isCheckingDolphinUpdate {
-                statusLine("Recherche de mises à jour…", color: Theme.textSecondary, symbol: "arrow.triangle.2.circlepath", tint: Theme.textSecondary)
+                statusLine(String(localized: "Checking for updates…"), color: Theme.textSecondary, symbol: "arrow.triangle.2.circlepath", tint: Theme.textSecondary)
             } else if dolphinInstalled {
-                statusLine("Dolphin est à jour.", color: Theme.textSecondary, symbol: "checkmark.circle.fill", tint: Theme.success)
+                statusLine(String(localized: "Dolphin is up to date."), color: Theme.textSecondary, symbol: "checkmark.circle.fill", tint: Theme.success)
             } else {
-                statusLine("Dolphin s'installe au premier lancement d'un jeu GameCube/Wii.",
+                statusLine(String(localized: "Dolphin is installed the first time you launch a GameCube/Wii game."),
                            color: Theme.textSecondary, symbol: "arrow.down.circle", tint: Theme.textTertiary)
             }
         }
@@ -421,37 +421,37 @@ struct UpdatesView: View {
                 HStack(spacing: 14) {
                     icon("arrow.counterclockwise", Theme.textSecondary)
                     VStack(alignment: .leading, spacing: 3) {
-                        Text("Reconfigurer Unported").font(.system(size: 15, weight: .semibold))
+                        Text("Reconfigure Unported").font(.system(size: 15, weight: .semibold))
                             .foregroundStyle(Theme.textPrimary)
-                        Text("Réinstaller le moteur et les émulateurs gérés")
+                        Text("Reinstall the engine and the managed emulators")
                             .font(.system(size: 12.5)).foregroundStyle(Theme.textSecondary)
                     }
                     Spacer()
                     Button(role: .destructive) {
                         confirmReset = true
                     } label: {
-                        Label("Reconfigurer", systemImage: "arrow.counterclockwise")
+                        Label("Reconfigure", systemImage: "arrow.counterclockwise")
                     }
                     .buttonStyle(.bordered)
                 }
-                Text("Le moteur GPTK/Wine et les émulateurs gérés sont supprimés puis réinstallés depuis l'écran d'accueil. Votre bibliothèque, vos sauvegardes et vos données Switch (clés, firmware) sont conservées.")
+                Text("The GPTK/Wine engine and the managed emulators are deleted, then reinstalled from the welcome screen. Your library, your saves and your Switch data (keys, firmware) are kept.")
                     .font(.system(size: 11.5)).foregroundStyle(Theme.textTertiary)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
-        .confirmationDialog("Reconfigurer Unported ?",
+        .confirmationDialog("Reconfigure Unported?",
                             isPresented: $confirmReset, titleVisibility: .visible) {
-            Button("Reconfigurer", role: .destructive) {
+            Button("Reconfigure", role: .destructive) {
                 Task { await library.resetEngines() }
             }
-            Button("Annuler", role: .cancel) {}
+            Button("Cancel", role: .cancel) {}
         } message: {
-            Text("Le moteur GPTK/Wine et les émulateurs gérés seront supprimés et pourront être réinstallés depuis l'écran d'accueil. Votre bibliothèque de jeux, vos données de sauvegarde et vos données Switch (clés, firmware) sont conservées.")
+            Text("The GPTK/Wine engine and the managed emulators will be deleted and can be reinstalled from the welcome screen. Your game library, your save data and your Switch data (keys, firmware) are kept.")
         }
     }
 
     private var footnote: some View {
-        Text("Vos jeux Steam se mettent à jour via Steam. Si la mise à jour du client Steam se bloque, utilisez « Débloquer la mise à jour de Steam » sur la page Steam. L'app Unported est compilée localement (pas de mise à jour automatique).")
+        Text("Your Steam games update through Steam. If the Steam client update gets stuck, use “Unblock Steam Update” on the Steam page. The Unported app is built locally (no automatic updates).")
             .font(.system(size: 11.5))
             .foregroundStyle(Theme.textTertiary)
             .fixedSize(horizontal: false, vertical: true)

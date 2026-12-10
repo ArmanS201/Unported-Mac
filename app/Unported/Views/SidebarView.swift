@@ -26,25 +26,25 @@ struct SidebarView: View {
     var body: some View {
         VStack(spacing: 0) {
             List(selection: $section) {
-                Section("Bibliothèque") {
+                Section("Library") {
                     row(.all, count: allApps.count)
                     row(.running, count: runningCount, dot: runningCount > 0)
                     row(.recent, count: nil)
                 }
-                Section("Catégories") {
+                Section("Categories") {
                     row(.pc, count: allApps.filter { $0.platform == .windows && $0.category == .game }.count)
                     row(.switchGames, count: allApps.filter { $0.platform == .nintendoSwitch }.count)
                     row(.retro, count: allApps.filter { $0.platform == .console }.count)
                     row(.tools, count: allApps.filter { $0.category == .tool }.count)
                 }
-                Section("Apps Tierces") {
+                Section("Third-Party Apps") {
                     row(.steam, count: nil)
                     row(.astris, count: nil, dot: emulators.availableAstrisUpdate != nil, dotColor: Theme.accent)
                 }
-                Section("Réglages") {
+                Section("Settings") {
                     row(.updates, count: nil,
-                        title: "Système", symbol: "gearshape")
-                    row(.controls, count: nil, title: "Contrôle", symbol: "gamecontroller.fill")
+                        title: String(localized: "System"), symbol: "gearshape")
+                    row(.controls, count: nil, title: String(localized: "Controls"), symbol: "gamecontroller.fill")
                 }
             }
             .listStyle(.sidebar)
@@ -101,11 +101,11 @@ struct SidebarView: View {
                     let dot = rosettaMissing ? Theme.warning : Theme.success
                     Circle().fill(dot).frame(width: 6, height: 6)
                         .shadow(color: dot.opacity(0.6), radius: 3)
-                    Text(rosettaMissing ? "Rosetta 2 requis" : "Moteur actif")
+                    Text(rosettaMissing ? "Rosetta 2 Required" : "Engine Active")
                         .font(.system(size: 12, weight: .semibold))
                 }
                 .help(rosettaMissing ? Rosetta.missingMessage : "")
-                Text(library.environment?.versionLine ?? "Non configuré")
+                Text(library.environment?.versionLine ?? String(localized: "Not configured"))
                     .font(.system(size: 10.5))
                     .foregroundStyle(Theme.textSecondary)
                 Text(systemDescription)

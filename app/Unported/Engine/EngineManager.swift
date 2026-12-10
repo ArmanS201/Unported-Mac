@@ -116,10 +116,10 @@ final class EngineManager {
                 .replacingOccurrences(of: "game-porting-toolkit-", with: "")
             try Self.flattenAppleGPTK(in: staging)
             guard fm.isExecutableFile(atPath: staging.appendingPathComponent("wine/bin/wine64").path) else {
-                throw EngineError(text: "Ce fichier ne contient pas de moteur GPTK (wine/bin/wine64 introuvable).")
+                throw EngineError(text: String(localized: "This file does not contain a GPTK engine (wine/bin/wine64 not found)."))
             }
             guard !Self.legacyEngineVersions.contains(version) else {
-                throw EngineError(text: "Moteur Mythic \(version) non pris en charge.")
+                throw EngineError(text: String(localized: "Mythic engine \(version) is not supported."))
             }
             try version.write(to: staging.appendingPathComponent(".engine_version"),
                               atomically: true, encoding: .utf8)
@@ -127,7 +127,7 @@ final class EngineManager {
             // Checked again right before the swap: a game may have started during the
             // download or the unpacking, and replacing its engine under it crashes it.
             if Self.isEngineInUse() || WineRunner.isSteamClientRunning() {
-                throw EngineError(text: "Quittez Steam et vos jeux Windows avant d'installer le moteur.")
+                throw EngineError(text: String(localized: "Quit Steam and your Windows games before installing the engine."))
             }
 
             // Swap: keep the previous engine as Engine-<version>.backup (only the latest
@@ -212,7 +212,7 @@ final class EngineManager {
         let sidecar = URL(fileURLWithPath: archive.path + ".sha256")
         guard let text = try? String(contentsOf: sidecar, encoding: .utf8),
               let expected = EngineReleases.checksum(fromSidecar: text) else {
-            if required { throw EngineError(text: "Empreinte du moteur absente ou illisible : installation refusée.") }
+            if required { throw EngineError(text: String(localized: "Engine digest missing or unreadable: installation refused.")) }
             return
         }
         let path = archive.path
@@ -221,7 +221,7 @@ final class EngineManager {
             return SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
         }.value
         guard hex == expected else {
-            throw EngineError(text: "Archive corrompue : l'empreinte ne correspond pas au fichier .sha256.")
+            throw EngineError(text: String(localized: "Corrupted archive: the digest does not match the .sha256 file."))
         }
     }
 
@@ -237,7 +237,7 @@ final class EngineManager {
             return p.terminationStatus
         }.value
         guard status == 0 else {
-            throw EngineError(text: "Échec de l'installation (\(URL(fileURLWithPath: tool).lastPathComponent) code \(status)).")
+            throw EngineError(text: String(localized: "Installation failed (\(URL(fileURLWithPath: tool).lastPathComponent) code \(status))."))
         }
     }
 
@@ -291,7 +291,7 @@ final class EngineManager {
     func downloadAndInstall(_ release: EngineRelease) async -> EngineEnvironment? {
         guard !isBusy else { return nil }
         if Self.isEngineInUse() || WineRunner.isSteamClientRunning() {
-            phase = .failed("Quittez Steam et vos jeux Windows avant d'installer le moteur.")
+            phase = .failed(String(localized: "Quit Steam and your Windows games before installing the engine."))
             return nil
         }
         // Archive (~240 MB) + unpacked engine (~1.2 GB) + the backup of the current one.
@@ -299,7 +299,7 @@ final class EngineManager {
             .resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey])
             .volumeAvailableCapacityForImportantUsage) ?? nil
         if let free, free < 3_000_000_000 {
-            phase = .failed("Espace disque insuffisant : il faut environ 3 Go libres pour installer le moteur.")
+            phase = .failed(String(localized: "Not enough disk space: about 3 GB of free space is needed to install the engine."))
             return nil
         }
         let fm = FileManager.default
@@ -313,14 +313,14 @@ final class EngineManager {
             phase = .downloading(0)
             let (sum, response) = try await withRetry { try await URLSession.shared.data(from: release.checksumURL) }
             guard (response as? HTTPURLResponse).map({ (200...299).contains($0.statusCode) }) ?? false else {
-                throw EngineError(text: "Empreinte du moteur introuvable sur GitHub.")
+                throw EngineError(text: String(localized: "Engine digest not found on GitHub."))
             }
             try sum.write(to: sidecar)
             try await Self.download(release.archiveURL, to: archive) { [weak self] p in
                 self?.phase = .downloading(p)
             }
         } catch {
-            phase = .failed((error as? EngineError)?.text ?? "Téléchargement du moteur impossible : \(error.localizedDescription)")
+            phase = .failed((error as? EngineError)?.text ?? String(localized: "Could not download the engine: \(error.localizedDescription)"))
             return nil
         }
         let env = await install(from: archive, requireChecksum: true)
@@ -345,7 +345,7 @@ final class EngineManager {
             }
         }
         session.invalidateAndCancel()
-        throw EngineError(text: "Téléchargement interrompu.")
+        throw EngineError(text: String(localized: "Download interrupted."))
     }
 
     // MARK: Picker
@@ -353,15 +353,15 @@ final class EngineManager {
     /// Lets the user pick an `engine-packager` archive or app bundle, then installs it.
     func chooseAndInstall() async -> EngineEnvironment? {
         let panel = NSOpenPanel()
-        panel.message = "Choisissez le moteur construit par engine-packager (game-porting-toolkit-….tar.xz ou Game Porting Toolkit.app)"
-        panel.prompt = "Installer"
+        panel.message = String(localized: "Choose the engine built by engine-packager (game-porting-toolkit-….tar.xz or Game Porting Toolkit.app)")
+        panel.prompt = String(localized: "Install")
         panel.canChooseFiles = true
         panel.canChooseDirectories = false
         panel.treatsFilePackagesAsDirectories = false
         panel.allowsMultipleSelection = false
         guard panel.runModal() == .OK, let url = panel.url else { return nil }
         guard url.pathExtension == "app" || url.lastPathComponent.hasSuffix(".tar.xz") else {
-            phase = .failed("Choisissez un fichier .tar.xz ou un Game Porting Toolkit.app.")
+            phase = .failed(String(localized: "Choose a .tar.xz file or a Game Porting Toolkit.app."))
             return nil
         }
         return await install(from: url)
@@ -401,7 +401,7 @@ private final class EngineDownloadDelegate: NSObject, URLSessionDownloadDelegate
                     didFinishDownloadingTo location: URL) {
         // A 404/5xx body (an HTML error page) must not be installed as the archive.
         if let http = downloadTask.response as? HTTPURLResponse, !(200...299).contains(http.statusCode) {
-            continuation.yield(.failed("Téléchargement refusé (HTTP \(http.statusCode))."))
+            continuation.yield(.failed(String(localized: "Download refused (HTTP \(http.statusCode)).")))
             return
         }
         do {

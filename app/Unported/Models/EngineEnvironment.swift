@@ -14,13 +14,13 @@ struct EngineEnvironment: Codable, Equatable {
 
     var folderURL: URL { URL(fileURLWithPath: folderPath) }
     /// The engine is usable only while its `wine64` is still there: a Homebrew or
-    /// dropped-folder engine deleted since would otherwise keep "Moteur actif" lit and
+    /// dropped-folder engine deleted since would otherwise keep "Engine active" lit and
     /// fail every launch with a bare process error.
     var isValid: Bool { winePath.map { FileManager.default.isExecutableFile(atPath: $0) } ?? false }
 
     var versionLine: String {
-        if winePath != nil { return "Wine détecté · D3DMetal" }
-        return "Configuration incomplète"
+        if winePath != nil { return String(localized: "Wine detected · D3DMetal") }
+        return String(localized: "Incomplete setup")
     }
 }
 

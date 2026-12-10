@@ -17,7 +17,7 @@ import Foundation
 /// tested in a game). One switch covers both, so turning it off returns exactly to
 /// D3DMetal's defaults.
 enum MetalFXDLSS {
-    /// Système page switch (`@AppStorage` on the same key). On by default.
+    /// System page switch (`@AppStorage` on the same key). On by default.
     static let settingKey = "UnportedDLSSMetalFX"
     static var isEnabled: Bool { UserDefaults.standard.object(forKey: settingKey) as? Bool ?? true }
 

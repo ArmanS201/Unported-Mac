@@ -4,7 +4,7 @@ import SwiftUI
 import AppKit
 import UniformTypeIdentifiers
 
-/// "Installer une app Windows" flow: drag (or pick) a Windows installer (setup.exe /
+/// "Install a Windows App" flow: drag (or pick) a Windows installer (setup.exe /
 /// .msi), run it under Wine so it lays its program into a dedicated prefix, then let the
 /// user choose which installed executable(s) to add to the library. The added entries
 /// reuse the install prefix, so they launch with the registry + dependencies the
@@ -29,7 +29,7 @@ struct InstallAppSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text("Installer une app Windows")
+            Text("Install a Windows App")
                 .font(.system(size: 22, weight: .semibold))
                 .padding(.bottom, 6)
             Text(subtitle)
@@ -53,10 +53,10 @@ struct InstallAppSheet: View {
 
     private var subtitle: String {
         switch phase {
-        case .pick:    return "Glissez un installateur Windows (setup .exe, .msi). Unported l'exécute sous Wine, puis vous choisissez le programme à ajouter."
-        case .running: return "Terminez l'assistant d'installation dans la fenêtre Windows. Cette fenêtre se mettra à jour quand l'installateur se fermera."
-        case .choose:  return "L'installation est terminée. Choisissez le(s) programme(s) à ajouter à votre bibliothèque."
-        case .failed:  return "L'installation a échoué."
+        case .pick:    return String(localized: "Drag a Windows installer (setup .exe, .msi). Unported runs it under Wine, then you choose the program to add.")
+        case .running: return String(localized: "Finish the setup assistant in the Windows window. This window will update when the installer closes.")
+        case .choose:  return String(localized: "Installation is complete. Choose the program(s) to add to your library.")
+        case .failed:  return String(localized: "Installation failed.")
         }
     }
 
@@ -67,7 +67,7 @@ struct InstallAppSheet: View {
             Image(systemName: targeted ? "arrow.down.circle.fill" : "arrow.down.app")
                 .font(.system(size: 34, weight: .light))
                 .foregroundStyle(targeted ? Theme.accent : Theme.textSecondary)
-            Text(targeted ? "Relâchez pour installer" : "Déposez un installateur ici")
+            Text(targeted ? "Release to Install" : "Drop an Installer Here")
                 .font(.system(size: 13, weight: .semibold))
                 .foregroundStyle(targeted ? Theme.accent : Theme.textPrimary)
         }
@@ -95,7 +95,7 @@ struct InstallAppSheet: View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 10) {
                 ProgressView().controlSize(.small)
-                Text("Installation en cours…").font(.system(size: 13, weight: .medium))
+                Text("Installing…").font(.system(size: 13, weight: .medium))
                     .foregroundStyle(Theme.textPrimary)
             }
             if progress > 0 { ProgressView(value: progress) }
@@ -160,14 +160,14 @@ struct InstallAppSheet: View {
     private var footer: some View {
         HStack {
             Spacer()
-            Button(phase == .choose ? "Annuler" : "Fermer") { dismiss() }
+            Button(phase == .choose ? "Cancel" : "Close") { dismiss() }
                 .buttonStyle(.bordered).keyboardShortcut(.cancelAction)
             switch phase {
             case .pick:
-                Button("Parcourir…") { browse() }
+                Button("Browse…") { browse() }
                     .buttonStyle(.borderedProminent).tint(Theme.accent)
             case .choose:
-                Button("Ajouter") { addSelected() }
+                Button("Add") { addSelected() }
                     .buttonStyle(.borderedProminent).tint(Theme.accent)
                     .disabled(selected.isEmpty)
             default:
@@ -185,14 +185,14 @@ struct InstallAppSheet: View {
         panel.canChooseDirectories = false
         panel.allowsMultipleSelection = false
         panel.allowedContentTypes = ["exe", "msi"].compactMap { UTType(filenameExtension: $0) } + [.data]
-        panel.prompt = "Installer"
-        panel.message = "Sélectionnez un installateur Windows (setup .exe ou .msi)"
+        panel.prompt = String(localized: "Install")
+        panel.message = String(localized: "Select a Windows installer (setup .exe or .msi)")
         if panel.runModal() == .OK, let url = panel.url { start(installer: url) }
     }
 
     private func start(installer: URL) {
         guard let env = library.environment else {
-            phase = .failed("Le moteur n'est pas configuré."); return
+            phase = .failed(String(localized: "The engine is not set up.")); return
         }
         let base = installer.deletingPathExtension().lastPathComponent
         // Most installers are called setup.exe: a second one must not land in the
@@ -215,7 +215,7 @@ struct InstallAppSheet: View {
             case .installed(let prefix):
                 let exes = await Task.detached { WineRunner.installedExecutables(in: prefix) }.value
                 if exes.isEmpty {
-                    phase = .failed("Aucun programme installé n'a été trouvé. Ajoutez l'exécutable manuellement via « Ajouter une app ».")
+                    phase = .failed(String(localized: "No installed program was found. Add the executable manually with “Add App”."))
                 } else {
                     candidates = exes
                     selected = [exes[0]]   // preselect the most likely (largest) one

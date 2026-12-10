@@ -11,32 +11,32 @@ enum LibrarySection: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .all: "Toutes les apps"
-        case .running: "En cours"
-        case .recent: "Récentes"
+        case .all: String(localized: "All Apps")
+        case .running: String(localized: "Running")
+        case .recent: String(localized: "Recent")
         case .pc: "PC"
         case .switchGames: "Switch"
-        case .retro: "Rétro"
-        case .tools: "Outils"
+        case .retro: String(localized: "Retro")
+        case .tools: String(localized: "Tools")
         case .steam: "Steam"
         case .astris: "Astris"
-        case .controls: "Contrôles"
-        case .updates: "Mises à jour"
+        case .controls: String(localized: "Controls")
+        case .updates: String(localized: "Updates")
         }
     }
     var heading: String {
         switch self {
-        case .all: "Toutes les applications"
-        case .running: "Apps en cours"
-        case .recent: "Récemment utilisées"
-        case .pc: "Jeux PC"
-        case .switchGames: "Jeux Switch"
-        case .retro: "Jeux rétro"
-        case .tools: "Outils"
+        case .all: String(localized: "All Applications")
+        case .running: String(localized: "Running Apps")
+        case .recent: String(localized: "Recently Used")
+        case .pc: String(localized: "PC Games")
+        case .switchGames: String(localized: "Switch Games")
+        case .retro: String(localized: "Retro Games")
+        case .tools: String(localized: "Tools")
         case .steam: "Steam"
         case .astris: "Astris"
-        case .controls: "Contrôles"
-        case .updates: "Mises à jour"
+        case .controls: String(localized: "Controls")
+        case .updates: String(localized: "Updates")
         }
     }
     var symbol: String {
@@ -62,7 +62,7 @@ struct LibraryView: View {
 
     @State private var section: LibrarySection = .all
     @State private var search = ""
-    /// The extension whose page replaces the grid while the section stays "Outils".
+    /// The extension whose page replaces the grid while the section stays "Tools".
     @State private var activeExtensionID: String?
     private var extensions: ExtensionManager { .shared }
     @State private var launching: LaunchSession?
@@ -195,7 +195,7 @@ struct LibraryView: View {
             set: { if !$0 { saveImportReport = nil } })
         ) {
             if let report = saveImportReport, let backup = report.backup {
-                Button("Afficher l'ancienne sauvegarde") {
+                Button("Show Old Save") {
                     NSWorkspace.shared.activateFileViewerSelecting([backup])
                 }
             }
@@ -214,33 +214,33 @@ struct LibraryView: View {
                            onForceQuit: canForceQuit ? { forceQuitGame(app) } : nil,
                            onClose: { hudApp = nil })
         }
-        .confirmationDialog(antiCheatPrompt.map { "\($0.finding.kind.rawValue) détecté" } ?? "",
+        .confirmationDialog(antiCheatPrompt.map { String(localized: "\($0.finding.kind.rawValue) detected") } ?? "",
                             isPresented: Binding(get: { antiCheatPrompt != nil },
                                                  set: { if !$0 { antiCheatPrompt = nil } }),
                             titleVisibility: .visible,
                             presenting: antiCheatPrompt) { prompt in
             if prompt.hasMacVersion == true {
-                Button("Jouer en version macOS native (Steam)") {
+                Button("Play the Native macOS Version (Steam)") {
                     openNativeSteamInstall(appID: prompt.app.steamAppID ?? "")
                     antiCheatPrompt = nil
                 }
             }
-            Button("Lancer quand même via Steam", role: .destructive) {
+            Button("Launch Anyway via Steam", role: .destructive) {
                 performSteamLaunch(prompt.app); antiCheatPrompt = nil
             }
-            Button("Annuler", role: .cancel) { antiCheatPrompt = nil }
+            Button("Cancel", role: .cancel) { antiCheatPrompt = nil }
         } message: { prompt in
             Text(prompt.message)
         }
-        .confirmationDialog("Fichier provenant d'internet",
+        .confirmationDialog("File Downloaded from the Internet",
                             isPresented: Binding(get: { quarantineApp != nil },
                                                  set: { if !$0 { quarantineApp = nil } }),
                             titleVisibility: .visible,
                             presenting: quarantineApp) { app in
-            Button("Lancer quand même", role: .destructive) { performLaunch(app); quarantineApp = nil }
-            Button("Annuler", role: .cancel) { quarantineApp = nil }
+            Button("Launch Anyway", role: .destructive) { performLaunch(app); quarantineApp = nil }
+            Button("Cancel", role: .cancel) { quarantineApp = nil }
         } message: { app in
-            Text("\(app.exeName) a été téléchargé depuis internet. Ne le lancez que si vous faites confiance à sa provenance.")
+            Text("\(app.exeName) was downloaded from the internet. Only launch it if you trust where it came from.")
         }
         .modifier(SwitchOwnershipAlert(pending: $pendingSwitchGames) { urls in
             for url in urls { library.addApp(library.makeApp(from: url)) }
@@ -253,13 +253,13 @@ struct LibraryView: View {
         extensions.installed.first { $0.id == activeExtensionID }
     }
 
-    /// Clicking "Outils" in the sidebar also leaves an extension page.
+    /// Clicking "Tools" in the sidebar also leaves an extension page.
     private var sidebarSection: Binding<LibrarySection> {
         Binding(get: { section }, set: { activeExtensionID = nil; section = $0 })
     }
 
     /// The search bar only belongs in the library/category browsing sections — not on
-    /// the Steam/Astris/Système/Contrôle destination pages, which aren't a grid of apps.
+    /// the Steam/Astris/System/Controls destination pages, which aren't a grid of apps.
     private var showsSearch: Bool {
         switch section {
         case .tools: activeExtension == nil
@@ -272,7 +272,7 @@ struct LibraryView: View {
     @ViewBuilder private var detailContent: some View {
         if showsSearch {
             content.searchable(text: $search, placement: .toolbar,
-                               prompt: "Rechercher dans la bibliothèque")
+                               prompt: "Search the library")
         } else {
             content
         }
@@ -305,7 +305,7 @@ struct LibraryView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 28) {
                     header
-                    // "Outils" always shows the grid: it carries the built-in
+                    // "Tools" always shows the grid: it carries the built-in
                     // speedrun-chrono tile even when no tool app was added yet.
                     if visibleApps.isEmpty && section != .tools {
                         emptyState
@@ -322,7 +322,7 @@ struct LibraryView: View {
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text("Bibliothèque")
+            Text("Library")
                 .font(.system(size: 11, weight: .semibold))
                 .tracking(0.6)
                 .textCase(.uppercase)
@@ -338,35 +338,35 @@ struct LibraryView: View {
     }
 
     private var subtitle: String {
-        // "Outils" carries the built-in Chrono Speedrun and the extension tiles on top of
+        // "Tools" carries the built-in Speedrun Timer and the extension tiles on top of
         // any added tools, so count them too — otherwise the header understates the grid.
         let n = visibleApps.count + (section == .tools ? 1 + extensions.installed.count : 0)
-        var s = "\(n) élément\(n != 1 ? "s" : "")"
-        if !library.running.isEmpty { s += " · \(library.running.count) en cours d'exécution" }
+        var s = n == 1 ? String(localized: "1 item") : String(localized: "\(n) items")
+        if !library.running.isEmpty { s += " · " + String(localized: "\(library.running.count) running") }
         return s
     }
 
-    /// "Ajouter un jeu" / "Ajouter une extension" / "Ajouter une app" depending on the section.
+    /// "Add a Game" / "Add an Extension" / "Add an App" depending on the section.
     private var addTitle: String {
         switch section {
-        case .pc, .switchGames, .retro: "Ajouter un jeu"
-        case .tools: "Ajouter une extension"
-        default:     "Ajouter une app"
+        case .pc, .switchGames, .retro: String(localized: "Add a Game")
+        case .tools: String(localized: "Add an Extension")
+        default:     String(localized: "Add an App")
         }
     }
 
     /// Drop hint under the add tile, matching `addTitle`'s wording.
     private var addSubtitle: String {
         switch section {
-        case .pc, .switchGames, .retro: "Glissez un jeu ici"
-        case .tools:                    "Glissez un fichier .unportedext ici"
-        default:                        "Glissez une app ou un jeu ici"
+        case .pc, .switchGames, .retro: String(localized: "Drag a game here")
+        case .tools:                    String(localized: "Drag a .unportedext file here")
+        default:                        String(localized: "Drag an app or a game here")
         }
     }
 
     private var grid: some View {
         LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 12)], spacing: 12) {
-            // The speedrun chrono lives in "Outils" — its ONLY dedicated entry
+            // The speedrun chrono lives in "Tools" — its ONLY dedicated entry
             // point. Per-game chronos open from each game tile's context menu.
             if section == .tools {
                 SpeedrunTile { openWindow(id: "speedrun", value: SpeedrunLaunch.general) }
@@ -412,17 +412,17 @@ struct LibraryView: View {
     private var emptyStateText: (icon: String, title: String, subtitle: String) {
         switch section {
         case .running:
-            return ("play.slash", "Aucune app en cours", "Les jeux et apps que vous lancez apparaissent ici pendant qu'ils tournent.")
+            return ("play.slash", String(localized: "No Running Apps"), String(localized: "Games and apps you launch appear here while they run."))
         case .recent:
-            return ("clock", "Rien de récent", "Les apps récemment utilisées apparaîtront ici.")
+            return ("clock", String(localized: "Nothing Recent"), String(localized: "Recently used apps will appear here."))
         case .retro:
-            return ("opticaldisc", "Aucun jeu rétro", "Glissez une ROM ou une image disque (.cue, .iso…) pour l'ajouter.")
+            return ("opticaldisc", String(localized: "No Retro Games"), String(localized: "Drag a ROM or a disc image (.cue, .iso…) to add it."))
         case .pc:
-            return ("desktopcomputer", "Aucun jeu PC", "Glissez un exécutable Windows (.exe, .msi) pour l'ajouter.")
+            return ("desktopcomputer", String(localized: "No PC Games"), String(localized: "Drag a Windows executable (.exe, .msi) to add it."))
         case .switchGames:
-            return ("gamecontroller", "Aucun jeu Switch", "Glissez une ROM Switch (.nsp, .xci…), ou installez Astris pour détecter votre bibliothèque.")
+            return ("gamecontroller", String(localized: "No Switch Games"), String(localized: "Drag a Switch ROM (.nsp, .xci…), or install Astris to detect your library."))
         default:
-            return ("square.grid.2x2", "Aucune app ici", "Glissez une app Windows ou un jeu console / Switch pour l'ajouter.")
+            return ("square.grid.2x2", String(localized: "No Apps Here"), String(localized: "Drag a Windows app or a console / Switch game to add it."))
         }
     }
 
@@ -444,19 +444,19 @@ struct LibraryView: View {
 
     @ToolbarContentBuilder private var toolbarContent: some ToolbarContent {
         // Only on the app-grid sections — the "+" adds a library app, which makes no
-        // sense on the Steam/Astris/Système/Contrôle destination pages (same rule as
+        // sense on the Steam/Astris/System/Controls destination pages (same rule as
         // the search field, `showsSearch`).
         if showsSearch {
             ToolbarItem(placement: .primaryAction) {
-                // Outils: the "+" adds an extension. Elsewhere: add a file or run an installer.
+                // Tools: the "+" adds an extension. Elsewhere: add a file or run an installer.
                 if section == .tools {
-                    Button { showAdd = true } label: { Label("Ajouter", systemImage: "plus") }
+                    Button { showAdd = true } label: { Label("Add", systemImage: "plus") }
                         .buttonStyle(.borderedProminent)
                         .tint(Theme.accent)
                 } else {
                     Menu {
                         AddMenuItems(onAddFile: { showAdd = true }, onInstall: { showInstall = true })
-                    } label: { Label("Ajouter", systemImage: "plus") }
+                    } label: { Label("Add", systemImage: "plus") }
                         .menuStyle(.button)
                         .buttonStyle(.borderedProminent)
                         .tint(Theme.accent)
@@ -470,7 +470,7 @@ struct LibraryView: View {
             .strokeBorder(Theme.accent, style: StrokeStyle(lineWidth: 2, dash: [8]))
             .background(Theme.accent.opacity(0.06))
             .overlay(
-                Text(section == .tools ? "Relâchez pour installer l'extension" : "Relâchez pour ajouter l'application")
+                Text(section == .tools ? "Release to install the extension" : "Release to add the application")
                     .font(.system(size: 15, weight: .semibold))
                     .foregroundStyle(Theme.accent)
                     .padding(.horizontal, 28).padding(.vertical, 18)
@@ -511,7 +511,7 @@ struct LibraryView: View {
             }
             return search.isEmpty || app.name.localizedCaseInsensitiveContains(search)
         }
-        // "Récentes" reads best most-recent-first.
+        // "Recent" reads best most-recent-first.
         if section == .recent {
             return filtered.sorted { ($0.lastUsedDate ?? .distantPast) > ($1.lastUsedDate ?? .distantPast) }
         }
@@ -638,8 +638,8 @@ struct LibraryView: View {
         var types: [UTType] = [.applicationBundle]
         if let exe = UTType(filenameExtension: "exe") { types.append(exe) }
         panel.allowedContentTypes = types + [.data]
-        panel.prompt = "Choisir"
-        panel.message = "Émulateur pour vos jeux \(app.platform.label) : app macOS native (.app, recommandé) ou émulateur Windows (.exe)"
+        panel.prompt = String(localized: "Choose")
+        panel.message = String(localized: "Emulator for your \(app.platform.label) games: a native macOS app (.app, recommended) or a Windows emulator (.exe)")
         guard panel.runModal() == .OK, let url = panel.url else { return }
         library.setEmulator(app, path: url.path)
         if thenLaunch { performLaunch(library.current(app)) }
@@ -670,9 +670,8 @@ struct LibraryView: View {
         panel.canChooseDirectories = true
         panel.treatsFilePackagesAsDirectories = false
         panel.allowsMultipleSelection = false
-        panel.prompt = "Importer"
-        panel.message = "Sauvegarde à importer pour « \(app.name) » — "
-            + ".srm, .sav, .state, .oesavestate…"
+        panel.prompt = String(localized: "Import")
+        panel.message = String(localized: "Save to import for “\(app.name)”: .srm, .sav, .state, .oesavestate…")
         guard panel.runModal() == .OK else { return nil }
         return panel.url
     }
@@ -726,7 +725,7 @@ struct LibraryView: View {
         }
     }
 
-    /// "Afficher Steam (Windows)": activates the running client's window. While it has
+    /// "Show Steam (Windows)": activates the running client's window. While it has
     /// none yet (Steam takes 1 to 2 min to show it under Unported), shows the live launch
     /// sheet instead of silently ignoring the click.
     private func showSteamClient() {
@@ -772,7 +771,7 @@ struct LibraryView: View {
     /// if the environment is missing or a Steam client is already alive — a second
     /// `steam.exe` in the same prefix collides with the first one's IPC objects and
     /// neither shows a window. Steam takes 1–2 minutes to show its window under Unported,
-    /// so "Lancer" during that wait must be a no-op, not a second launch.
+    /// so "Launch" during that wait must be a no-op, not a second launch.
     @discardableResult
     private func startSteamClient() -> LaunchSession? {
         guard let env = library.environment else { return nil }
@@ -801,7 +800,7 @@ struct LibraryView: View {
 
     /// A Steam client alive from a previous Unported session (the wineserver outlives us):
     /// adopt it as running so the tile and the game hand-off know about it, and watch
-    /// it so the running state clears when it quits — otherwise "Lancer Steam" stayed a
+    /// it so the running state clears when it quits — otherwise "Launch Steam" stayed a
     /// no-op forever after the user closed Steam.
     private func adoptRunningSteamClient() {
         guard !library.running.contains(SteamManager.appID) else { return }
@@ -884,7 +883,7 @@ struct LibraryView: View {
 
     private func performSteamLaunch(_ app: WindowsApp) {
         guard let appID = app.steamAppID, let env = library.environment else { return }
-        // Record the play so the game shows up in "Récentes", then re-stamp the tiles.
+        // Record the play so the game shows up in "Recent", then re-stamp the tiles.
         library.markSteamUsed(appID: appID)
         refreshSteamGames()
         // `library.running` only knows about a Steam started in THIS app session; the
@@ -937,7 +936,7 @@ struct LibraryView: View {
                 SteamLibrary.installedGames(steamPrefix: prefix).map(WindowsApp.steamGame)
             }.value
             // Stamp each tile with its persisted last-played date so it can appear
-            // in "Récentes" (the tiles themselves are transient).
+            // in "Recent" (the tiles themselves are transient).
             steamGames = library.applyingSteamLastUsed(games)
         }
     }
@@ -977,17 +976,17 @@ struct AntiCheatPrompt {
 
     var message: String {
         var lines = [AntiCheat.explanation(for: finding, gameName: app.name)]
-        lines.append("Fichiers trouvés : " + finding.markers.prefix(4).joined(separator: ", ") + ".")
+        lines.append(String(localized: "Files found: \(finding.markers.prefix(4).joined(separator: ", "))."))
         switch hasMacVersion {
-        case true: lines.append("Steam propose une version macOS native de ce jeu : c'est la façon d'y jouer sur Mac.")
-        case false: lines.append("Steam ne propose pas de version macOS de ce jeu.")
+        case true: lines.append(String(localized: "Steam offers a native macOS version of this game: that is the way to play it on a Mac."))
+        case false: lines.append(String(localized: "Steam does not offer a macOS version of this game."))
         default: break
         }
         return lines.joined(separator: "\n\n")
     }
 }
 
-/// Built-in tool tile in the "Outils" section: opens the floating speedrun chrono.
+/// Built-in tool tile in the "Tools" section: opens the floating speedrun timer.
 private struct SpeedrunTile: View {
     let action: () -> Void
     var body: some View {
@@ -1001,10 +1000,10 @@ private struct SpeedrunTile: View {
                         .fill(LinearGradient(colors: [Color(red: 0.16, green: 0.16, blue: 0.20),
                                                       Color(red: 0.05, green: 0.05, blue: 0.07)],
                                              startPoint: .top, endPoint: .bottom)))
-                Text("Chrono Speedrun")
+                Text("Speedrun Timer")
                     .font(.system(size: 13, weight: .semibold))
                     .foregroundStyle(Theme.textPrimary)
-                Text("Chrono LiveSplit · splits & records")
+                Text("LiveSplit-style timer · splits & records")
                     .font(.system(size: 11))
                     .foregroundStyle(Theme.textTertiary)
                     .multilineTextAlignment(.center)
@@ -1019,8 +1018,8 @@ private struct SpeedrunTile: View {
 
 /// The trailing "add" placeholder tile in the grid.
 private struct AddTile: View {
-    var title: String = "Ajouter une app"
-    var subtitle: String = "Glissez un fichier ici"
+    var title: String = String(localized: "Add an App")
+    var subtitle: String = String(localized: "Drag a file here")
     let action: () -> Void
     var body: some View {
         Button(action: action) {
@@ -1054,24 +1053,22 @@ struct SaveImportReport {
     let backup: URL?
 
     static func success(_ outcome: RetroSaveImport.Outcome, gameName: String) -> SaveImportReport {
-        var lines = ["La \(outcome.kind.label) a été importée pour « \(gameName) »."]
+        var lines = [outcome.kind == .saveState
+                     ? String(localized: "The save state was imported for “\(gameName)”.")
+                     : String(localized: "The game save was imported for “\(gameName)”.")]
         if outcome.mayBeIncompatible {
-            lines.append(
-                "Attention : les sauvegardes instantanées dépendent de l'émulateur qui les a "
-                + "créées. Si celle-ci est refusée au chargement, ouvre-la dans ton ancien "
-                + "émulateur, sauvegarde depuis le menu du jeu, puis importe le fichier "
-                + ".srm ou .sav obtenu — ce format-là est fiable.")
+            lines.append(String(localized: "Note: save states depend on the emulator that created them. If this one is refused when loading, open it in your previous emulator, save from the game's menu, then import the resulting .srm or .sav file. That format is reliable."))
         }
         if outcome.backup != nil {
-            lines.append("L'ancienne sauvegarde a été conservée à côté, en .bak.")
+            lines.append(String(localized: "The previous save was kept next to it, as .bak."))
         }
-        return SaveImportReport(title: "Sauvegarde importée",
+        return SaveImportReport(title: String(localized: "Save Imported"),
                                 message: lines.joined(separator: "\n\n"),
                                 backup: outcome.backup)
     }
 
     static func failure(_ error: Error) -> SaveImportReport {
-        SaveImportReport(title: "Import impossible",
+        SaveImportReport(title: String(localized: "Import Failed"),
                          message: error.localizedDescription,
                          backup: nil)
     }

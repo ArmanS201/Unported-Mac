@@ -156,7 +156,7 @@ do {
     let root = fm.temporaryDirectory.appendingPathComponent("unported-datastorage-\(UUID().uuidString)")
     let prefix = root.appendingPathComponent("Prefixes/steam")
     let disk = root.appendingPathComponent("Volumes/FakeDisk")
-    let steam = StoragePlace(path: prefix, folderName: "Unported Steam", subject: "Steam", contents: "Steam et ses jeux")
+    let steam = StoragePlace(path: prefix, folderName: "Unported Steam", subject: "Steam", contents: "Steam and its games")
     try fm.createDirectory(at: prefix.appendingPathComponent("drive_c/Program Files (x86)/Steam/steamapps/common/Game"),
                            withIntermediateDirectories: true)
     try fm.createDirectory(at: prefix.appendingPathComponent("dosdevices"), withIntermediateDirectories: true)
@@ -170,7 +170,7 @@ do {
     check(!steam.isExternal && steam.isAvailable, "steam storage: starts internal")
     let dest = try await steam.moveToExternal(into: disk)
     check(steam.isExternal, "steam storage: prefix path is now a link")
-    check(dest.lastPathComponent == "Unported Steam", "steam storage: lands in « Unported Steam »")
+    check(dest.lastPathComponent == "Unported Steam", "steam storage: lands in “Unported Steam”")
     check(DataStorage.tally(dest).count == before.count, "steam storage: every entry copied")
     check((try? fm.destinationOfSymbolicLink(atPath: dest.appendingPathComponent("dosdevices/z:").path)) == "/",
           "steam storage: dosdevices links copied as links")
@@ -182,7 +182,7 @@ do {
     let unplugged = root.appendingPathComponent("Volumes/Unplugged")
     try fm.moveItem(at: disk, to: unplugged)
     check(!steam.isAvailable, "steam storage: unplugged disk detected")
-    check(steam.unavailableMessage.contains("n'est pas connecté") && steam.unavailableMessage.contains("Steam et ses jeux"),
+    check(steam.unavailableMessage.contains("is not connected") && steam.unavailableMessage.contains("Steam and its games"),
           "steam storage: clear message")
     try fm.moveItem(at: unplugged, to: disk)
 
@@ -435,10 +435,10 @@ print("SteamClientAction")
 // A running client is shown, never offered as a launch (a 2nd Windows client breaks Steam's IPC).
 check(SteamClientAction(isRunning: false) == .launch && SteamClientAction(isRunning: true) == .show,
       "steam button: running maps to show, stopped to launch")
-check(SteamClientAction.launch.title(windowsClient: true) == "Lancer Steam (Windows)", "steam button: Windows launch label")
-check(SteamClientAction.show.title(windowsClient: true) == "Afficher Steam (Windows)", "steam button: Windows show label")
-check(SteamClientAction.launch.title(windowsClient: false) == "Lancer Steam", "steam button: native launch label")
-check(SteamClientAction.show.title(windowsClient: false) == "Afficher Steam", "steam button: native show label")
+check(SteamClientAction.launch.title(windowsClient: true) == "Launch Steam (Windows)", "steam button: Windows launch label")
+check(SteamClientAction.show.title(windowsClient: true) == "Show Steam (Windows)", "steam button: Windows show label")
+check(SteamClientAction.launch.title(windowsClient: false) == "Launch Steam", "steam button: native launch label")
+check(SteamClientAction.show.title(windowsClient: false) == "Show Steam", "steam button: native show label")
 check(SteamClientAction.launch.systemImage == "play.fill" && SteamClientAction.show.systemImage != "play.fill",
       "steam button: play symbol only for a launch")
 
@@ -522,12 +522,12 @@ do {
     check(WineHost.isCurrent(bundle: bundle, engine: root, identifier: "io.github.armans201.unported"),
           "host: fresh bundle is current")
     // Privacy descriptions copied into the host (TCC asks the host, not Unported).
-    let mic = ["NSMicrophoneUsageDescription": "micro pour le chat vocal"]
+    let mic = ["NSMicrophoneUsageDescription": "microphone for voice chat"]
     check(!WineHost.isCurrent(bundle: bundle, engine: root, identifier: "io.github.armans201.unported", usageDescriptions: mic),
           "host: a bundle without Unported's privacy descriptions is stale")
     _ = WineHost.loader(forEngine: root, bundle: bundle, identifier: "io.github.armans201.unported", usageDescriptions: mic)
     let withMic = NSDictionary(contentsOf: bundle.appendingPathComponent("Contents/Info.plist"))
-    check(withMic?["NSMicrophoneUsageDescription"] as? String == "micro pour le chat vocal"
+    check(withMic?["NSMicrophoneUsageDescription"] as? String == "microphone for voice chat"
           && WineHost.isCurrent(bundle: bundle, engine: root, identifier: "io.github.armans201.unported", usageDescriptions: mic),
           "host: microphone description carried into the host plist")
     _ = WineHost.loader(forEngine: root, bundle: bundle, identifier: "io.github.armans201.unported", usageDescriptions: [:])
@@ -602,9 +602,9 @@ do {
 print("ExtensionManifest")
 do {
     var info: [String: Any] = ["UnportedExtensionAPIVersion": 1, "CFBundleIdentifier": "io.github.armans201.unported.ext.demo",
-                               "CFBundleExecutable": "Demo", "UnportedExtensionTitle": "Démo"]
+                               "CFBundleExecutable": "Demo", "UnportedExtensionTitle": "Demo Tool"]
     let valid = try? ExtensionManifest(info: info)
-    check(valid?.title == "Démo" && valid?.symbol == "puzzlepiece.extension", "ext: valid manifest and defaults")
+    check(valid?.title == "Demo Tool" && valid?.symbol == "puzzlepiece.extension", "ext: valid manifest and defaults")
 
     func problem(_ i: [String: Any]) -> ExtensionManifest.Problem? {
         do { _ = try ExtensionManifest(info: i); return nil } catch { return error as? ExtensionManifest.Problem }
@@ -635,11 +635,11 @@ do {
     check(s.others.map(\.lastPathComponent) == ["setup.exe", "c.sfc"], "other files added at once")
     check(SwitchOwnership.split([URL(fileURLWithPath: "/g/x.exe")], switchExtensions: exts).switchGames.isEmpty,
           "no Switch game, no confirmation")
-    check(SwitchOwnership.title(count: 1) == "Ajouter ce jeu Switch ?", "singular title")
-    check(SwitchOwnership.title(count: 3) == "Ajouter ces 3 jeux Switch ?", "plural title")
-    check(SwitchOwnership.message(names: ["A.xci"]).hasPrefix("« A.xci »"), "one game: its name is shown")
-    check(!SwitchOwnership.message(names: ["A.xci", "B.nsp"]).contains("«"), "several games: no name list")
-    check(SwitchOwnership.refuseLabel(count: 2) == "Ne pas les ajouter", "plural refusal")
+    check(SwitchOwnership.title(count: 1) == "Add this Switch game?", "singular title")
+    check(SwitchOwnership.title(count: 3) == "Add these 3 Switch games?", "plural title")
+    check(SwitchOwnership.message(names: ["A.xci"]).hasPrefix("“A.xci”"), "one game: its name is shown")
+    check(!SwitchOwnership.message(names: ["A.xci", "B.nsp"]).contains("“"), "several games: no name list")
+    check(SwitchOwnership.refuseLabel(count: 2) == "Don’t Add Them", "plural refusal")
 }
 
 print("")

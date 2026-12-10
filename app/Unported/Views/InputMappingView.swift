@@ -40,20 +40,20 @@ struct InputMappingView: View {
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text("Réglages")
+            Text("Settings")
                 .font(.system(size: 11, weight: .semibold)).tracking(0.6).textCase(.uppercase)
                 .foregroundStyle(Theme.accent)
-            Text("Contrôles")
+            Text("Controls")
                 .font(.system(size: 28, weight: .semibold)).tracking(-0.5)
                 .foregroundStyle(Theme.textPrimary)
-            Text("Personnalisez le clavier et la manette pour chaque système émulé.")
+            Text("Customize the keyboard and controller for each emulated system.")
                 .font(.system(size: 13)).foregroundStyle(Theme.textSecondary)
         }
     }
 
     private var systemPicker: some View {
         HStack(spacing: 12) {
-            Picker("Système", selection: $coreID) {
+            Picker("System", selection: $coreID) {
                 ForEach(EmulatorCoreManager.allCores) { core in
                     Text(core.displayName).tag(core.id)
                 }
@@ -61,7 +61,7 @@ struct InputMappingView: View {
             .pickerStyle(.menu)
             .fixedSize()
             if InputMappingStore.shared.isCustomised(coreID) {
-                Text("Personnalisé").font(.system(size: 11, weight: .medium))
+                Text("Custom").font(.system(size: 11, weight: .medium))
                     .foregroundStyle(Theme.accent)
                     .padding(.horizontal, 8).padding(.vertical, 3)
                     .background(Theme.accent.opacity(0.12), in: Capsule())
@@ -73,9 +73,9 @@ struct InputMappingView: View {
     private var bindingsTable: some View {
         VStack(spacing: 0) {
             HStack {
-                Text("Bouton").frame(width: 120, alignment: .leading)
-                Text("Clavier").frame(maxWidth: .infinity, alignment: .leading)
-                Text("Manette").frame(maxWidth: .infinity, alignment: .leading)
+                Text("Button").frame(width: 120, alignment: .leading)
+                Text("Keyboard").frame(maxWidth: .infinity, alignment: .leading)
+                Text("Controller").frame(maxWidth: .infinity, alignment: .leading)
             }
             .font(.system(size: 11, weight: .semibold)).foregroundStyle(Theme.textTertiary)
             .padding(.horizontal, 14).padding(.bottom, 8)
@@ -108,7 +108,7 @@ struct InputMappingView: View {
     private func bindingChip(title: String, active: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack(spacing: 6) {
-                Text(active ? "Appuyez…" : title)
+                Text(active ? String(localized: "Press…") : title)
                     .font(.system(size: 12, weight: .medium, design: .monospaced))
                     .foregroundStyle(active ? Theme.accent : Theme.textPrimary)
                 Spacer(minLength: 0)
@@ -128,17 +128,17 @@ struct InputMappingView: View {
         }
         .buttonStyle(.plain)
         .frame(maxWidth: .infinity)
-        .help("Cliquez puis appuyez sur la touche/le bouton à assigner")
+        .help("Click, then press the key or button to assign")
     }
 
     private var resetButton: some View {
         HStack {
             Spacer()
             if capture != nil {
-                Button("Annuler la capture") { capture = nil; capturer.clear() }
+                Button("Cancel Capture") { capture = nil; capturer.clear() }
                     .buttonStyle(.borderless).tint(Theme.textSecondary)
             }
-            Button("Réinitialiser ce système", systemImage: "arrow.counterclockwise") {
+            Button("Reset This System", systemImage: "arrow.counterclockwise") {
                 InputMappingStore.shared.reset(coreID)
                 mapping = .default
                 capture = nil; capturer.clear()
@@ -149,14 +149,14 @@ struct InputMappingView: View {
 
     /// Full-pane overlay shown while waiting on a keyboard rebind. Carries a
     /// real, sized KeyCaptureView so it reliably becomes first responder and
-    /// receives the keystroke (a 0×0 detached node often never does). Échap
+    /// receives the keystroke (a 0×0 detached node often never does). Esc
     /// cancels without binding.
     @ViewBuilder
     private var keyboardCaptureOverlay: some View {
         if case .keyboard(let button) = capture {
             ZStack {
                 KeyCaptureView { keyCode in
-                    if keyCode == 53 { capture = nil; return }   // Échap → cancel
+                    if keyCode == 53 { capture = nil; return }   // Esc → cancel
                     mapping.setKey(Int(keyCode), for: button)
                     persist()
                     capture = nil
@@ -165,9 +165,9 @@ struct InputMappingView: View {
                 VStack(spacing: 8) {
                     Image(systemName: "keyboard")
                         .font(.system(size: 28)).foregroundStyle(.white)
-                    Text("Appuyez sur une touche pour « \(button.label) »")
+                    Text("Press a key for “\(button.label)”")
                         .font(.system(size: 15, weight: .semibold)).foregroundStyle(.white)
-                    Text("Échap pour annuler")
+                    Text("Esc to cancel")
                         .font(.system(size: 12)).foregroundStyle(.white.opacity(0.7))
                 }
                 .padding(28)
@@ -213,16 +213,16 @@ struct InputMappingView: View {
     /// Human-readable name for a macOS virtual key code (common keys only).
     static func keyName(_ code: Int) -> String {
         if let name = keyNames[code] { return name }
-        return "Touche \(code)"
+        return String(localized: "Key \(code)")
     }
     private static let keyNames: [Int: String] = [
         0: "A", 1: "S", 2: "D", 3: "F", 4: "H", 5: "G", 6: "Z", 7: "X", 8: "C", 9: "V",
         11: "B", 12: "Q", 13: "W", 14: "E", 15: "R", 16: "Y", 17: "T",
         18: "1", 19: "2", 20: "3", 21: "4", 22: "6", 23: "5", 25: "9", 26: "7", 28: "8", 29: "0",
         31: "O", 32: "U", 34: "I", 35: "P", 37: "L", 38: "J", 40: "K", 45: "N", 46: "M",
-        36: "⏎ Entrée", 48: "⇥ Tab", 49: "Espace", 51: "⌫", 53: "Échap",
-        123: "← Gauche", 124: "→ Droite", 125: "↓ Bas", 126: "↑ Haut",
-        56: "⇧ Maj", 60: "⇧ Maj droite", 58: "⌥ Option", 55: "⌘ Cmd", 59: "⌃ Ctrl",
+        36: String(localized: "⏎ Return"), 48: "⇥ Tab", 49: String(localized: "Space"), 51: "⌫", 53: String(localized: "Esc"),
+        123: String(localized: "← Left"), 124: String(localized: "→ Right"), 125: String(localized: "↓ Down"), 126: String(localized: "↑ Up"),
+        56: String(localized: "⇧ Shift"), 60: String(localized: "⇧ Right Shift"), 58: "⌥ Option", 55: "⌘ Cmd", 59: "⌃ Ctrl",
     ]
 }
 

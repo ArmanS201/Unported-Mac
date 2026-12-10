@@ -33,7 +33,7 @@ enum PadButton: String, CaseIterable, Codable, Identifiable {
 
     var label: String {
         switch self {
-        case .up: "Haut";  case .down: "Bas";   case .left: "Gauche"; case .right: "Droite"
+        case .up: String(localized: "Up");  case .down: String(localized: "Down");   case .left: String(localized: "Left"); case .right: String(localized: "Right")
         case .a: "A";      case .b: "B";        case .x: "X";         case .y: "Y"
         case .l: "L";      case .r: "R";        case .l2: "L2 (Z N64)"; case .r2: "R2"
         case .l3: "L3";    case .r3: "R3";      case .start: "Start"; case .select: "Select"
@@ -50,7 +50,7 @@ enum GamepadInput: String, CaseIterable, Codable, Identifiable {
         switch self {
         case .a: "A";  case .b: "B";  case .x: "X";  case .y: "Y"
         case .l1: "L1"; case .r1: "R1"; case .l2: "L2"; case .r2: "R2"
-        case .l3: "L3 (clic stick G)"; case .r3: "R3 (clic stick D)"
+        case .l3: String(localized: "L3 (left stick click)"); case .r3: String(localized: "R3 (right stick click)")
         case .options: "Options"; case .menu: "Menu"
         case .up: "D-pad ↑"; case .down: "D-pad ↓"; case .left: "D-pad ←"; case .right: "D-pad →"
         }

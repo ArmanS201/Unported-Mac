@@ -50,32 +50,32 @@ struct GameSettingsSheet: View {
             AppIconView(app: app, artwork: TileArtwork.resolved(for: app), size: 52)
             VStack(alignment: .leading, spacing: 2) {
                 Text(app.name).font(.system(size: 18, weight: .semibold))
-                Text("Réglages du jeu").font(.system(size: 12)).foregroundStyle(Theme.textSecondary)
+                Text("Game Settings").font(.system(size: 12)).foregroundStyle(Theme.textSecondary)
             }
             Spacer()
         }
     }
 
     private var graphicsSection: some View {
-        section("Affichage") {
+        section("Display") {
             Toggle(isOn: $compatibility) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Mode compatibilité (WineD3D)").font(.system(size: 13))
-                    Text("Force le rendu Wine au lieu de D3DMetal. Pour les jeux GameMaker qui plantent à l'ouverture.")
+                    Text("Compatibility mode (WineD3D)").font(.system(size: 13))
+                    Text("Forces Wine's renderer instead of D3DMetal. For GameMaker games that crash on startup.")
                         .font(.system(size: 11)).foregroundStyle(Theme.textSecondary)
                 }
             }
             Toggle(isOn: $virtualDesktop) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Fenêtre unique (bureau virtuel)").font(.system(size: 13))
-                    Text("Contient le jeu dans une seule fenêtre Wine. Évite les bugs multi-fenêtres.")
+                    Text("Single window (virtual desktop)").font(.system(size: 13))
+                    Text("Keeps the game in a single Wine window. Avoids multi-window glitches.")
                         .font(.system(size: 11)).foregroundStyle(Theme.textSecondary)
                 }
             }
             Toggle(isOn: $metalHUD) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("HUD Metal (FPS)").font(.system(size: 13))
-                    Text("Superpose le compteur d'images par seconde d'Apple sur le jeu. Pratique pour voir s'il tourne en FPS débridés (ventilos).")
+                    Text("Metal HUD (FPS)").font(.system(size: 13))
+                    Text("Overlays Apple's frames-per-second counter on the game. Handy to see whether it runs with an uncapped frame rate (loud fans).")
                         .font(.system(size: 11)).foregroundStyle(Theme.textSecondary)
                 }
             }
@@ -83,8 +83,8 @@ struct GameSettingsSheet: View {
     }
 
     private var resolutionSection: some View {
-        section("Résolution du bureau virtuel") {
-            Picker("Résolution", selection: $resolution) {
+        section("Virtual Desktop Resolution") {
+            Picker("Resolution", selection: $resolution) {
                 ForEach(WindowsApp.virtualDesktopPresets, id: \.self) { res in
                     Text(res).tag(res)
                 }
@@ -99,8 +99,8 @@ struct GameSettingsSheet: View {
     }
 
     private var environmentSection: some View {
-        section("Variables d'environnement (avancé)") {
-            Text("Une par ligne, au format CLÉ=valeur. Écrase les valeurs par défaut de Wine.")
+        section("Environment Variables (Advanced)") {
+            Text("One per line, as KEY=value. Overrides Wine's default values.")
                 .font(.system(size: 11)).foregroundStyle(Theme.textSecondary)
             TextEditor(text: $envText)
                 .font(.system(size: 12, design: .monospaced))
@@ -114,15 +114,15 @@ struct GameSettingsSheet: View {
     private var footer: some View {
         HStack {
             Spacer()
-            Button("Annuler", action: onClose).buttonStyle(.bordered).keyboardShortcut(.cancelAction)
-            Button("Enregistrer") { apply(); onClose() }
+            Button("Cancel", action: onClose).buttonStyle(.bordered).keyboardShortcut(.cancelAction)
+            Button("Save") { apply(); onClose() }
                 .buttonStyle(.borderedProminent).tint(Theme.accent)
         }
         .padding(.top, 16)
     }
 
     @ViewBuilder
-    private func section(_ title: String, @ViewBuilder _ content: () -> some View) -> some View {
+    private func section(_ title: LocalizedStringKey, @ViewBuilder _ content: () -> some View) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             Text(title)
                 .font(.system(size: 11, weight: .semibold)).tracking(0.5).textCase(.uppercase)

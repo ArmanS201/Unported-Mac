@@ -1,0 +1,5 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+/* French values for the user-visible Info.plist keys. */
+
+"NSMicrophoneUsageDescription" = "Les jeux Windows lancés par Unported (et Steam) utilisent le micro pour le chat vocal.";
+"CFBundleTypeName" = "Extension Unported";

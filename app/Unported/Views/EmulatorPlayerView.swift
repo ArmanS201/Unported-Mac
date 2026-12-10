@@ -51,7 +51,7 @@ struct EmulatorPlayerView: View {
         }
     }
 
-    /// Brief centered toast for save/load-state feedback ("État sauvegardé"…).
+    /// Brief centered toast for save/load-state feedback ("State saved"…).
     @ViewBuilder
     private var statusToast: some View {
         if let message = runner.statusMessage {
@@ -80,21 +80,21 @@ struct EmulatorPlayerView: View {
                     ProgressView(value: p)
                         .progressViewStyle(.linear)
                         .frame(width: 220)
-                    Text(String(format: "Téléchargement du core… %d %%", Int(p * 100)))
+                    Text("Downloading the core… \(Int(p * 100))%")
                         .foregroundStyle(.white)
                 case .extracting:
                     ProgressView()
-                    Text("Extraction…").foregroundStyle(.white)
+                    Text("Extracting…").foregroundStyle(.white)
                 default:
                     ProgressView()
-                    Text("Préparation…").foregroundStyle(.white)
+                    Text("Preparing…").foregroundStyle(.white)
                 }
             }
             .padding(20)
             .background(.black.opacity(0.6), in: RoundedRectangle(cornerRadius: 12))
         case .failed(let m):
             VStack(spacing: 8) {
-                Text("Échec").font(.headline).foregroundStyle(.white)
+                Text("Failed").font(.headline).foregroundStyle(.white)
                 Text(m).font(.callout).foregroundStyle(.white.opacity(0.85))
                     .multilineTextAlignment(.center)
             }

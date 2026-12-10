@@ -3,7 +3,7 @@
 import SwiftUI
 import AppKit
 
-/// Grid tile of an installed extension in "Outils".
+/// Grid tile of an installed extension in "Tools".
 struct ExtensionTile: View {
     let item: InstalledExtension
     let onOpen: () -> Void
@@ -33,11 +33,11 @@ struct ExtensionTile: View {
         }
         .buttonStyle(.plain)
         .contextMenu {
-            Button("Afficher dans le Finder") {
+            Button("Show in Finder") {
                 NSWorkspace.shared.activateFileViewerSelecting([item.url])
             }
             Divider()
-            Button("Désinstaller", action: onUninstall)
+            Button("Uninstall", action: onUninstall)
         }
     }
 }
@@ -51,7 +51,7 @@ struct ExtensionPageView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             Button(action: onBack) {
-                Label("Outils", systemImage: "chevron.left")
+                Label("Tools", systemImage: "chevron.left")
                     .frame(minHeight: 28)
                     .contentShape(.rect)
             }
@@ -64,9 +64,9 @@ struct ExtensionPageView: View {
                 ExtensionHost(controller: controller)
             } else {
                 ContentUnavailableView {
-                    Label("Extension indisponible", systemImage: "exclamationmark.triangle")
+                    Label("Extension Unavailable", systemImage: "exclamationmark.triangle")
                 } description: {
-                    Text("\(item.manifest.title) n'a pas pu se charger. Installez une version compatible avec ce Mac.")
+                    Text("\(item.manifest.title) could not be loaded. Install a version that is compatible with this Mac.")
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
@@ -116,12 +116,12 @@ struct ExtensionPrompts: ViewModifier {
     func body(content: Content) -> some View {
         content
             .alert(item: $manager.pendingInstall) { pending in
-                Alert(title: Text("Installer \(pending.manifest.title) ?"),
-                      message: Text("Cette extension s'exécutera dans Unported, avec les mêmes accès que l'app. N'installez que des extensions de confiance."),
-                      primaryButton: .default(Text("Installer")) {
+                Alert(title: Text("Install \(pending.manifest.title)?"),
+                      message: Text("This extension will run inside Unported, with the same access as the app. Only install extensions you trust."),
+                      primaryButton: .default(Text("Install")) {
                           Task { await manager.confirmInstall(pending) }
                       },
-                      secondaryButton: .cancel(Text("Annuler")))
+                      secondaryButton: .cancel(Text("Cancel")))
             }
             .alert("Extensions", isPresented: Binding(
                 get: { manager.notice != nil },

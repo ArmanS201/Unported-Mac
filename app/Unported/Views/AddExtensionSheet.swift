@@ -8,7 +8,7 @@ extension UTType {
     static let unportedExtension = UTType(exportedAs: "io.github.armans201.unported.extension", conformingTo: .package)
 }
 
-/// The add sheet of "Outils": an extension is not a game or a Windows app, so it gets
+/// The add sheet of "Tools": an extension is not a game or a Windows app, so it gets
 /// its own sheet instead of `AddAppSheet`.
 struct AddExtensionSheet: View {
     @Environment(\.dismiss) private var dismiss
@@ -18,10 +18,10 @@ struct AddExtensionSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text("Ajouter une extension")
+            Text("Add an Extension")
                 .font(.system(size: 22, weight: .semibold))
                 .padding(.bottom, 6)
-            Text("Glissez un fichier .unportedext, ou cliquez pour parcourir.")
+            Text("Drag a .unportedext file, or click to browse.")
                 .font(.system(size: 13))
                 .foregroundStyle(Theme.textSecondary)
                 .padding(.bottom, 22)
@@ -30,8 +30,8 @@ struct AddExtensionSheet: View {
 
             HStack {
                 Spacer()
-                Button("Annuler") { dismiss() }.buttonStyle(.bordered).keyboardShortcut(.cancelAction)
-                Button("Parcourir mon Mac") { browse() }
+                Button("Cancel") { dismiss() }.buttonStyle(.bordered).keyboardShortcut(.cancelAction)
+                Button("Browse My Mac") { browse() }
                     .buttonStyle(.borderedProminent).tint(Theme.accent)
             }
             .padding(.top, 18)
@@ -46,7 +46,7 @@ struct AddExtensionSheet: View {
             Image(systemName: targeted ? "arrow.down.circle.fill" : "puzzlepiece.extension")
                 .font(.system(size: 34, weight: .light))
                 .foregroundStyle(targeted ? Theme.accent : Theme.textSecondary)
-            Text(targeted ? "Relâchez pour installer" : "Déposez une extension ici")
+            Text(targeted ? "Release to Install" : "Drop an Extension Here")
                 .font(.system(size: 13, weight: .semibold))
                 .foregroundStyle(targeted ? Theme.accent : Theme.textPrimary)
         }
@@ -74,8 +74,8 @@ struct AddExtensionSheet: View {
         panel.canChooseDirectories = false
         panel.allowsMultipleSelection = false
         panel.allowedContentTypes = [.unportedExtension]
-        panel.prompt = "Installer"
-        panel.message = "Sélectionnez une extension Unported (.unportedext)"
+        panel.prompt = String(localized: "Install")
+        panel.message = String(localized: "Select an Unported extension (.unportedext)")
         if panel.runModal() == .OK, let url = panel.url {
             onPick(url); dismiss()
         }

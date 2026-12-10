@@ -5,8 +5,8 @@ import AppKit
 
 /// The two ways the library's "+" adds something (toolbar button and grid tile):
 /// add a file as it is (drag or pick), or run a Windows installer first. Same two
-/// entries as Fichier ▸ Ajouter une app (⌘O) and Installer une app Windows (⇧⌘O).
-/// In Outils the "+" adds an extension and shows no menu.
+/// entries as File ▸ Add App (⌘O) and Install Windows App (⇧⌘O).
+/// In Tools the "+" adds an extension and shows no menu.
 struct AddMenuItems: View {
     let onAddFile: () -> Void
     let onInstall: () -> Void
@@ -22,8 +22,8 @@ enum AddChoice {
 
     var title: String {
         switch self {
-        case .addFile: "Ajouter un fichier…"
-        case .install: "Installer une app Windows…"
+        case .addFile: String(localized: "Add a File…")
+        case .install: String(localized: "Install Windows App…")
         }
     }
 

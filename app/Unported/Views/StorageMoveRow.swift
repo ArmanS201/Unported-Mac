@@ -3,13 +3,13 @@
 import SwiftUI
 import AppKit
 
-/// Settings row for one platform's data folder: where it is, "Déplacer…" to another
-/// disk and "Ramener sur le Mac". One row per platform, each with its own location.
+/// Settings row for one platform's data folder: where it is, "Move…" to another
+/// disk and "Move Back to Mac". One row per platform, each with its own location.
 struct StorageMoveRow: View {
     let place: StoragePlace
-    /// Row title ("Stockage de Steam et des jeux").
+    /// Row title ("Steam and Games Storage").
     let title: String
-    /// A reason when the data is in use and must not move ("Quittez Steam…"), else nil.
+    /// A reason when the data is in use and must not move ("Quit Steam…"), else nil.
     let busyReason: @MainActor () -> String?
     /// Optional "move every platform at once" line (several platforms into one folder).
     var group: StorageGroup? = nil
@@ -28,8 +28,12 @@ struct StorageMoveRow: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title)
                         .font(.system(size: 13, weight: .medium)).foregroundStyle(Theme.textPrimary)
-                    Text(external.map { "Sur « \(DataStorage.volumeName(of: $0) ?? "disque externe") » : \($0.path)" }
-                         ?? "Sur ce Mac (dossier de l'app).")
+                    Text(external.map { url in
+                        if let volume = DataStorage.volumeName(of: url) {
+                            return String(localized: "On “\(volume)”: \(url.path)")
+                        }
+                        return String(localized: "On an external drive: \(url.path)")
+                    } ?? String(localized: "On this Mac (app folder)."))
                         .font(.system(size: 11)).foregroundStyle(Theme.textTertiary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -37,11 +41,11 @@ struct StorageMoveRow: View {
                 if case .moving = state {
                     EmptyView()
                 } else if external == nil {
-                    Button("Déplacer…") { Task { await moveOut() } }
+                    Button("Move…") { Task { await moveOut() } }
                         .buttonStyle(.bordered)
                         .disabled(!place.hasPrefix)
                 } else {
-                    Button("Ramener sur le Mac") { confirmMoveBack = true }
+                    Button("Move Back to Mac") { confirmMoveBack = true }
                         .buttonStyle(.bordered)
                 }
             }
@@ -59,7 +63,7 @@ struct StorageMoveRow: View {
                 if external != nil && !place.isAvailable {
                     statusLine(place.unavailableMessage, symbol: "externaldrive.badge.xmark", tint: .orange)
                 } else {
-                    Text("Le disque choisi devra être branché pour utiliser \(place.contents).")
+                    Text("The chosen drive must be connected to use \(place.contents).")
                         .font(.system(size: 11)).foregroundStyle(Theme.textTertiary)
                 }
             }
@@ -67,20 +71,20 @@ struct StorageMoveRow: View {
                 groupLine(group)
             }
         }
-        .confirmationDialog("Ramener \(place.contents) sur ce Mac ?", isPresented: $confirmMoveBack,
+        .confirmationDialog("Move \(place.contents) back to this Mac?", isPresented: $confirmMoveBack,
                             titleVisibility: .visible) {
-            Button("Ramener sur le Mac") { Task { await moveBack() } }
-            Button("Annuler", role: .cancel) {}
+            Button("Move Back to Mac") { Task { await moveBack() } }
+            Button("Cancel", role: .cancel) {}
         } message: {
-            Text("\(capitalized(place.contents)) seront recopiés sur le disque du Mac puis supprimés du disque externe.")
+            Text("\(capitalized(place.contents)) will be copied back to the Mac's drive, then deleted from the external drive.")
         }
     }
 
     private func moveOut() async {
         if let reason = busyReason() { state = .failed(reason); return }
         let panel = NSOpenPanel()
-        panel.message = "Choisissez le disque ou dossier qui accueillera \(place.contents) (un dossier « \(place.folderName) » y sera créé)."
-        panel.prompt = "Déplacer ici"
+        panel.message = String(localized: "Choose the drive or folder that will hold \(place.contents) (a “\(place.folderName)” folder will be created there).")
+        panel.prompt = String(localized: "Move Here")
         panel.canChooseDirectories = true
         panel.canChooseFiles = false
         panel.canCreateDirectories = true
@@ -88,12 +92,12 @@ struct StorageMoveRow: View {
         guard panel.runModal() == .OK, let folder = panel.url else { return }
         // The panel is modal: something may have started while it was open.
         if let reason = busyReason() { state = .failed(reason); return }
-        state = .moving(0, "Copie en cours…")
+        state = .moving(0, String(localized: "Copying…"))
         do {
             let dest = try await place.moveToExternal(into: folder) { p in
-                Task { @MainActor in state = .moving(p, "Copie en cours…") }
+                Task { @MainActor in state = .moving(p, String(localized: "Copying…")) }
             }
-            state = .done("\(place.subject) est maintenant sur « \(DataStorage.volumeName(of: dest) ?? dest.path) ».")
+            state = .done(String(localized: "\(place.subject) is now on “\(DataStorage.volumeName(of: dest) ?? dest.path)”."))
         } catch {
             state = .failed((error as? DataStorage.StorageError)?.text ?? error.localizedDescription)
         }
@@ -102,12 +106,12 @@ struct StorageMoveRow: View {
 
     private func moveBack() async {
         if let reason = busyReason() { state = .failed(reason); return }
-        state = .moving(0, "Retour sur le Mac en cours…")
+        state = .moving(0, String(localized: "Moving back to the Mac…"))
         do {
             try await place.moveBackToInternal { p in
-                Task { @MainActor in state = .moving(p, "Retour sur le Mac en cours…") }
+                Task { @MainActor in state = .moving(p, String(localized: "Moving back to the Mac…")) }
             }
-            state = .done("\(place.subject) est de retour sur ce Mac.")
+            state = .done(String(localized: "\(place.subject) is back on this Mac."))
         } catch {
             state = .failed((error as? DataStorage.StorageError)?.text ?? error.localizedDescription)
         }
@@ -121,8 +125,8 @@ struct StorageMoveRow: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(group.title)
                     .font(.system(size: 13, weight: .medium)).foregroundStyle(Theme.textPrimary)
-                Text(group.commonFolder.map { "Les deux sont dans \($0.path)." }
-                     ?? "Un seul dossier pour les deux : « \(group.folderNames) » y seront créés.")
+                Text(group.commonFolder.map { String(localized: "They are all in \($0.path).") }
+                     ?? String(localized: "One folder for all of them: “\(group.folderNames)” will be created there."))
                     .font(.system(size: 11)).foregroundStyle(Theme.textTertiary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -130,7 +134,7 @@ struct StorageMoveRow: View {
             if case .moving = state {
                 EmptyView()
             } else {
-                Button("Déplacer les deux…") { Task { await moveGroup(group) } }
+                Button("Move All…") { Task { await moveGroup(group) } }
                     .buttonStyle(.bordered)
             }
         }
@@ -140,8 +144,8 @@ struct StorageMoveRow: View {
     private func moveGroup(_ group: StorageGroup) async {
         if let reason = group.busyReason() { state = .failed(reason); return }
         let panel = NSOpenPanel()
-        panel.message = "Choisissez le disque ou dossier qui accueillera \(group.contents) (dossiers « \(group.folderNames) »)."
-        panel.prompt = "Déplacer ici"
+        panel.message = String(localized: "Choose the drive or folder that will hold \(group.contents) (folders “\(group.folderNames)”).")
+        panel.prompt = String(localized: "Move Here")
         panel.canChooseDirectories = true
         panel.canChooseFiles = false
         panel.canCreateDirectories = true
@@ -149,13 +153,13 @@ struct StorageMoveRow: View {
         guard panel.runModal() == .OK, let folder = panel.url else { return }
         if let reason = group.busyReason() { state = .failed(reason); return }
         let places = group.places
-        state = .moving(0, "Vérification de la place disponible…")
+        state = .moving(0, String(localized: "Checking available space…"))
         do {
             try await DataStorage.moveTogether(places, into: folder) { i, p in
-                let label = "\(places[i].subject) : déplacement en cours (\(i + 1)/\(places.count))…"
+                let label = String(localized: "\(places[i].subject): moving (\(i + 1) of \(places.count))…")
                 Task { @MainActor in state = .moving(p, label) }
             }
-            state = .done("\(group.title.replacingOccurrences(of: " au même endroit", with: "")) sont maintenant dans « \(folder.path) ».")
+            state = .done(String(localized: "Everything is now in “\(folder.path)”."))
         } catch {
             state = .failed((error as? DataStorage.StorageError)?.text ?? error.localizedDescription)
         }
@@ -173,18 +177,18 @@ struct StorageMoveRow: View {
     }
 }
 
-/// Several platforms moved together into one folder ("Déplacer les deux…").
+/// Several platforms moved together into one folder ("Move All…").
 struct StorageGroup {
     let places: [StoragePlace]
-    /// "Steam et … au même endroit".
+    /// "Steam and … in the same place".
     let title: String
-    /// For the folder panel: "Steam et ses jeux, …".
+    /// For the folder panel: "Steam and its games, …".
     let contents: String
     /// A reason when one of them is in use, else nil.
     let busyReason: @MainActor () -> String?
 
-    /// "Unported Steam » et « …".
-    var folderNames: String { places.map(\.folderName).joined(separator: " » et « ") }
+    /// "Unported Steam”, “…".
+    var folderNames: String { places.map(\.folderName).joined(separator: "”, “") }
 
     /// Offered once every platform has something to move (or already moved).
     var isOffered: Bool { places.count > 1 && places.allSatisfy { $0.isExternal || $0.hasPrefix } }

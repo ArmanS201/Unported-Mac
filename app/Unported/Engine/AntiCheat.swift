@@ -123,10 +123,7 @@ enum AntiCheat {
 
     /// Text shown before a launch that would hit the driver error.
     static func explanation(for finding: Finding, gameName: String) -> String {
-        "\(gameName) démarre par \(finding.kind.rawValue), un anti-cheat qui charge un pilote dans le noyau Windows. "
-        + "Wine n'a pas de noyau Windows : le service ne répond jamais et le jeu s'arrête "
-        + "(« Driver Load Error (1053) » pour BattlEye, « aucun module anti-triche trouvé pour cette plateforme » pour "
-        + "Easy Anti-Cheat). Seul l'éditeur peut l'autoriser hors de Windows ; aucun réglage ne le contourne sur Mac."
+        String(localized: "\(gameName) starts with \(finding.kind.rawValue), an anti-cheat that loads a driver into the Windows kernel. Wine has no Windows kernel: the service never answers and the game stops (“Driver Load Error (1053)” for BattlEye, “no anti-cheat module found for this platform” for Easy Anti-Cheat). Only the publisher can allow it outside Windows; no setting works around it on a Mac.")
     }
 }
 

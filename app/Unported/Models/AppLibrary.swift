@@ -15,7 +15,7 @@ final class AppLibrary {
     /// Last-launched date per Steam appID. Steam games are transient (re-scanned,
     /// never stored in `apps`), so their "recently used" timestamp can't live on the
     /// tile — we persist it here and stamp it back onto the tiles each scan, so they
-    /// show up in the "Récentes" section like manually-added apps do.
+    /// show up in the "Recent" section like manually-added apps do.
     var steamLastUsed: [String: Date] = [:]
 
     var isConfigured: Bool { environment?.isValid == true }
@@ -117,7 +117,7 @@ final class AppLibrary {
     }
 
     /// Record that a (transient) Steam game was just launched, so it surfaces in
-    /// "Récentes". Keyed by appID since the tile itself isn't persisted.
+    /// "Recent". Keyed by appID since the tile itself isn't persisted.
     func markSteamUsed(appID: String) {
         steamLastUsed[appID] = Date()
         save()

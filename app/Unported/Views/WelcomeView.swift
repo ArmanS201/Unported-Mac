@@ -37,11 +37,11 @@ struct WelcomeView: View {
             appLogo
                 .padding(.bottom, 20)
 
-            Text("Bienvenue dans Unported")
+            Text("Welcome to Unported")
                 .font(.system(size: 28, weight: .bold))
                 .foregroundStyle(Theme.textPrimary)
                 .padding(.bottom, 6)
-            Text("Lancez vos applications et jeux Windows sur votre Mac.")
+            Text("Run your Windows apps and games on your Mac.")
                 .font(.system(size: 14))
                 .foregroundStyle(Theme.textSecondary)
                 .multilineTextAlignment(.center)
@@ -85,7 +85,7 @@ struct WelcomeView: View {
                 Button {
                     library.setEnvironment(EngineManager.environment())
                 } label: {
-                    Label("Utiliser le moteur GPTK installé", systemImage: "checkmark.seal.fill")
+                    Label("Use the Installed GPTK Engine", systemImage: "checkmark.seal.fill")
                         .font(.system(size: 14, weight: .semibold))
                         .frame(maxWidth: .infinity)
                 }
@@ -96,18 +96,18 @@ struct WelcomeView: View {
                         if let env = await engine.downloadAndInstall(release) { library.setEnvironment(env) }
                     }
                 } label: {
-                    Label("Télécharger le moteur GPTK \(release.version)", systemImage: "arrow.down.circle.fill")
+                    Label("Download GPTK Engine \(release.version)", systemImage: "arrow.down.circle.fill")
                         .font(.system(size: 14, weight: .semibold))
                         .frame(maxWidth: .infinity)
                 }
                 .controlSize(.large).buttonStyle(.borderedProminent).tint(Theme.accent)
 
-                Text("Game Porting Toolkit d'Apple (Wine + D3DMetal), environ 240 Mo, vérifié avant l'installation. D3DMetal est distribué sous la licence d'Apple, pour un usage non commercial.")
+                Text("Apple's Game Porting Toolkit (Wine + D3DMetal), about 240 MB, verified before installation. D3DMetal is distributed under Apple's license, for non-commercial use.")
                     .font(.system(size: 12)).foregroundStyle(Theme.textSecondary)
                     .multilineTextAlignment(.center)
             } else if !engine.hasCheckedOnline {
                 Button {} label: {
-                    Label("Recherche du moteur en ligne…", systemImage: "arrow.triangle.2.circlepath")
+                    Label("Looking for the engine online…", systemImage: "arrow.triangle.2.circlepath")
                         .font(.system(size: 14, weight: .semibold))
                         .frame(maxWidth: .infinity)
                 }
@@ -130,8 +130,8 @@ struct WelcomeView: View {
         HStack(alignment: .top, spacing: 8) {
             Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(Theme.warning)
             Text(engine.lastLookupReachedGitHub
-                 ? "Aucun moteur n'est publié en ligne pour le moment. Réessayez plus tard."
-                 : "Impossible de joindre GitHub pour télécharger le moteur. Vérifiez votre connexion à Internet, puis réessayez.")
+                 ? "No engine has been published online yet. Try again later."
+                 : "Can't reach GitHub to download the engine. Check your internet connection, then try again.")
                 .font(.system(size: 12.5)).foregroundStyle(Theme.textPrimary)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -144,10 +144,10 @@ struct WelcomeView: View {
             HStack(spacing: 8) {
                 if engine.isCheckingUpdate {
                     ProgressView().controlSize(.small)
-                    Text("Nouvelle tentative…")
+                    Text("Retrying…")
                 } else {
                     Image(systemName: "arrow.clockwise")
-                    Text("Réessayer")
+                    Text("Try Again")
                 }
             }
             .font(.system(size: 14, weight: .semibold))
@@ -158,7 +158,7 @@ struct WelcomeView: View {
 
         if engine.lookupFailures >= 2 {
             HStack(spacing: 6) {
-                Button("Utiliser mon propre moteur…") {
+                Button("Use My Own Engine…") {
                     Task {
                         if let env = await engine.chooseAndInstall() { library.setEnvironment(env) }
                     }
@@ -171,7 +171,7 @@ struct WelcomeView: View {
                     Image(systemName: "info.circle").font(.system(size: 14))
                 }
                 .buttonStyle(.borderless)
-                .help("Comment construire son propre moteur")
+                .help("How to build your own engine")
                 .popover(isPresented: $showOwnEngineHelp, arrowEdge: .bottom) { ownEngineHelp }
             }
         }
@@ -179,11 +179,11 @@ struct WelcomeView: View {
 
     private var ownEngineHelp: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("Construire son propre moteur").font(.system(size: 13, weight: .semibold))
-            Text("1. Téléchargez le Game Porting Toolkit (fichier .dmg) sur le site développeur d'Apple, avec un compte développeur gratuit.")
-            Text("2. Dans le dossier engine-packager du code source d'Unported, lancez ./build.sh suivi du chemin du .dmg, puis ./verify.sh. Il faut Homebrew, environ 6 Go d'espace libre et une quinzaine de minutes.")
-            Text("3. Revenez ici, cliquez sur « Utiliser mon propre moteur… » et choisissez le fichier out/game-porting-toolkit-<version>.tar.xz.")
-            Text("Le détail est dans engine-packager/README.md.").foregroundStyle(Theme.textSecondary)
+            Text("Build Your Own Engine").font(.system(size: 13, weight: .semibold))
+            Text("1. Download the Game Porting Toolkit (.dmg file) from Apple's developer website, with a free developer account.")
+            Text("2. In the engine-packager folder of Unported's source code, run ./build.sh followed by the path to the .dmg, then ./verify.sh. You need Homebrew, about 6 GB of free space and roughly fifteen minutes.")
+            Text("3. Come back here, click “Use My Own Engine…” and choose the file out/game-porting-toolkit-<version>.tar.xz.")
+            Text("Details are in engine-packager/README.md.").foregroundStyle(Theme.textSecondary)
         }
         .font(.system(size: 12))
         .fixedSize(horizontal: false, vertical: true)
@@ -198,17 +198,17 @@ struct WelcomeView: View {
             switch engine.phase {
             case .downloading(let p):
                 ProgressView(value: p).frame(width: 280)
-                Text("Téléchargement du moteur… \(Int(p * 100)) %").font(.system(size: 14, weight: .semibold))
+                Text("Downloading the engine… \(Int(p * 100))%").font(.system(size: 14, weight: .semibold))
             case .verifying:
                 ProgressView().controlSize(.large)
-                Text("Vérification de l'intégrité…").font(.system(size: 14, weight: .semibold))
+                Text("Verifying integrity…").font(.system(size: 14, weight: .semibold))
             case .extracting:
                 ProgressView().controlSize(.large)
-                Text("Installation du moteur…").font(.system(size: 14, weight: .semibold))
-                Text("Cela peut prendre un moment.").font(.system(size: 12)).foregroundStyle(Theme.textSecondary)
+                Text("Installing the engine…").font(.system(size: 14, weight: .semibold))
+                Text("This may take a moment.").font(.system(size: 12)).foregroundStyle(Theme.textSecondary)
             default:
                 ProgressView().controlSize(.large)
-                Text("Préparation…").font(.system(size: 14, weight: .semibold))
+                Text("Preparing…").font(.system(size: 14, weight: .semibold))
             }
         }
         .frame(maxWidth: .infinity)
@@ -230,7 +230,7 @@ struct WelcomeView: View {
                     Image(systemName: "chevron.right")
                         .font(.system(size: 10, weight: .semibold))
                         .rotationEffect(.degrees(showAdvanced ? 90 : 0))
-                    Text("J'ai déjà GPTK installé")
+                    Text("I already have GPTK installed")
                         .font(.system(size: 12.5, weight: .medium))
                     Spacer()
                 }
@@ -247,13 +247,13 @@ struct WelcomeView: View {
                             let env = EngineDiscovery.inspect(folder: dir)
                             if env.isValid { library.setEnvironment(env) }
                         } label: {
-                            Label("Utiliser l'installation Homebrew détectée", systemImage: "checkmark.seal")
+                            Label("Use the Detected Homebrew Installation", systemImage: "checkmark.seal")
                                 .font(.system(size: 12.5, weight: .medium))
                         }
                         .buttonStyle(.borderless).tint(Theme.accent)
                     }
 
-                    Text("Ou déposez un dossier contenant déjà `wine64` (GPTK Homebrew, build communautaire, etc.) :")
+                    Text("Or drop a folder that already contains `wine64` (Homebrew GPTK, a community build, etc.):")
                         .font(.system(size: 12)).foregroundStyle(Theme.textSecondary)
                     dropZone
                 }
@@ -276,26 +276,26 @@ struct WelcomeView: View {
             switch dropPhase {
             case .validating:
                 ProgressView()
-                Text("Vérification…").font(.system(size: 13, weight: .semibold))
+                Text("Verifying…").font(.system(size: 13, weight: .semibold))
             case .needsWine:
                 Image(systemName: "exclamationmark.triangle.fill").font(.system(size: 24)).foregroundStyle(Theme.warning)
-                Text("Dossier Apple reconnu, mais sans `wine64`")
+                Text("Apple folder recognized, but without `wine64`")
                     .font(.system(size: 13, weight: .semibold)).multilineTextAlignment(.center)
-                Text("Utilisez plutôt le moteur proposé ci-dessus.")
+                Text("Use the engine offered above instead.")
                     .font(.system(size: 11.5)).foregroundStyle(Theme.textSecondary).multilineTextAlignment(.center)
-                Button("Réessayer") { dropPhase = .idle }.buttonStyle(.borderless).tint(Theme.accent)
+                Button("Try Again") { dropPhase = .idle }.buttonStyle(.borderless).tint(Theme.accent)
             case .error(let msg):
                 Image(systemName: "xmark.circle.fill").font(.system(size: 24)).foregroundStyle(Theme.warning)
                 Text(msg).font(.system(size: 11.5)).foregroundStyle(Theme.textSecondary).multilineTextAlignment(.center)
-                Button("Réessayer") { dropPhase = .idle }.buttonStyle(.borderless).tint(Theme.accent)
+                Button("Try Again") { dropPhase = .idle }.buttonStyle(.borderless).tint(Theme.accent)
             case .idle:
                 Image(systemName: isTargeted ? "arrow.down.circle.fill" : "folder")
                     .font(.system(size: 26, weight: .light))
                     .foregroundStyle(isTargeted ? Theme.accent : Theme.textSecondary)
-                Text(isTargeted ? "Relâchez pour configurer" : "Glissez un dossier ici")
+                Text(isTargeted ? "Release to Set Up" : "Drag a Folder Here")
                     .font(.system(size: 13, weight: .semibold))
                     .foregroundStyle(isTargeted ? Theme.accent : Theme.textPrimary)
-                Text("ou cliquez pour parcourir").font(.system(size: 11.5)).foregroundStyle(Theme.textSecondary)
+                Text("or click to browse").font(.system(size: 11.5)).foregroundStyle(Theme.textSecondary)
             }
         }
         .frame(maxWidth: .infinity)
@@ -322,8 +322,8 @@ struct WelcomeView: View {
         panel.canChooseDirectories = true
         panel.canChooseFiles = false
         panel.allowsMultipleSelection = false
-        panel.prompt = "Choisir"
-        panel.message = "Sélectionnez un dossier contenant wine64"
+        panel.prompt = String(localized: "Choose")
+        panel.message = String(localized: "Select a folder that contains wine64")
         if panel.runModal() == .OK, let url = panel.url { validate(url) }
     }
 
@@ -337,7 +337,7 @@ struct WelcomeView: View {
             } else if env.toolkitScriptPath != nil {
                 dropPhase = .needsWine
             } else {
-                dropPhase = .error("Ce dossier ne contient pas wine64.")
+                dropPhase = .error(String(localized: "This folder does not contain wine64."))
             }
         }
     }

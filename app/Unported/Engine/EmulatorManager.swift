@@ -229,7 +229,7 @@ final class EmulatorManager {
     /// just-downloaded bytes and pin them as the new baseline.
     private func recordPin(_ emu: BuiltInEmulator, app: URL) async throws {
         guard let hash = await sha256OfExecutable(app) else {
-            throw EmuError(text: "Impossible de vérifier l'intégrité de \(emu.name).")
+            throw EmuError(text: String(localized: "Could not verify the integrity of \(emu.name)."))
         }
         var pins = Self.loadPins()
         pins[emu.id] = hash
@@ -240,12 +240,12 @@ final class EmulatorManager {
     /// A copy installed before pinning existed has no pin yet → record it (TOFU).
     private func verifyOrPin(_ emu: BuiltInEmulator, app: URL) async throws {
         guard let hash = await sha256OfExecutable(app) else {
-            throw EmuError(text: "Impossible de vérifier l'intégrité de \(emu.name).")
+            throw EmuError(text: String(localized: "Could not verify the integrity of \(emu.name)."))
         }
         var pins = Self.loadPins()
         if let known = pins[emu.id] {
             guard hash == known else {
-                throw EmuError(text: "\(emu.name) : le binaire a changé depuis son installation (sécurité). Supprimez l'émulateur pour le réinstaller proprement.")
+                throw EmuError(text: String(localized: "\(emu.name): the binary has changed since it was installed (security). Delete the emulator to reinstall it cleanly."))
             }
         } else {
             pins[emu.id] = hash          // trust on first use
@@ -299,7 +299,7 @@ final class EmulatorManager {
                                 progress: @escaping @Sendable (Double) -> Void) async throws -> URL {
         phase = .downloading(0)
         guard let url = await resolveDownloadURL(for: emu) else {
-            throw EmuError(text: "URL de téléchargement introuvable pour \(emu.name).")
+            throw EmuError(text: String(localized: "Download URL not found for \(emu.name)."))
         }
         let ext: String
         switch emu.archive {
@@ -323,17 +323,17 @@ final class EmulatorManager {
         }
 
         guard let app = Self.managedApp(for: emu) else {
-            throw EmuError(text: "\(emu.name) introuvable après l'extraction.")
+            throw EmuError(text: String(localized: "\(emu.name) not found after extraction."))
         }
         // Graduated code-signature gate before we drop Gatekeeper's quarantine:
         // refuse only a *tampered* signature; allow signed-not-notarized and
         // unsigned community builds (TOFU below still guards later tampering).
         let verdict = await CodeSigning.verifyApp(at: app)
         if verdict.shouldRefuse {
-            throw EmuError(text: "\(emu.name) : signature de code invalide (binaire potentiellement altéré) — installation refusée (sécurité).")
+            throw EmuError(text: String(localized: "\(emu.name): invalid code signature (the binary may have been tampered with). Installation refused (security)."))
         }
         if verdict != .notarized {
-            NSLog("EmulatorManager: \(emu.name) non notarisé (\(verdict)) — autorisé, intégrité suivie par empreinte SHA-256.")
+            NSLog("EmulatorManager: \(emu.name) not notarized (\(verdict)), allowed; integrity tracked by SHA-256 digest.")
         }
         // Record the integrity pin BEFORE stripping quarantine, so subsequent
         // launches can detect any post-install tampering of the binary.
@@ -406,7 +406,7 @@ final class EmulatorManager {
         }
         // The stream ends without an event only when this task was cancelled.
         session.invalidateAndCancel()
-        throw EmuError(text: "Téléchargement interrompu.")
+        throw EmuError(text: String(localized: "Download interrupted."))
     }
 
     private func extractZip(_ archive: URL, to dir: URL) async throws {
@@ -420,7 +420,7 @@ final class EmulatorManager {
             try p.run(); p.waitUntilExit()
             return p.terminationStatus
         }.value
-        guard status == 0 else { throw EmuError(text: "Échec de l'extraction (ditto code \(status)).") }
+        guard status == 0 else { throw EmuError(text: String(localized: "Extraction failed (ditto code \(status)).")) }
     }
 
     /// Extract a `.app.tar.gz` (Ryubing's macOS artifact). tar preserves the
@@ -436,7 +436,7 @@ final class EmulatorManager {
             try p.run(); p.waitUntilExit()
             return p.terminationStatus
         }.value
-        guard status == 0 else { throw EmuError(text: "Échec de l'extraction (tar code \(status)).") }
+        guard status == 0 else { throw EmuError(text: String(localized: "Extraction failed (tar code \(status)).")) }
     }
 
     private func extractDMG(_ dmg: URL, to dir: URL) async throws {
@@ -471,7 +471,7 @@ final class EmulatorManager {
             }
             return 0
         }.value
-        guard status == 0 else { throw EmuError(text: "Échec du montage du dmg (code \(status)).") }
+        guard status == 0 else { throw EmuError(text: String(localized: "Could not mount the dmg (code \(status)).")) }
     }
 
     /// Strip the quarantine flag so a freshly-downloaded emulator opens without prompts.
@@ -661,7 +661,7 @@ private final class DownloadDelegate: NSObject, URLSessionDownloadDelegate, @unc
                     didFinishDownloadingTo location: URL) {
         // A 404/5xx body (an HTML error page) must not be installed as the file.
         if let http = downloadTask.response as? HTTPURLResponse, !(200...299).contains(http.statusCode) {
-            continuation.yield(.failed("Téléchargement refusé (HTTP \(http.statusCode))."))
+            continuation.yield(.failed(String(localized: "Download refused (HTTP \(http.statusCode)).")))
             return
         }
         do {
