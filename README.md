@@ -2,7 +2,7 @@
 
 <img src="app/Resources/AppIcon.png" width="128" height="128" alt="Unported icon">
 
-# Unported
+# Unported: game launcher for Mac
 
 **Every game that doesn't run on your Mac, in one library.**
 
