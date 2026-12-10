@@ -530,3 +530,26 @@
 "⇧ Right Shift" = "⇧ Maj droite";
 "⇧ Shift" = "⇧ Maj";
 "⏎ Return" = "⏎ Entrée";
+
+/* Texts written the same way in French. They are listed so that every text of the
+   interface has its French line (checked by tests/run.sh). */
+"" = "";
+"%lld" = "%lld";
+"Apple Game Porting Toolkit · D3DMetal" = "Apple Game Porting Toolkit · D3DMetal";
+"Astris" = "Astris";
+"DLSS via MetalFX" = "DLSS via MetalFX";
+"Extensions" = "Extensions";
+"Logo" = "Logo";
+"Metal HUD" = "Metal HUD";
+"OK" = "OK";
+"PC" = "PC";
+"Pause (P)" = "Pause (P)";
+"Rosetta 2" = "Rosetta 2";
+"Split %lld" = "Split %lld";
+"Split %lld · %@" = "Split %lld · %@";
+"Steam" = "Steam";
+"Switch" = "Switch";
+"Type" = "Type";
+"Version %@" = "Version %@";
+"—" = "—";
+"•" = "•";

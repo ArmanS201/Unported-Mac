@@ -67,7 +67,7 @@ If you are not sure whether something is acceptable, open an issue and ask first
   `app/Resources/fr.lproj/Localizable.strings`, keyed by the English text. When you add or
   change a text, add or update its French line, keeping the same placeholders (`%@`,
   `%lld`). If you don't speak French, say so in the pull request and the maintainers will
-  add it before merging.
+  add it before merging. `app/tests/run.sh` checks that every text has its French line.
 - Diagnostic logs (`NSLog`) stay in English only.
 
 ### Pull requests

@@ -35,3 +35,18 @@ xcrun swiftc -target "$TARGET" -sdk "$SDK" -O \
 
 echo "▸ Running tests…"
 "$OUT"
+
+# The app always ships in English and French: every text of the interface must have
+# its French line. The compiler lists the localizable texts of all the app's sources
+# (one .stringsdata file per source); translations.swift compares them with fr.lproj.
+echo "▸ Checking the French translation…"
+STRINGS="build/strings"
+rm -rf "$STRINGS" && mkdir -p "$STRINGS"
+# shellcheck disable=SC2046
+xcrun swiftc -c -Onone -wmo -target "$TARGET" -sdk "$SDK" \
+  -import-objc-header Unported/Engine/vk/vkbridge.h \
+  -emit-localized-strings -emit-localized-strings-path "$STRINGS" \
+  -o "$STRINGS/all.o" \
+  $(find Unported -name '*.swift' | sort)
+xcrun swiftc -target "$TARGET" -sdk "$SDK" -O -o build/check-translations tests/translations.swift
+build/check-translations "$STRINGS" Resources
