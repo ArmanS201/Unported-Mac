@@ -7,7 +7,7 @@ import Foundation
 /// EmulatorRunner keeps two files per ROM under
 /// `~/Library/Application Support/Unported/Saves/<core>/<rom-basename>.{srm,state}`
 /// (see EmulatorRunner's save-RAM / save-state sections). Importing is therefore
-/// just "put the user's file at the right path under the right name" — the work
+/// just "put the user's file at the right path under the right name": the work
 /// here is figuring out *which* of the two slots a foreign file belongs in, and
 /// unwrapping the container formats other frontends use.
 @MainActor
@@ -15,7 +15,7 @@ enum RetroSaveImport {
 
     /// Which of the two per-ROM slots an incoming file maps to.
     enum Kind {
-        /// Battery-backed cartridge memory — the save the *game* writes when you
+        /// Battery-backed cartridge memory: the save the *game* writes when you
         /// pick "Save" in its own menu. A raw SRAM dump, so it transfers between
         /// emulators reliably.
         case saveRAM
@@ -32,7 +32,7 @@ enum RetroSaveImport {
         ["srm", "sav", "sa1", "sra", "fla", "eep", "mpk", "bsv", "rtc", "dsv", "gci", "mcr"]
 
     /// Extensions we treat as machine snapshots. OpenEmu's `.oesavestate` is a
-    /// *bundle* (a directory) — handled specially in `payload(of:)`. RetroArch
+    /// *bundle* (a directory): handled specially in `payload(of:)`. RetroArch
     /// numbers its slots `.state1`, `.state2`, … hence the prefix match.
     static let saveStateExtensions: Set<String> =
         ["state", "oesavestate", "ss0", "ss1", "st0", "st1", "sgm", "gqs", "m64", "ncs"]
@@ -60,7 +60,7 @@ enum RetroSaveImport {
         }
     }
 
-    /// Where a given game's two save slots live. Mirrors EmulatorRunner's paths —
+    /// Where a given game's two save slots live. Mirrors EmulatorRunner's paths:
     /// if those move, this must move with them.
     struct Slots {
         let core: LibretroCoreSpec

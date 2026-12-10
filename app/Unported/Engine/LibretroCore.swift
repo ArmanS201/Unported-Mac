@@ -10,7 +10,7 @@ import Darwin
 // frontend supplies (environment, video_refresh, audio_sample, audio_sample_batch,
 // input_poll, input_state). The frontend drives the loop: call retro_run() once
 // per frame, the core synchronously invokes video/audio/input callbacks during
-// that call, then returns. The whole API is C — we bridge it with @convention(c)
+// that call, then returns. The whole API is C: we bridge it with @convention(c)
 // function pointers and a singleton dispatcher (Swift closures can't capture state
 // into C callbacks, so the callbacks forward to LibretroCore.active).
 
@@ -26,7 +26,7 @@ enum LibretroPixelFormat: Int32 {
 private struct LibretroEnv {
     static let SET_PIXEL_FORMAT: UInt32 = 10
     static let SET_HW_RENDER: UInt32 = 14
-    // EXPERIMENTAL (0x10000) | id — values confirmed against libretro.h.
+    // EXPERIMENTAL (0x10000) | id: values confirmed against libretro.h.
     static let GET_HW_RENDER_INTERFACE: UInt32 = 0x10000 | 41
     static let SET_HW_RENDER_CONTEXT_NEGOTIATION_INTERFACE: UInt32 = 0x10000 | 43
     static let GET_SYSTEM_DIRECTORY: UInt32 = 9
@@ -79,7 +79,7 @@ private struct RetroVariable {
     var value: UnsafePointer<CChar>?
 }
 
-/// One decoded video frame the core just produced — handed to the frontend
+/// One decoded video frame the core just produced: handed to the frontend
 /// during retro_run().
 struct LibretroVideoFrame {
     let width: Int
@@ -142,7 +142,7 @@ final class LibretroCore {
     private let retro_get_memory_data: @convention(c) (UInt32) -> UnsafeMutableRawPointer?
     private let retro_get_memory_size: @convention(c) (UInt32) -> Int
     // Full machine-state serialization (save-states). Optional: a core that
-    // doesn't implement these still loads — saveState() just returns nil.
+    // doesn't implement these still loads: saveState() just returns nil.
     private let retro_serialize_size: (@convention(c) () -> Int)?
     private let retro_serialize: (@convention(c) (UnsafeMutableRawPointer?, Int) -> Bool)?
     private let retro_unserialize: (@convention(c) (UnsafeRawPointer?, Int) -> Bool)?
@@ -150,7 +150,7 @@ final class LibretroCore {
     // MARK: Public state observed by the runner
 
     /// Latest frame produced by the core. Replaced every retro_run() that
-    /// painted a new frame (sometimes the core skips frames — then nil here
+    /// painted a new frame (sometimes the core skips frames: then nil here
     /// after a run().)
     private(set) var pendingFrame: LibretroVideoFrame?
     /// Native pixel format the core wrote into pendingFrame. We always convert
@@ -183,7 +183,7 @@ final class LibretroCore {
     /// renderer for N64. Returned to the core via the GET_VARIABLE callback.
     private let variableOverrides: [String: String]
     /// Heap C-string copies for the override values (the core keeps the pointer,
-    /// so the storage must outlive it — owned here, freed in deinit). A Swift
+    /// so the storage must outlive it: owned here, freed in deinit). A Swift
     /// `[CChar]`'s buffer pointer is only valid inside `withUnsafeBufferPointer`,
     /// so it can't be handed out durably.
     private var variableCStrings: [String: UnsafeMutablePointer<CChar>] = [:]
@@ -229,7 +229,7 @@ final class LibretroCore {
             return nil
         }
         // Resolve every required symbol. If any is missing the dylib isn't a
-        // libretro core (or is an older API rev) — bail out.
+        // libretro core (or is an older API rev): bail out.
         func sym<T>(_ name: String, as: T.Type = T.self) -> T? {
             guard let p = dlsym(h, name) else { return nil }
             return unsafeBitCast(p, to: T.self)
@@ -270,7 +270,7 @@ final class LibretroCore {
         self.retro_get_memory_data = f_memData
         self.retro_get_memory_size = f_memSize
 
-        // Optional save-state entry points — resolved best-effort, not required.
+        // Optional save-state entry points: resolved best-effort, not required.
         self.retro_serialize_size = sym("retro_serialize_size")
         self.retro_serialize = sym("retro_serialize")
         self.retro_unserialize = sym("retro_unserialize")
@@ -304,7 +304,7 @@ final class LibretroCore {
     /// Order matters and follows RetroArch exactly: set_environment FIRST (the
     /// core registers options / HW-render needs during this), then retro_init,
     /// then the video/audio/input setters. Some cores (e.g. Mesen) allocate their
-    /// emulator instance in retro_init and their setters write into it — calling
+    /// emulator instance in retro_init and their setters write into it: calling
     /// retro_set_video_refresh before retro_init crashes them (EXC_BAD_ACCESS).
     func start() {
         LibretroCore.active = self
@@ -434,7 +434,7 @@ final class LibretroCore {
             data.assumingMemoryBound(to: UnsafeRawPointer?.self).pointee = unported_vk_render_interface(vk)
             return true
         default:
-            // Plenty of commands we don't implement yet — returning false is
+            // Plenty of commands we don't implement yet: returning false is
             // the documented "not supported" response and most cores cope.
             return false
         }

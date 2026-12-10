@@ -28,7 +28,7 @@ struct AppInfoSheet: View {
                     if !app.isSteamGame, app.exePath.isEmpty == false {
                         row("Path", value: app.exePath, mono: true, reveal: app.exeURL)
                     }
-                    row("Size", value: app.sizeString ?? "—")
+                    row("Size", value: app.sizeString ?? "–")
                     row("Type", value: typeLabel)
                     row("Engine", value: engineLabel)
                     if app.needsEmulator, let emu = app.emulatorPath {

@@ -133,7 +133,7 @@ typedef struct {
 #define RETRO_HW_RENDER_INTERFACE_VULKAN_VERSION 5
 #define RETRO_HW_CONTEXT_VULKAN 6
 
-// retro_hw_render_callback (libretro.h) — the core hands this to SET_HW_RENDER.
+// retro_hw_render_callback (libretro.h): the core hands this to SET_HW_RENDER.
 typedef struct {
     uint32_t context_type;
     void (*context_reset)(void);
@@ -276,7 +276,7 @@ static void cb_set_image(void* h, const retro_vulkan_image* img, uint32_t n,
     UnportedVkContext* c = (UnportedVkContext*)h;
     if (c && img) {
         // Written from the core's render thread; read on the main thread in
-        // unported_vk_current_metal_texture — guard the shared image under the mutex.
+        // unported_vk_current_metal_texture: guard the shared image under the mutex.
         pthread_mutex_lock(&c->queue_mutex);
         c->current_image = *img; c->has_image = 1;
         pthread_mutex_unlock(&c->queue_mutex);
@@ -358,7 +358,7 @@ typedef void (*PFN_vkExportMetalObjectsEXT)(VkDevice, VkExportMetalObjectsInfoEX
 // id<MTLTexture> (as void*) or NULL. The image must have been created exportable.
 static void* unported_export_mtl_texture(UnportedVkContext* ctx, VkImage_t image) {
     if (!ctx || !ctx->device || !image) return NULL;
-    // Resolve the proc address once and cache it — this runs per displayed frame.
+    // Resolve the proc address once and cache it: this runs per displayed frame.
     if (!ctx->export_objs_fn) {
         ctx->export_objs_fn = (void*)ctx->gipa(ctx->instance, "vkExportMetalObjectsEXT");
     }
@@ -447,7 +447,7 @@ void* unported_vk_current_metal_texture(UnportedVkContext* ctx) {
     if (!ctx) return NULL;
     // Snapshot the core-thread-written image under the mutex, then export outside
     // the lock. NOTE: the returned id<MTLTexture> is owned by the VkImage (per
-    // VK_EXT_metal_objects) — the caller must NOT release it, and must treat it as
+    // VK_EXT_metal_objects): the caller must NOT release it, and must treat it as
     // valid only until the core recycles that image (single-buffer stub today).
     pthread_mutex_lock(&ctx->queue_mutex);
     int have = ctx->has_image;

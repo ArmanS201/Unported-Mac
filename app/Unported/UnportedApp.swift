@@ -15,7 +15,7 @@ struct EmulatorLaunch: Hashable, Codable {
 }
 
 /// Removes AppKit's auto-inserted "Format" menu (Font / Text / bold-italic-underline),
-/// which SwiftUI adds because the app has text fields but which is irrelevant here —
+/// which SwiftUI adds because the app has text fields but which is irrelevant here:
 /// `CommandGroup(replacing: .textFormatting)` only empties its items, it doesn't drop
 /// the menu container, so we strip it from the main menu at the AppKit level.
 final class UnportedAppDelegate: NSObject, NSApplicationDelegate {
@@ -77,7 +77,7 @@ struct UnportedApp: App {
         // Speedrun stopwatch: a small utility window kept at the floating level so
         // it stays visible above game windows (Wine games run in their own windows,
         // outside Unported). One chrono per game (each with its own PB/golds records),
-        // plus the generic one — opened from the Tools tile or a game tile's
+        // plus the generic one, opened from the Tools tile or a game tile's
         // context menu. A nil launch value (plain window restore) falls back to
         // the generic chrono.
         WindowGroup(id: "speedrun", for: SpeedrunLaunch.self) { $launch in
@@ -89,7 +89,7 @@ struct UnportedApp: App {
         .windowLevel(.floating)
         .defaultPosition(.topTrailing)
 
-        // In-app help book, opened from the Help menu (⌘?) — replaces macOS's default
+        // In-app help book, opened from the Help menu (⌘?): replaces macOS's default
         // "Help isn't available for Unported".
         Window("Unported Help", id: "unported-help") {
             HelpView()

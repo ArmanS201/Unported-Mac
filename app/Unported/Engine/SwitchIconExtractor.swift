@@ -4,16 +4,16 @@ import Foundation
 import CommonCrypto
 
 /// Extracts a Switch game's icon (a JPEG) straight from its ROM, the way Astris/Ryujinx
-/// (via LibHac) does — no online fetch, no cached file from Astris (it keeps none on
+/// (via LibHac) does: no online fetch, no cached file from Astris (it keeps none on
 /// disk). Pipeline: open the container (XCI/HFS0 or NSP/PFS0) → find the Control NCA →
 /// decrypt its header (AES-128-XTS, header_key) → decrypt the key area (AES-ECB,
 /// key_area_key_application_<keygen>) → decrypt the RomFS section (AES-CTR) → read the
 /// RomFS file table → return the `icon_*.dat` bytes.
 ///
-/// Needs the user's keys (`prod.keys`) — the same ones Astris uses, so they're provably
+/// Needs the user's keys (`prod.keys`): the same ones Astris uses, so they're provably
 /// sufficient. Reads only the few hundred KB of the Control NCA, never the whole (multi-GB)
 /// ROM. Returns nil (caller falls back to the initials tile) on any unsupported case:
-/// a missing key, a Control NCA that uses title-key crypto (rights id set — not seen in
+/// a missing key, a Control NCA that uses title-key crypto (rights id set: not seen in
 /// practice for control content), or a parse mismatch. Pure / off-main-actor safe.
 enum SwitchIconExtractor {
 

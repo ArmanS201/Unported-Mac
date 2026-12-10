@@ -3,7 +3,7 @@
 import SwiftUI
 
 /// Menu-bar commands posted to the running `LibraryView`. The view captures only a
-/// snapshot of its state, so menu actions can't mutate it directly — they post a
+/// snapshot of its state, so menu actions can't mutate it directly: they post a
 /// notification the view observes via `.onReceive`.
 extension Notification.Name {
     static let unportedAddApp = Notification.Name("unported.addApp")
@@ -20,7 +20,7 @@ extension Notification.Name {
 ///   • Library: navigation to every section (⌘1–⌘7 for the library views).
 ///   • Help ▸ Unported Help (⌘?) opens the in-app help book.
 ///   • Print + rich-text formatting groups are removed (neither applies); Edit's
-///     undo/copy/paste/select-all is kept — the app has real text fields.
+///     undo/copy/paste/select-all is kept: the app has real text fields.
 /// Actions that mutate the library or open windows post notifications the running
 /// views observe; section/window items are disabled until the engine is configured.
 struct UnportedCommands: Commands {

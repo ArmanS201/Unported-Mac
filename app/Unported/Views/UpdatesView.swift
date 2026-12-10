@@ -6,8 +6,8 @@ import UniformTypeIdentifiers
 
 /// "Updates" pane: shows the app version, the installed Apple Game Porting
 /// Toolkit engine (vs the project's GitHub releases) and the managed
-/// console emulators — Astris (vs GitHub releases) and Dolphin (vs the Dolphin update
-/// API) — installing newer ones on request. Steam updates itself, so it isn't managed here.
+/// console emulators, Astris (vs GitHub releases) and Dolphin (vs the Dolphin update
+/// API), installing newer ones on request. Steam updates itself, so it isn't managed here.
 struct UpdatesView: View {
     @Environment(AppLibrary.self) private var library
     var engine: EngineManager

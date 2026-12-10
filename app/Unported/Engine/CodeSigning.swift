@@ -8,7 +8,7 @@ import Foundation
 /// Stripping `com.apple.quarantine` removes Gatekeeper's check; this re-creates
 /// the part we can, while staying friendly to legitimate community builds:
 ///   • a *tampered* signature is a hard failure (we refuse to run it),
-///   • a valid-but-not-notarized or unsigned build is allowed — integrity is
+///   • a valid-but-not-notarized or unsigned build is allowed: integrity is
 ///     then anchored by the per-manager SHA-256 trust-on-first-use pin.
 enum CodeSignVerdict {
     case notarized            // valid signature + accepted by Gatekeeper (spctl)

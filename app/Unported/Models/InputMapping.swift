@@ -78,7 +78,7 @@ enum GamepadInput: String, CaseIterable, Codable, Identifiable {
         }
     }
 
-    /// The first input currently held on `pad` — used to capture a rebind.
+    /// The first input currently held on `pad`: used to capture a rebind.
     static func firstPressed(on pad: GCExtendedGamepad) -> GamepadInput? {
         allCases.first { $0.button(on: pad)?.isPressed == true }
     }

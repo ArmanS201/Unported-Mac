@@ -139,7 +139,7 @@ struct SteamView: View {
         }
     }
 
-    // MARK: No native Steam yet — offer to install it, then the Windows client
+    // MARK: No native Steam yet (offer to install it, then the Windows client)
 
     /// Shown when no native macOS Steam is installed. The native client is offered
     /// first: it runs without Wine, so it is unaffected by the engine's Wine version

@@ -5,7 +5,7 @@ import AppKit
 
 /// The Liquid-Glass squircle app icon: real cover art when we have it (e.g. a Steam
 /// game's local library capsule), otherwise a colored gradient tile with a specular
-/// highlight, a light-catching rim and the app initials — plus the signature shadow.
+/// highlight, a light-catching rim and the app initials, plus the signature shadow.
 struct AppIconView: View {
     let initials: String
     let gradient: [Color]

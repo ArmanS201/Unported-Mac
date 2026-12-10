@@ -4,7 +4,7 @@ import Foundation
 
 /// A game installed inside the Windows-Steam prefix, discovered by scanning Steam's
 /// own metadata (`appmanifest_*.acf` + `libraryfolders.vdf`). Surfaced automatically
-/// as a launchable tile in Unported. **Never persisted** — Steam owns install state, so
+/// as a launchable tile in Unported. **Never persisted**: Steam owns install state, so
 /// we re-scan instead of caching (a saved entry goes stale the moment the user
 /// uninstalls inside Steam).
 struct SteamGame: Identifiable, Hashable {

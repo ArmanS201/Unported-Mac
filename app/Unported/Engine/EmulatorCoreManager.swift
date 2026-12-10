@@ -25,7 +25,7 @@ struct LibretroCoreSpec: Identifiable, Equatable {
     var variableOverrides: [String: String] = [:]
     /// When true, the runner brings up a Vulkan (MoltenVK) context and offers it
     /// to the core for hardware rendering. Stage-4 scaffolding; no core enables
-    /// it yet (the HW frame display is unfinished — see VulkanContext).
+    /// it yet (the HW frame display is unfinished: see VulkanContext).
     var prefersHardwareRender = false
 
     var dylibName: String { "\(id)_libretro.dylib" }
@@ -51,7 +51,7 @@ final class EmulatorCoreManager {
 
     // MARK: Catalogue
 
-    /// mGBA — Mozilla 2.0 license (NOT GPL). Covers Game Boy / Game Boy Color /
+    /// mGBA: Mozilla 2.0 license (NOT GPL). Covers Game Boy / Game Boy Color /
     /// Game Boy Advance. Chosen as the validation core for phase 1: small,
     /// stable, no licensing constraints on the frontend.
     static let mgba = LibretroCoreSpec(
@@ -63,7 +63,7 @@ final class EmulatorCoreManager {
         extensions: ["gb", "gbc", "gba"],
         pinnedHash: nil)
 
-    /// Mesen — MIT license. Covers NES and Famicom (and SNES/GB/PCE/etc.,
+    /// Mesen: MIT license. Covers NES and Famicom (and SNES/GB/PCE/etc.,
     /// but we only enable NES here to avoid two cores claiming the same
     /// extension; mGBA handles GB/GBC, Snes9x handles SNES below).
     static let mesen = LibretroCoreSpec(
@@ -74,7 +74,7 @@ final class EmulatorCoreManager {
         extensions: ["nes", "fds", "unf"],
         pinnedHash: nil)
 
-    /// Snes9x — non-commercial license (close to free, but watch redistribution
+    /// Snes9x: non-commercial license (close to free, but watch redistribution
     /// terms for any commercial work). Covers SNES / Super Famicom.
     static let snes9x = LibretroCoreSpec(
         id: "snes9x",
@@ -84,7 +84,7 @@ final class EmulatorCoreManager {
         extensions: ["sfc", "smc"],
         pinnedHash: nil)
 
-    /// Genesis Plus GX — covers the whole 8/16-bit Sega cartridge line in one
+    /// Genesis Plus GX: covers the whole 8/16-bit Sega cartridge line in one
     /// software-rendered core (no BIOS for cartridge games). License: Genesis
     /// Plus GX (free, non-commercial redistribution). We restrict its extensions
     /// to the Sega systems so it never collides with mGBA's GB/GBC handling.
@@ -96,7 +96,7 @@ final class EmulatorCoreManager {
         extensions: ["gen", "md", "smd", "sms", "gg", "sg"],
         pinnedHash: nil)
 
-    /// Beetle PCE Fast — NEC PC Engine / TurboGrafx-16 (HuCard cartridges; CD
+    /// Beetle PCE Fast: NEC PC Engine / TurboGrafx-16 (HuCard cartridges; CD
     /// would need a BIOS, which we don't ship). License: GPLv2 (loaded via dlopen,
     /// so it doesn't taint the frontend).
     static let pceFast = LibretroCoreSpec(
@@ -107,7 +107,7 @@ final class EmulatorCoreManager {
         extensions: ["pce"],
         pinnedHash: nil)
 
-    /// Stella — Atari 2600. License: GPLv2.
+    /// Stella: Atari 2600. License: GPLv2.
     static let stella = LibretroCoreSpec(
         id: "stella2014",
         displayName: "Stella",
@@ -116,7 +116,7 @@ final class EmulatorCoreManager {
         extensions: ["a26"],
         pinnedHash: nil)
 
-    /// Beetle WonderSwan — Bandai WonderSwan / Color. License: GPLv2.
+    /// Beetle WonderSwan: Bandai WonderSwan / Color. License: GPLv2.
     static let wonderSwan = LibretroCoreSpec(
         id: "mednafen_wswan",
         displayName: "Beetle WonderSwan",
@@ -125,7 +125,7 @@ final class EmulatorCoreManager {
         extensions: ["ws", "wsc"],
         pinnedHash: nil)
 
-    /// Beetle NeoPop — SNK Neo Geo Pocket / Color. License: GPLv2.
+    /// Beetle NeoPop: SNK Neo Geo Pocket / Color. License: GPLv2.
     static let neoGeoPocket = LibretroCoreSpec(
         id: "mednafen_ngp",
         displayName: "Beetle NeoPop",
@@ -134,7 +134,7 @@ final class EmulatorCoreManager {
         extensions: ["ngp", "ngc"],
         pinnedHash: nil)
 
-    /// Beetle VB — Nintendo Virtual Boy. License: GPLv2.
+    /// Beetle VB: Nintendo Virtual Boy. License: GPLv2.
     static let virtualBoy = LibretroCoreSpec(
         id: "mednafen_vb",
         displayName: "Beetle VB",
@@ -143,7 +143,7 @@ final class EmulatorCoreManager {
         extensions: ["vb"],
         pinnedHash: nil)
 
-    /// ParaLLEl N64 — Nintendo 64 on the GPU. Selects the paraLLEl-RDP renderer
+    /// ParaLLEl N64: Nintendo 64 on the GPU. Selects the paraLLEl-RDP renderer
     /// (Vulkan), so it runs through our Vulkan→Metal HW-render path on the Apple
     /// GPU. The core supplies its own device-negotiation interface, so it creates
     /// the VkDevice with the features paraLLEl-RDP needs. Needs a gamepad for the
@@ -151,7 +151,7 @@ final class EmulatorCoreManager {
     ///
     /// STATUS: armed but unverified end-to-end. If the screen stays black, the
     /// likely fixes are (a) blit the core's frame into a frontend-owned, Metal-
-    /// exportable VkImage before display, and (b) real multi-buffer fence sync —
+    /// exportable VkImage before display, and (b) real multi-buffer fence sync:
     /// both need testing against this core with an N64 ROM (stage 6b).
     static let parallelN64 = LibretroCoreSpec(
         id: "parallel_n64",
@@ -163,7 +163,7 @@ final class EmulatorCoreManager {
         variableOverrides: ["parallel-n64-gfxplugin": "parallel"],
         prefersHardwareRender: true)
 
-    /// melonDS — Nintendo DS. We force the software renderer (no OpenGL). The two
+    /// melonDS: Nintendo DS. We force the software renderer (no OpenGL). The two
     /// screens come back stacked in one framebuffer; touch is driven by the mouse
     /// over the bottom screen. License: GPLv3.
     static let melonDS = LibretroCoreSpec(
@@ -175,9 +175,9 @@ final class EmulatorCoreManager {
         pinnedHash: nil,
         variableOverrides: ["melonds_opengl_renderer": "disabled"])
 
-    /// Handy — Atari Lynx (software-rendered). Replaces the former OpenEmu fallback so
+    /// Handy: Atari Lynx (software-rendered). Replaces the former OpenEmu fallback so
     /// Lynx runs in-app like every other retro system. Note: many Lynx titles need the
-    /// Lynx boot ROM (`lynxboot.img`) placed in the System dir to start — consistent
+    /// Lynx boot ROM (`lynxboot.img`) placed in the System dir to start: consistent
     /// with our other BIOS-dependent systems. License: zlib.
     static let handy = LibretroCoreSpec(
         id: "handy",
@@ -187,8 +187,8 @@ final class EmulatorCoreManager {
         extensions: ["lnx"],
         pinnedHash: nil)
 
-    /// PCSX-ReARMed — Sony PlayStation (PS1). Software-rendered (the "NEON" path is
-    /// CPU-SIMD, not GPU) so it runs through the normal CPU-framebuffer pipeline — no
+    /// PCSX-ReARMed: Sony PlayStation (PS1). Software-rendered (the "NEON" path is
+    /// CPU-SIMD, not GPU) so it runs through the normal CPU-framebuffer pipeline: no
     /// Vulkan. Ships an HLE BIOS, so many games boot with no setup; a real PS1 BIOS
     /// (e.g. scph5501.bin) dropped in the System dir improves compatibility. Replaces
     /// the standalone DuckStation.app so PS1 runs in-app. Disc loading uses
@@ -263,7 +263,7 @@ final class EmulatorCoreManager {
             // Graduated code-signature gate (parity with MoltenVK / the native
             // emulators): refuse only a *tampered* signature; an unsigned nightly
             // core is allowed (TOFU pin below tracks later changes). This is the one
-            // check TOFU can't do on the blind first download — it rejects a core
+            // check TOFU can't do on the blind first download: it rejects a core
             // that arrived with a broken signature before we dlopen it into our
             // own process.
             let verdict = await CodeSigning.verifyDylib(at: Self.dylibURL(for: spec))
@@ -272,7 +272,7 @@ final class EmulatorCoreManager {
             }
             // URLSession marks every downloaded file with com.apple.quarantine.
             // dlopen will refuse a quarantined unsigned dylib at first launch,
-            // so we strip the flag — the binary's authenticity is then anchored
+            // so we strip the flag: the binary's authenticity is then anchored
             // by the SHA-256 integrity check below (pinned, or trust-on-first-use).
             await dequarantine(Self.dylibURL(for: spec))
             try await verifyOrPin(spec)
@@ -292,7 +292,7 @@ final class EmulatorCoreManager {
     //   • If the spec carries a hardcoded `pinnedHash`, the dylib MUST match it.
     //   • Otherwise trust-on-first-use: record the hash on first install, then
     //     refuse to load if the on-disk bytes ever change (the buildbot ships
-    //     nightly cores whose hash rotates, so a fixed pin isn't workable yet —
+    //     nightly cores whose hash rotates, so a fixed pin isn't workable yet:
     //     TOFU still catches post-install tampering/corruption).
 
     private static var pinsURL: URL { supportDir.appendingPathComponent("core_pins.json") }
@@ -385,7 +385,7 @@ final class EmulatorCoreManager {
             return p.terminationStatus
         }.value
         guard status == 0 else { throw CoreError(text: String(localized: "Extraction failed (unzip code \(status)).")) }
-        // Some libretro builds nest the dylib in a subfolder — flatten it.
+        // Some libretro builds nest the dylib in a subfolder: flatten it.
         let target = dir.appendingPathComponent(expectedName)
         let dirCopy = dir
         await Task.detached(priority: .userInitiated) {

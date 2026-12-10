@@ -39,7 +39,7 @@ const void* unported_vk_render_interface(UnportedVkContext* ctx);
 void unported_vk_set_requested_version(UnportedVkContext* ctx, unsigned major, unsigned minor);
 
 // Inspect the core's retro_hw_render_callback (raw pointer). Returns 1 if it
-// requests Vulkan — and records its context_reset/destroy callbacks + version —
+// requests Vulkan (and records its context_reset/destroy callbacks + version),
 // else 0 (frontend then refuses HW render and the core falls back to software).
 int unported_vk_accept_hw_render(UnportedVkContext* ctx, void* hw_render_callback);
 
@@ -48,12 +48,12 @@ void unported_vk_invoke_context_reset(UnportedVkContext* ctx);
 
 // Stage-5 crux probe: create a VkImage and fetch its backing MTLTexture via
 // MoltenVK. Returns 1 (and the texture's dimensions) if the Vulkan→Metal bridge
-// works — this is the assumption the entire HW-render display path rests on.
+// works: this is the assumption the entire HW-render display path rests on.
 int unported_vk_probe_metal_interop(UnportedVkContext* ctx, unsigned* out_w, unsigned* out_h);
 
 // Stage 5: the MTLTexture (as void* id<MTLTexture>) for the frame the core last
 // handed us via set_image, or NULL. Used to display the HW-rendered frame in a
-// CAMetalLayer. NOTE: depends on the core's image being Metal-exportable —
+// CAMetalLayer. NOTE: depends on the core's image being Metal-exportable:
 // unverified against a real core.
 void* unported_vk_current_metal_texture(UnportedVkContext* ctx);
 

@@ -22,7 +22,7 @@ enum GamePlatform: String, Codable, CaseIterable {
         }
     }
 
-    /// These platforms can't run on their own — they need an emulator executable.
+    /// These platforms can't run on their own: they need an emulator executable.
     var needsEmulator: Bool { self != .windows }
 }
 
@@ -39,7 +39,7 @@ struct WindowsApp: Identifiable, Codable, Hashable {
     /// Wine prefix folder name dedicated to this app (sanitised).
     var prefixName: String
 
-    /// Use WineD3D (builtin) instead of D3DMetal — fixes GameMaker games that crash
+    /// Use WineD3D (builtin) instead of D3DMetal: fixes GameMaker games that crash
     /// on `CheckMultisampleQualityLevels`. Optional so older saved libraries decode.
     var useCompatibilityRenderer: Bool? = nil
     /// Run outside a Wine virtual desktop (advanced; on by default the game is
@@ -131,7 +131,7 @@ struct WindowsApp: Identifiable, Codable, Hashable {
 
     /// The prefix folder name, guaranteed safe to use as a single path component.
     /// `prefixName` is sanitised at creation, but it is also decoded straight from
-    /// library.json — a hand-edited value containing `/`, `\` or `..` would let
+    /// library.json: a hand-edited value containing `/`, `\` or `..` would let
     /// prefix operations escape the Prefixes/ folder. If that ever happens we fall
     /// back to a deterministic, id-derived name instead of trusting it.
     var safePrefixName: String {
@@ -176,7 +176,7 @@ struct WindowsApp: Identifiable, Codable, Hashable {
     }
 
     /// Stable UUID derived from the ROM's path (FNV-1a, two passes for the two halves),
-    /// so the same game always maps to the same id across re-scans — keeping running
+    /// so the same game always maps to the same id across re-scans: keeping running
     /// state and "Recent" attribution consistent.
     static func astrisUUID(path: String) -> UUID {
         func fnv(_ bytes: [UInt8]) -> UInt64 {
@@ -210,7 +210,7 @@ struct WindowsApp: Identifiable, Codable, Hashable {
         return "EX"
     }
 
-    /// Shared formatters — allocating these per render (once per tile) is wasteful.
+    /// Shared formatters: allocating these per render (once per tile) is wasteful.
     private static let byteFormatter: ByteCountFormatter = {
         let f = ByteCountFormatter()
         f.countStyle = .file
@@ -222,7 +222,7 @@ struct WindowsApp: Identifiable, Codable, Hashable {
         return f
     }()
 
-    /// Human-readable file size, or nil when it can't be read (so we don't show "—").
+    /// Human-readable file size, or nil when it can't be read (so we don't show "–").
     var sizeString: String? {
         guard let attrs = try? FileManager.default.attributesOfItem(atPath: exePath),
               let bytes = attrs[.size] as? Int64, bytes > 0 else { return nil }

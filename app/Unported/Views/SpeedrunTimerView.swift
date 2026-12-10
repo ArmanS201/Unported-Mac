@@ -33,11 +33,11 @@ final class SpeedrunTimerStore {
 
 /// Speedrun timer state, LiveSplit-style: a run is a sequence of splits, compared
 /// live against the persisted personal best (PB) and best-ever segments ("golds").
-/// One instance per game (see SpeedrunTimerStore) — records are stored per key, so
+/// One instance per game (see SpeedrunTimerStore): records are stored per key, so
 /// each game keeps its own PB/golds/attempts.
 ///
 /// Time is computed from wall-clock anchors (`accumulated` + the current segment's
-/// start Date), never from accumulating timer ticks — so the display can refresh
+/// start Date), never from accumulating timer ticks: so the display can refresh
 /// at any rate without drift.
 @MainActor
 @Observable
@@ -80,7 +80,7 @@ final class SpeedrunTimer {
     }
     var hasStarted: Bool { isRunning || accumulated > 0 || isFinished }
     var isPaused: Bool { hasStarted && !isRunning && !isFinished }
-    /// Sum of best segments — the theoretical perfect run from recorded golds.
+    /// Sum of best segments: the theoretical perfect run from recorded golds.
     var sumOfBest: TimeInterval? {
         bestSegments.isEmpty ? nil : bestSegments.reduce(0, +)
     }
@@ -154,7 +154,7 @@ final class SpeedrunTimer {
         save()
     }
 
-    /// Clear the current run only — records (PB, golds, attempts) are kept.
+    /// Clear the current run only: records (PB, golds, attempts) are kept.
     func resetRun() {
         accumulated = 0
         segmentStart = nil
@@ -177,7 +177,7 @@ final class SpeedrunTimer {
     //
     // One JSON file holding every chrono's records, keyed by game UUID (plus
     // "global" for the generic chrono). The pre-per-game format was a single
-    // flat record — it migrates into the "global" slot on first read.
+    // flat record: it migrates into the "global" slot on first read.
 
     private struct PersistedRecords: Codable {
         var attempts: Int
@@ -243,8 +243,8 @@ final class SpeedrunTimer {
     }
 }
 
-/// Floating **Liquid-Glass speedrun bubble**. Compact by default — a pure glass capsule
-/// with the precise (centisecond) timer + minimal controls — so it stays out of the way
+/// Floating **Liquid-Glass speedrun bubble**. Compact by default: a pure glass capsule
+/// with the precise (centisecond) timer + minimal controls, so it stays out of the way
 /// during a run. Tap the chevron to expand it into the full review: splits compared to
 /// the PB (green/red deltas, gold segments), sum of best and the attempt counter. Lives
 /// in a borderless, always-on-top window (see the "speedrun" Window scene) so only the
@@ -283,9 +283,9 @@ struct SpeedrunTimerView: View {
             .glassEffect(.regular.interactive(), in: .rect(cornerRadius: 28))
             .shadow(color: .black.opacity(0.28), radius: 16, x: 0, y: 9)
             // The window has no title bar, so the bubble itself is the drag handle. Use
-            // `contentShape` + `simultaneousGesture` so the WHOLE capsule is grabbable —
-            // even when collapsed, where the interactive glass would otherwise swallow the
-            // drag — while buttons still take their taps.
+            // `contentShape` + `simultaneousGesture` so the WHOLE capsule is grabbable
+            // (even when collapsed, where the interactive glass would otherwise swallow the
+            // drag), while buttons still take their taps.
             .contentShape(.rect(cornerRadius: 28))
             .simultaneousGesture(WindowDragGesture())
         }
@@ -294,7 +294,7 @@ struct SpeedrunTimerView: View {
         .navigationTitle("Timer · \(launch.name)")
     }
 
-    // MARK: Compact bubble (always visible — the run-mode glass capsule)
+    // MARK: Compact bubble (always visible; the run-mode glass capsule)
 
     private var compactBubble: some View {
         VStack(spacing: 7) {
@@ -369,7 +369,7 @@ struct SpeedrunTimerView: View {
         .controlSize(.small)
     }
 
-    // MARK: Detail (expanded — review a posteriori: splits, PB, golds)
+    // MARK: Detail (expanded; review a posteriori: splits, PB, golds)
 
     private var detail: some View {
         VStack(spacing: 8) {
@@ -394,7 +394,7 @@ struct SpeedrunTimerView: View {
         }
     }
 
-    // MARK: Splits — completed rows with delta vs PB, then upcoming PB targets.
+    // MARK: Splits (completed rows with delta vs PB, then upcoming PB targets)
 
     private struct Row: Identifiable {
         let id: Int
@@ -404,7 +404,7 @@ struct SpeedrunTimerView: View {
         let isGold: Bool              // segment beat the recorded best segment
     }
 
-    /// All rows derive from ONE snapshot of the live arrays — the ForEach closure
+    /// All rows derive from ONE snapshot of the live arrays: the ForEach closure
     /// must never index back into mutable @Observable state (a Reset between the
     /// diff and a row re-evaluation would trap on a stale index).
     private var rows: [Row] {
@@ -496,7 +496,7 @@ struct SpeedrunTimerView: View {
         }
     }
 
-    // MARK: Status — timer color + the live dot (ahead/behind/gold/paused).
+    // MARK: Status (timer color + the live dot: ahead/behind/gold/paused)
 
     private var timerColor: Color {
         if timer.isFinished { return timer.lastRunWasPB ? gold : red }
@@ -517,7 +517,7 @@ struct SpeedrunTimerView: View {
         return txtDim.opacity(0.5)
     }
 
-    // MARK: Footer — previous segment delta + sum of best, LiveSplit's classics.
+    // MARK: Footer (previous segment delta + sum of best, LiveSplit's classics)
 
     private var footer: some View {
         VStack(spacing: 3) {
@@ -531,14 +531,14 @@ struct SpeedrunTimerView: View {
                         .font(.system(size: 11, weight: .semibold).monospacedDigit())
                         .foregroundStyle(delta < 0 ? green : red)
                 } else {
-                    Text("—").font(.system(size: 11)).foregroundStyle(txtDim)
+                    Text("–").font(.system(size: 11)).foregroundStyle(txtDim)
                 }
             }
             HStack {
                 Text("Sum of best")
                     .font(.system(size: 11)).foregroundStyle(txtDim)
                 Spacer()
-                Text(timer.sumOfBest.map(SpeedrunTimer.format) ?? "—")
+                Text(timer.sumOfBest.map(SpeedrunTimer.format) ?? "–")
                     .font(.system(size: 11, weight: .semibold).monospacedDigit())
                     .foregroundStyle(gold)
             }

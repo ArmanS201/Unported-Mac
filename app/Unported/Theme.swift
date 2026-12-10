@@ -12,7 +12,7 @@ enum Theme {
     static let success = Color(nsColor: .systemGreen)
     static let warning = Color(nsColor: .systemOrange)
 
-    // Text — semantic, so it inverts with the system.
+    // Text: semantic, so it inverts with the system.
     static let textPrimary   = Color.primary
     static let textSecondary = Color.secondary
     static let textTertiary  = Color(nsColor: .tertiaryLabelColor)
@@ -67,7 +67,7 @@ enum Theme {
 }
 
 /// A calm, near-neutral backdrop that adapts to appearance. Just enough tonal
-/// movement for the Liquid Glass above it to refract — no rainbow orbs.
+/// movement for the Liquid Glass above it to refract: no rainbow orbs.
 struct AppBackground: View {
     var body: some View {
         ZStack {

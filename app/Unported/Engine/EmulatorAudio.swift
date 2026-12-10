@@ -10,7 +10,7 @@ import AVFoundation
 /// The link between the two threads is a fixed-size lock-free ring buffer of
 /// int16 samples. The libretro side writes from the runner's tick (main actor),
 /// the audio side reads from CoreAudio's render thread. When the buffer fills
-/// we drop the oldest samples — better a tiny audio glitch than blocking the
+/// we drop the oldest samples: better a tiny audio glitch than blocking the
 /// emulation thread waiting for CoreAudio to drain.
 final class EmulatorAudio {
     private let engine = AVAudioEngine()
@@ -79,7 +79,7 @@ final class EmulatorAudio {
 
     func start() {
         do { try engine.start() } catch {
-            // Not fatal — silent emulator is still playable.
+            // Not fatal: silent emulator is still playable.
             NSLog("EmulatorAudio: engine.start() failed: \(error.localizedDescription)")
         }
     }

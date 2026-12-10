@@ -16,7 +16,7 @@ struct BuiltInEmulator: Identifiable, Equatable {
     let extensions: Set<String>
     enum Archive { case zip, dmg, tarGz }
     let archive: Archive
-    /// Static download URL (some emulators resolve a dynamic URL instead — see resolveDownloadURL).
+    /// Static download URL (some emulators resolve a dynamic URL instead: see resolveDownloadURL).
     let downloadURL: URL
     enum Launch: Equatable {
         /// Run the inner binary with these argv; the "{ROM}" token is replaced by the ROM path.
@@ -33,7 +33,7 @@ struct BuiltInEmulator: Identifiable, Equatable {
 
 /// Downloads and manages built-in native macOS emulators (Dolphin, Astris). Console
 /// games run out of the box: the right emulator is fetched on first use, then the ROM
-/// is launched natively — no Wine, no manual configuration. Retro systems and now PS1
+/// is launched natively: no Wine, no manual configuration. Retro systems and now PS1
 /// (NES/SNES/GB/Mega Drive/…/Atari Lynx, PlayStation) are handled in-app by libretro
 /// cores instead (see EmulatorCoreManager), so no third-party app is needed for them.
 @MainActor
@@ -82,7 +82,7 @@ final class EmulatorManager {
     // MARK: Catalogue
 
     // DuckStation was removed: PS1 is now handled in-app by the PCSX-ReARMed libretro
-    // core (software, HLE BIOS) — see EmulatorCoreManager — so no third-party PS1 app
+    // core (software, HLE BIOS; see EmulatorCoreManager), so no third-party PS1 app
     // is needed. Only disc-based consoles with no usable software core remain here.
 
     static let dolphin = BuiltInEmulator(
@@ -92,11 +92,11 @@ final class EmulatorManager {
         // Fallback build; the latest beta is resolved dynamically in resolveDownloadURL.
         downloadURL: URL(string: "https://dl.dolphin-emu.org/releases/2603a/dolphin-2603a-universal.dmg")!,
         // Unported owns this engine the way it owns Astris: the user launches a game and
-        // plays — they never see "Dolphin the app". -b exits Dolphin when the game
+        // plays: they never see "Dolphin the app". -b exits Dolphin when the game
         // stops; the -C overrides apply per launch (they map to Dolphin.ini sections)
         // without touching the user's own Dolphin config: render fullscreen, into the
         // main window (no extra floating render window), and skip the stop-confirmation
-        // dialog so quitting is immediate. argv only — no shell, preserving the
+        // dialog so quitting is immediate. argv only: no shell, preserving the
         // no-command-injection property.
         launch: .process(["-b", "-e", "{ROM}",
                           "-C", "Dolphin.Display.Fullscreen=True",
@@ -106,14 +106,14 @@ final class EmulatorManager {
         bundleIDs: ["org.dolphin-emu.dolphin"])
 
     // OpenEmu was removed: every retro format it covered is now handled by a built-in
-    // libretro core that renders inside Unported (no third-party app). Atari Lynx — the one
-    // format only OpenEmu used to cover — is now the `handy` core (see EmulatorCoreManager).
+    // libretro core that renders inside Unported (no third-party app). Atari Lynx, the one
+    // format only OpenEmu used to cover, is now the `handy` core (see EmulatorCoreManager).
 
-    /// Astris — Nintendo Switch, a Ryujinx fork tuned for Apple Silicon (M-series).
+    /// Astris: Nintendo Switch, a Ryujinx fork tuned for Apple Silicon (M-series).
     /// Apple-Silicon-only, macOS 14+, distributed as a `.dmg` on GitHub. Switch
     /// games require the user's own keys/firmware (dumped from their console);
     /// Astris is sandboxed and surfaces a key/firmware setup assistant on first
-    /// run — Unported never fetches or bundles them. The pinned URL is a fallback;
+    /// run: Unported never fetches or bundles them. The pinned URL is a fallback;
     /// resolveDownloadURL fetches the latest `.dmg` via the GitHub releases API.
     /// Launched via "open with" (LaunchServices) so the sandbox grants Astris
     /// read access to the ROM and sets up its container correctly.
@@ -165,7 +165,7 @@ final class EmulatorManager {
     ///
     /// IMPORTANT: a LaunchServices lookup by bundle id also returns Unported's *own* managed
     /// copy once it has been launched (it gets registered like any app), so a naive hit
-    /// would make our managed emulator masquerade as a user-owned install — which silently
+    /// would make our managed emulator masquerade as a user-owned install, which silently
     /// disabled update detection (the Updates pane treats a "native" copy as the user's to
     /// update). We therefore ignore any hit that lives inside our managed Emulators folder.
     static func nativeApp(for emu: BuiltInEmulator) -> URL? {
@@ -194,11 +194,11 @@ final class EmulatorManager {
     //
     // A downloaded emulator is native code we execute. We strip its quarantine
     // flag to avoid Gatekeeper prompts, which also removes Gatekeeper's tamper
-    // check — so we re-anchor trust on the bundle's main executable hash:
+    // check: so we re-anchor trust on the bundle's main executable hash:
     // recorded on first install, then verified on every later launch. Most of
     // these builds roll (Dolphin per-revision, Astris per-build), so a fixed pin
     // isn't workable; TOFU still catches post-install tampering/corruption.
-    // (Native installs in /Applications are skipped — Gatekeeper covers those.)
+    // (Native installs in /Applications are skipped: Gatekeeper covers those.)
 
     private static var pinsURL: URL { supportDir.appendingPathComponent("emulator_pins.json") }
 
@@ -225,7 +225,7 @@ final class EmulatorManager {
     }
 
     /// Record (overwrite) the integrity pin for a freshly downloaded copy. These
-    /// builds roll, so a new download legitimately has a new hash — we trust the
+    /// builds roll, so a new download legitimately has a new hash: we trust the
     /// just-downloaded bytes and pin them as the new baseline.
     private func recordPin(_ emu: BuiltInEmulator, app: URL) async throws {
         guard let hash = await sha256OfExecutable(app) else {
@@ -259,11 +259,11 @@ final class EmulatorManager {
     /// `.app` URL, or nil on failure (`phase` holds the reason).
     func ensure(_ emu: BuiltInEmulator, progress: @escaping @Sendable (Double) -> Void) async -> URL? {
         // An existing native install on the Mac is the user's own software and
-        // already vetted by Gatekeeper — use it as-is.
+        // already vetted by Gatekeeper: use it as-is.
         if let native = Self.nativeApp(for: emu) { phase = .ready; return native }
         // Attribute the shared `phase` to this emulator for the verify/install work
         // below, so the Updates pane / AstrisView show the progress (or error) on the
-        // right card — and never on a card left stale by an earlier failed update.
+        // right card, and never on a card left stale by an earlier failed update.
         busyEmulatorID = emu.id
         // A copy WE downloaded: verify it hasn't changed since install (we stripped
         // its quarantine, so re-anchor trust on its bytes) before running it.

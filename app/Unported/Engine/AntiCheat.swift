@@ -127,7 +127,7 @@ enum AntiCheat {
     }
 }
 
-/// Whether the Steam store sells a native macOS build of an app — the way out for
+/// Whether the Steam store sells a native macOS build of an app: the way out for
 /// an anti-cheat game: play it natively, outside Wine. Plain public store endpoint,
 /// no key; nil when the store can't be reached.
 enum SteamStore {

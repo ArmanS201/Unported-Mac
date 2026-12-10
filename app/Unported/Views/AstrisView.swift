@@ -3,10 +3,10 @@
 import SwiftUI
 import AppKit
 
-/// The Astris (Nintendo Switch) destination — the same "store" pattern as SteamView.
+/// The Astris (Nintendo Switch) destination: the same "store" pattern as SteamView.
 /// Unported downloads and manages Astris like a third-party app: install it here, open it
 /// standalone (its own library/UI), and launching a Switch game from the library opens
-/// Astris on that ROM. Unported never fetches or bundles Nintendo keys/firmware — Astris
+/// Astris on that ROM. Unported never fetches or bundles Nintendo keys/firmware: Astris
 /// surfaces its own setup assistant on first run.
 struct AstrisView: View {
     @Bindable var manager: EmulatorManager
@@ -24,7 +24,7 @@ struct AstrisView: View {
     }
 
     /// True while *this* emulator is downloading/extracting (Astris and Dolphin share
-    /// `phase`; a Dolphin update — `busyEmulatorID == "dolphin"` — must not show here).
+    /// `phase`; a Dolphin update (`busyEmulatorID == "dolphin"`) must not show here).
     private var busy: Bool {
         guard manager.busyEmulatorID == nil || manager.busyEmulatorID == astris.id else { return false }
         switch manager.phase {
@@ -82,7 +82,7 @@ struct AstrisView: View {
         .glassEffect(.regular, in: .rect(cornerRadius: Theme.r2xl))
     }
 
-    // MARK: Installed — open standalone / update
+    // MARK: Installed (open standalone / update)
 
     @ViewBuilder private var installedActions: some View {
         VStack(spacing: 12) {

@@ -13,9 +13,9 @@
 "%@ starts with %@, an anti-cheat that loads a driver into the Windows kernel. Wine has no Windows kernel: the service never answers and the game stops (“Driver Load Error (1053)” for BattlEye, “no anti-cheat module found for this platform” for Easy Anti-Cheat). Only the publisher can allow it outside Windows; no setting works around it on a Mac." = "%@ démarre par %@, un anti-cheat qui charge un pilote dans le noyau Windows. Wine n'a pas de noyau Windows : le service ne répond jamais et le jeu s'arrête (« Driver Load Error (1053) » pour BattlEye, « aucun module anti-triche trouvé pour cette plateforme » pour Easy Anti-Cheat). Seul l'éditeur peut l'autoriser hors de Windows ; aucun réglage ne le contourne sur Mac.";
 "%@ was downloaded from the internet. Only launch it if you trust where it came from." = "%@ a été téléchargé depuis internet. Ne le lancez que si vous faites confiance à sa provenance.";
 "%@ will be copied back to the Mac's drive, then deleted from the external drive." = "%@ seront recopiés sur le disque du Mac puis supprimés du disque externe.";
-"%@: digest does not match the known pin. Loading refused (security)." = "%@ : empreinte non conforme au pin connu — chargement refusé (sécurité).";
-"%@: invalid code signature (the binary may have been tampered with). Installation refused (security)." = "%@ : signature de code invalide (binaire potentiellement altéré) — installation refusée (sécurité).";
-"%@: invalid code signature (the binary may have been tampered with). Loading refused (security)." = "%@ : signature de code invalide (binaire potentiellement altéré) — chargement refusé (sécurité).";
+"%@: digest does not match the known pin. Loading refused (security)." = "%@ : empreinte non conforme au pin connu. Chargement refusé (sécurité).";
+"%@: invalid code signature (the binary may have been tampered with). Installation refused (security)." = "%@ : signature de code invalide (binaire potentiellement altéré). Installation refusée (sécurité).";
+"%@: invalid code signature (the binary may have been tampered with). Loading refused (security)." = "%@ : signature de code invalide (binaire potentiellement altéré). Chargement refusé (sécurité).";
 "%@: moving (%lld of %lld)…" = "%@ : déplacement en cours (%lld/%lld)…";
 "%@: the binary has changed since it was installed (security). Delete the core to reinstall it cleanly." = "%@ : le binaire a changé depuis son installation (sécurité). Supprimez le core pour le réinstaller proprement.";
 "%@: the binary has changed since it was installed (security). Delete the emulator to reinstall it cleanly." = "%@ : le binaire a changé depuis son installation (sécurité). Supprimez l'émulateur pour le réinstaller proprement.";
@@ -130,7 +130,7 @@
 "Downloading the engine…" = "Téléchargement du moteur…";
 "Downloading the engine… %lld%%" = "Téléchargement du moteur… %lld %%";
 "Downloads Steam.app from Valve and installs it in your Applications folder. Native macOS version: no Wine, no emulation, no password required." = "Télécharge Steam.app depuis Valve et l'installe dans vos Applications. Version native macOS : pas de Wine, pas d'émulation, aucun mot de passe demandé.";
-"Downloads the latest version of Astris (Apple silicon, macOS 14 or later) and manages it for you, with no manual setup." = "Télécharge la dernière version d'Astris (Apple Silicon, macOS 14+) et la gère pour vous — aucun réglage manuel.";
+"Downloads the latest version of Astris (Apple silicon, macOS 14 or later) and manages it for you, with no manual setup." = "Télécharge la dernière version d'Astris (Apple Silicon, macOS 14+) et la gère pour vous, sans réglage manuel.";
 "Downloads the official Steam client and installs it in a dedicated Wine prefix." = "Télécharge le client Steam officiel et l'installe dans un préfixe Wine dédié.";
 "Drag a .unportedext file here" = "Glissez un fichier .unportedext ici";
 "Drag a .unportedext file, or click to browse." = "Glissez un fichier .unportedext, ou cliquez pour parcourir.";
@@ -176,7 +176,7 @@
 "File too short." = "Fichier trop court.";
 "Files found: %@." = "Fichiers trouvés : %@.";
 "Finish the setup assistant in the Windows window. This window will update when the installer closes." = "Terminez l'assistant d'installation dans la fenêtre Windows. Cette fenêtre se mettra à jour quand l'installateur se fermera.";
-"Finish: saves PB and golds (Return)" = "Terminer — enregistre PB et ors (Entrée)";
+"Finish: saves PB and golds (Return)" = "Terminer : enregistre PB et ors (Entrée)";
 "First launch · creating the Windows environment" = "Premier lancement · création de l'environnement Windows";
 "First launch · downloading %@ (%@)" = "Premier lancement · téléchargement de %@ (%@)";
 "First launch · downloading the native emulator" = "Premier lancement · téléchargement de l'émulateur natif";
@@ -210,7 +210,7 @@
 "Install Rosetta 2" = "Installer Rosetta 2";
 "Install Steam (Windows)" = "Installer Steam (Windows)";
 "Install Steam for Mac" = "Installer Steam pour Mac";
-"Install Steam, sign in, download and play your games, just like on a PC." = "Installez Steam, connectez-vous, téléchargez et jouez à vos jeux — comme sur un PC.";
+"Install Steam, sign in, download and play your games, just like on a PC." = "Installez Steam, connectez-vous, téléchargez et jouez à vos jeux, comme sur un PC.";
 "Install Windows App…" = "Installer une app Windows…";
 "Install a Windows App" = "Installer une app Windows";
 "Installation failed (%@ code %d)." = "Échec de l'installation (%@ code %d).";
@@ -254,8 +254,8 @@
 "Memory" = "Mémoire";
 "Metal HUD (FPS)" = "HUD Metal (FPS)";
 "Moderate" = "Modéré";
-"MoltenVK: digest does not match the known pin. Loading refused (security)." = "MoltenVK : empreinte non conforme au pin connu — chargement refusé (sécurité).";
-"MoltenVK: invalid code signature (the binary may have been tampered with). Installation refused (security)." = "MoltenVK : signature de code invalide (binaire potentiellement altéré) — installation refusée (sécurité).";
+"MoltenVK: digest does not match the known pin. Loading refused (security)." = "MoltenVK : empreinte non conforme au pin connu. Chargement refusé (sécurité).";
+"MoltenVK: invalid code signature (the binary may have been tampered with). Installation refused (security)." = "MoltenVK : signature de code invalide (binaire potentiellement altéré). Installation refusée (sécurité).";
 "MoltenVK: the binary has changed since it was installed (security). Delete the MoltenVK folder to reinstall it cleanly." = "MoltenVK : le binaire a changé depuis son installation (sécurité). Supprimez le dossier MoltenVK pour le réinstaller proprement.";
 "Move %@ back to this Mac?" = "Ramener %@ sur ce Mac ?";
 "Move All…" = "Déplacer les deux…";
@@ -270,7 +270,7 @@
 "New Run" = "Nouvelle run";
 "New record!" = "Nouveau record !";
 "New revision %@ available." = "Nouvelle révision %@ disponible.";
-"New run: keeps records (R)" = "Nouvelle run — garde les records (R)";
+"New run: keeps records (R)" = "Nouvelle run : garde les records (R)";
 "New version %@ available." = "Nouvelle version %@ disponible.";
 "Nintendo Switch Games" = "Jeux Nintendo Switch";
 "Nintendo Switch emulator optimized for Apple silicon. Install it, then launch your Switch games straight from your Unported library." = "Émulateur Nintendo Switch optimisé Apple Silicon. Installez-le, puis lancez vos jeux Switch directement depuis votre bibliothèque Unported.";
@@ -300,7 +300,7 @@
 "Not enough space: %@ needed, %@ available." = "Pas assez de place : %@ nécessaires, %@ libres.";
 "Not installed" = "Non installé";
 "Not installed · required to run Wine, Windows Steam and PC games" = "Non installé · requis pour lancer Wine, Steam Windows et les jeux PC";
-"Note: save states depend on the emulator that created them. If this one is refused when loading, open it in your previous emulator, save from the game's menu, then import the resulting .srm or .sav file. That format is reliable." = "Attention : les sauvegardes instantanées dépendent de l'émulateur qui les a créées. Si celle-ci est refusée au chargement, ouvre-la dans ton ancien émulateur, sauvegarde depuis le menu du jeu, puis importe le fichier .srm ou .sav obtenu — ce format-là est fiable.";
+"Note: save states depend on the emulator that created them. If this one is refused when loading, open it in your previous emulator, save from the game's menu, then import the resulting .srm or .sav file. That format is reliable." = "Attention : les sauvegardes instantanées dépendent de l'émulateur qui les a créées. Si celle-ci est refusée au chargement, ouvre-la dans ton ancien émulateur, sauvegarde depuis le menu du jeu, puis importe le fichier .srm ou .sav obtenu : ce format-là est fiable.";
 "Nothing Recent" = "Rien de récent";
 "Nothing to move yet: the prefix has not been created." = "Rien à déplacer pour l'instant : le préfixe n'est pas encore créé.";
 "On an external drive: %@" = "Sur un disque externe : %@";
@@ -418,7 +418,7 @@
 "Steam does not offer a macOS version of this game." = "Steam ne propose pas de version macOS de ce jeu.";
 "Steam game" = "Jeu Steam";
 "Steam hangs without a window: allow microphone access (System Settings ▸ Privacy & Security ▸ Microphone), then relaunch Steam." = "Steam reste figé sans fenêtre : autorisez l'accès au micro (Réglages Système ▸ Confidentialité et sécurité ▸ Micro), puis relancez Steam.";
-"Steam is already installed on your Mac (native version) and is used by default." = "Steam est déjà installé sur votre Mac (version native) — utilisé par défaut.";
+"Steam is already installed on your Mac (native version) and is used by default." = "Steam est déjà installé sur votre Mac (version native) et utilisé par défaut.";
 "Steam is opening %@. Follow its progress (download, updates, launch) directly in Steam; the tile will switch to “Running” as soon as the game is up." = "Steam ouvre %@. Suivez la progression (téléchargement, mises à jour, lancement) directement dans Steam ; la tuile passera « En cours » dès que le jeu tourne.";
 "Steam is running" = "Steam est en cours d'exécution";
 "Steam is starting · sign in if Steam asks you to" = "Steam démarre · connecte-toi si Steam le demande";
@@ -551,5 +551,5 @@
 "Switch" = "Switch";
 "Type" = "Type";
 "Version %@" = "Version %@";
-"—" = "—";
+"–" = "–";
 "•" = "•";

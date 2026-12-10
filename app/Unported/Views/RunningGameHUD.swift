@@ -120,7 +120,7 @@ struct RunningGameHUD: View {
     }
 
     private var elapsed: String {
-        guard let startedAt else { return "—" }
+        guard let startedAt else { return "–" }
         let s = max(0, Int(now.timeIntervalSince(startedAt)))
         let h = s / 3600, m = (s % 3600) / 60, sec = s % 60
         return h > 0 ? String(format: "%d:%02d:%02d", h, m, sec)
@@ -142,7 +142,7 @@ struct RunningGameHUD: View {
         case .fair:     return String(localized: "Moderate")
         case .serious:  return String(localized: "High")
         case .critical: return String(localized: "Critical")
-        @unknown default: return "—"
+        @unknown default: return "–"
         }
     }
 

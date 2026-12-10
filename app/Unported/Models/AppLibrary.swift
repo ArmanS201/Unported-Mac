@@ -14,7 +14,7 @@ final class AppLibrary {
     var running: Set<UUID> = []
     /// Last-launched date per Steam appID. Steam games are transient (re-scanned,
     /// never stored in `apps`), so their "recently used" timestamp can't live on the
-    /// tile — we persist it here and stamp it back onto the tiles each scan, so they
+    /// tile: we persist it here and stamp it back onto the tiles each scan, so they
     /// show up in the "Recent" section like manually-added apps do.
     var steamLastUsed: [String: Date] = [:]
 

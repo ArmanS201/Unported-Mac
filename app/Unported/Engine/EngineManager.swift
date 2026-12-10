@@ -9,7 +9,7 @@ import CryptoKit
 /// The engine is built by `engine-packager` (Apple's Game Porting Toolkit on CrossOver's
 /// Wine 11, see `../engine-packager/README.md`). The app installs it either from this
 /// project's GitHub releases (`EngineReleases`: archive + `.sha256`, always checked) or
-/// from a file the user picks — the `game-porting-toolkit-<version>.tar.xz` archive or
+/// from a file the user picks: the `game-porting-toolkit-<version>.tar.xz` archive or
 /// the `Game Porting Toolkit.app` bundle. Both have the layout Gcenx's builds use.
 ///
 /// The engine lives in `~/Library/Application Support/Unported/Engine/wine` with the version

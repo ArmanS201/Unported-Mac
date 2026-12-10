@@ -9,7 +9,7 @@ import AppKit
 ///
 /// Source today: a Steam game's locally-cached library capsule
 /// (`…/Steam/appcache/librarycache/<appid>/library_600x900.jpg`). Switch ROM icons need
-/// decrypting the ROM with the user's keys (like Astris/LibHac do) — tracked separately;
+/// decrypting the ROM with the user's keys (like Astris/LibHac do): tracked separately;
 /// those tiles fall back to the initials squircle until then.
 @MainActor
 enum TileArtwork {
@@ -26,7 +26,7 @@ enum TileArtwork {
 
     /// The best icon for a library entry, from every source: a user-chosen logo,
     /// a Switch ROM's extracted icon, a Steam game's capsule, or a Windows `.exe`'s
-    /// embedded icon — else nil (the caller draws the initials squircle). Shared by
+    /// embedded icon: else nil (the caller draws the initials squircle). Shared by
     /// the tiles and the info sheet so both show the same artwork.
     static func resolved(for app: WindowsApp) -> NSImage? {
         // A user-chosen logo always wins, whatever the platform.
@@ -63,7 +63,7 @@ enum TileArtwork {
 }
 
 /// Main-actor cache of the (stable) on-disk size string, keyed by exe path. The
-/// size is a `stat()` the OS caches, but it was being read inside `body` — so a
+/// size is a `stat()` the OS caches, but it was being read inside `body`, so a
 /// hover or a scroll-recycle re-stat'd every tile. We memoize the size only;
 /// the "last used" half of the subtitle stays freshly formatted so its relative
 /// timestamp keeps ticking.
@@ -96,10 +96,10 @@ struct AppTileView: View {
     var onImportSave: (URL?) -> Void = { _ in }
 
     @State private var hovering = false
-    /// A save file is being dragged over this tile — highlight it as a drop target.
+    /// A save file is being dragged over this tile: highlight it as a drop target.
     @State private var savesDropTargeted = false
 
-    /// Only emulated console games have an importable save slot — Windows games keep
+    /// Only emulated console games have an importable save slot: Windows games keep
     /// theirs inside the Wine prefix, and Switch/Steam titles aren't ours to manage.
     private var acceptsSaveDrop: Bool { app.platform == .console && !isRunning }
 
@@ -213,7 +213,7 @@ struct AppTileView: View {
                    action: onShowSaves)
         }
         // Wine-only options: saves live in the Wine prefix, and the compatibility
-        // renderer / virtual desktop are Wine settings — none apply to emulated games.
+        // renderer / virtual desktop are Wine settings: none apply to emulated games.
         if app.platform == .windows {
             Divider()
             Button("Show Saves", systemImage: "externaldrive.badge.timemachine", action: onShowSaves)

@@ -75,7 +75,7 @@ struct WelcomeView: View {
         }
     }
 
-    // MARK: Primary path — one-click install
+    // MARK: Primary path (one-click install)
 
     @ViewBuilder private var installCTA: some View {
         VStack(spacing: 12) {
@@ -216,7 +216,7 @@ struct WelcomeView: View {
         .background(RoundedRectangle(cornerRadius: Theme.rLg).fill(Color.secondary.opacity(0.10)))
     }
 
-    // MARK: Advanced — bring your own GPTK
+    // MARK: Advanced (bring your own GPTK)
 
     private var advancedSection: some View {
         // A plain DisclosureGroup only toggles on its tiny chevron on macOS (clicking

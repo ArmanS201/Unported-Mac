@@ -28,7 +28,7 @@ check(SemVer.compare("1.0.0-beta.2", "1.0.0-beta.2") == .orderedSame, "same pre-
 // A higher numeric core beats any pre-release tagging on the lower one.
 check(SemVer.compare("1.0.1-beta", "1.0.0") == .orderedDescending, "core wins over pre-tag")
 // Apple GPTK engine versions use Gcenx's "<core>-<build>" tag scheme (e.g. "3.0-3").
-// The "-3" parses as a pre-release suffix, so these must order by build number — and a
+// The "-3" parses as a pre-release suffix, so these must order by build number, and a
 // same-version check must NOT spuriously offer an "update" (the engine update check
 // compares the installed version against the latest GitHub release this way).
 check(SemVer.compare("3.0-3", "3.0-3") == .orderedSame, "Unported same build → no update")
@@ -36,7 +36,7 @@ check(SemVer.compare("3.0-4", "3.0-3") == .orderedDescending, "Unported newer bu
 check(SemVer.compare("3.1", "3.0-3") == .orderedDescending, "Unported newer core beats older build")
 check(SemVer.compare("3.0-3", "3.1") == .orderedAscending, "Unported older build < newer core")
 
-// MARK: EngineVersion.compare (beta channel ordering — NOT pure SemVer)
+// MARK: EngineVersion.compare (beta channel ordering; NOT pure SemVer)
 
 print("EngineVersion.compare")
 // Within one core: beta < final < stable respin ("-N").

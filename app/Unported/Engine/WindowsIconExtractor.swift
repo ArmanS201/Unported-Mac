@@ -4,7 +4,7 @@ import Foundation
 import AppKit
 
 /// Extracts a Windows executable's embedded application icon by parsing the PE
-/// resource tree natively — the same "read it out of the container" approach used for
+/// resource tree natively: the same "read it out of the container" approach used for
 /// Switch ROMs (see SwitchIconExtractor). macOS's `NSWorkspace.icon(forFile:)` only
 /// returns a generic placeholder for `.exe`, so to show the real game icon on a tile we
 /// walk the PE32/PE32+ `.rsrc` section: RT_GROUP_ICON → pick the largest image → the
@@ -174,7 +174,7 @@ enum WindowsIconExtractor {
     // MARK: Rebuild a .ico around one image
 
     /// A single-image ICO: ICONDIR (6) + one ICONDIRENTRY (16) + the raw image bytes
-    /// (which may be PNG or a DIB — NSImage decodes both inside an ICO container).
+    /// (which may be PNG or a DIB: NSImage decodes both inside an ICO container).
     private static func makeICO(width: Int, height: Int, bitCount: Int, image: [UInt8]) -> Data {
         var d = Data()
         func u16(_ v: Int) { d.append(UInt8(v & 0xFF)); d.append(UInt8((v >> 8) & 0xFF)) }

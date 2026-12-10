@@ -71,7 +71,7 @@ struct EmulatorPlayerView: View {
     private var overlay: some View {
         switch runner.state {
         case .loading:
-            // Reflect what the core manager is doing — usually a one-time
+            // Reflect what the core manager is doing: usually a one-time
             // download on first launch, ~2 MB per core.
             let mgr = EmulatorCoreManager.shared
             VStack(spacing: 12) {
@@ -119,7 +119,7 @@ private struct EmulatorCanvas: NSViewRepresentable {
     var onPointer: ((CGPoint, Bool) -> Void)? = nil
     /// Key forwarding. A click on the canvas makes it the first responder (it
     /// accepts, for DS touch), after which the `KeyEventCapture` view behind it no
-    /// longer receives keys — so the canvas has to forward them as well.
+    /// longer receives keys, so the canvas has to forward them as well.
     var onKeyDown: ((NSEvent) -> Void)? = nil
     var onKeyUp: ((NSEvent) -> Void)? = nil
 
@@ -138,7 +138,7 @@ private struct EmulatorCanvas: NSViewRepresentable {
     func updateNSView(_ nsView: CanvasNSView, context: Context) {
         if let image {
             // CALayer's `contents = CGImage` is the cheapest way to push a new
-            // framebuffer — Core Animation uploads it to the GPU once and reuses
+            // framebuffer: Core Animation uploads it to the GPU once and reuses
             // the texture until we replace it next frame.
             CATransaction.begin()
             CATransaction.setDisableActions(true)

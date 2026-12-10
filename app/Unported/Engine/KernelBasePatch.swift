@@ -7,8 +7,8 @@ import Foundation
 ///
 /// GPTK is pinned to wine 7.7, whose `kernelbase.dll` does not export
 /// `QueryUnbiasedInterruptTimePrecise`. The Steam client shipped from 29 August 2026
-/// (build 1785799196, CEF/Chrome 126) loads `api-ms-win-core-realtime-l1-1-1.dll` —
-/// which Wine resolves to `kernelbase.dll` — looks that function up, and calls `CHECK`
+/// (build 1785799196, CEF/Chrome 126) loads `api-ms-win-core-realtime-l1-1-1.dll`
+/// (which Wine resolves to `kernelbase.dll`), looks that function up, and calls `CHECK`
 /// when it comes back null. `steamwebhelper.exe` then kills itself with an `int3`
 /// before spawning a single renderer, and Steam relaunches it every 10 seconds forever.
 ///
@@ -36,7 +36,7 @@ enum KernelBasePatch {
             .appendingPathComponent("lib/wine/x86_64-windows/kernelbase.dll")
     }
 
-    /// True when the export is already there. Cheap substring scan — the name only
+    /// True when the export is already there. Cheap substring scan: the name only
     /// appears in the export table we write, never in the stock binary.
     static func isPatched(_ url: URL) -> Bool {
         guard let data = try? Data(contentsOf: url, options: .mappedIfSafe),

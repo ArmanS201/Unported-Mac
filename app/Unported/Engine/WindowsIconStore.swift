@@ -39,7 +39,7 @@ final class WindowsIconStore {
 
     /// Ensures each executable's icon is available: from memory, then the on-disk cache,
     /// then by extracting it from the PE resources (off-main) and publishing it.
-    /// Idempotent and cheap to call on every appear — known, in-flight and icon-less
+    /// Idempotent and cheap to call on every appear: known, in-flight and icon-less
     /// executables are skipped.
     func prefetch(_ exePaths: [String]) {
         var toExtract: [String] = []

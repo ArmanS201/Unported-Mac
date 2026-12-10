@@ -182,11 +182,11 @@ struct InputMappingView: View {
     // MARK: Labels
 
     private func keyboardLabel(_ button: PadButton) -> String {
-        guard let code = mapping.keyCode(for: button) else { return "—" }
+        guard let code = mapping.keyCode(for: button) else { return "–" }
         return Self.keyName(code)
     }
     private func gamepadLabel(_ button: PadButton) -> String {
-        mapping.gamepadInput(for: button)?.label ?? "—"
+        mapping.gamepadInput(for: button)?.label ?? "–"
     }
 
     // MARK: Actions

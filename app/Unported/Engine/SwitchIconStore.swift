@@ -35,7 +35,7 @@ final class SwitchIconStore {
 
     /// Ensures each game's icon is available: from memory, then the on-disk cache, then
     /// by extracting it from the ROM (off-main) and publishing it. Idempotent and cheap
-    /// to call on every appear — already-known and in-flight titles are skipped.
+    /// to call on every appear: already-known and in-flight titles are skipped.
     func prefetch(_ games: [(titleID: String, romPath: String)]) {
         // Resolve work on the main actor first (memory + disk cache), collect the misses.
         var toExtract: [(String, String)] = []

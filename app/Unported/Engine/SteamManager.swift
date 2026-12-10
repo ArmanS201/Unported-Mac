@@ -5,9 +5,9 @@ import AppKit
 import Observation
 
 /// Installs and launches the Windows Steam client inside a dedicated, persistent
-/// Wine prefix on the Apple GPTK engine (the same runtime games use — its D3DMetal is
+/// Wine prefix on the Apple GPTK engine (the same runtime games use: its D3DMetal is
 /// what lets Steam's CEF UI render instead of showing a black window). Once
-/// installed, Steam handles its own logins, game downloads and launches — just like
+/// installed, Steam handles its own logins, game downloads and launches: just like
 /// on a PC. The prefix is sandboxed at launch like every game.
 @MainActor
 @Observable
@@ -48,7 +48,7 @@ final class SteamManager {
     static var steamExeHost: URL { steamDirHost.appendingPathComponent("steam.exe") }
     static let steamWinPath = #"C:\Program Files (x86)\Steam\steam.exe"#
 
-    /// Steam's connection log — used to detect when the client is logged in and ready
+    /// Steam's connection log: used to detect when the client is logged in and ready
     /// to accept game launches (`-applaunch`). The marker is a fresh `[Logged On …]
     /// RecvMsgClientLogOnResponse() : processing complete` line.
     static var connectionLogHost: URL {
@@ -75,7 +75,7 @@ final class SteamManager {
     /// `BootStrapperInhibitAll=enable` is the standard Wine fix for a client self-update
     /// that freezes at a percentage and never finishes: Steam then boots with the client
     /// it already has (a recent build from SteamSetup) instead of looping on the download.
-    /// Logins and game downloads are unaffected — only the client self-update is skipped.
+    /// Logins and game downloads are unaffected: only the client self-update is skipped.
     static var steamCfgHost: URL { steamDirHost.appendingPathComponent("steam.cfg") }
 
     static var isClientAutoUpdateInhibited: Bool {
@@ -101,7 +101,7 @@ final class SteamManager {
     static let nativeBundleID = "com.valvesoftware.steam"
 
     /// A native macOS Steam install already on the Mac, if any. Preferred over the
-    /// Windows client under Wine — it runs natively, with no emulation overhead.
+    /// Windows client under Wine: it runs natively, with no emulation overhead.
     static func nativeSteamURL() -> URL? {
         if let u = NSWorkspace.shared.urlForApplication(withBundleIdentifier: nativeBundleID) { return u }
         let paths = ["/Applications/Steam.app",
@@ -190,7 +190,7 @@ final class SteamManager {
                 throw SteamError(text: String(localized: "Could not copy Steam.app. \(lastError ?? "")"))
             }
             // `nativeSteamURL()` also probes both destinations by path, so the app is
-            // seen immediately — no wait for Launch Services to register the bundle.
+            // seen immediately: no wait for Launch Services to register the bundle.
             _ = dest
             nativePhase = .ready
             return true
@@ -319,7 +319,7 @@ final class SteamManager {
             phase = .installing
             let prefix = Self.prefixURL
             try FileManager.default.createDirectory(at: prefix, withIntermediateDirectories: true)
-            // Same D3DMetal environment as games — required so Steam renders properly.
+            // Same D3DMetal environment as games: required so Steam renders properly.
             let environment = WineRunner.steamEnvironment(env: env, prefix: prefix)
 
             // First-time prefix init.

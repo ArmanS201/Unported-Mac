@@ -90,7 +90,7 @@ struct LibraryView: View {
     @State private var antiCheatPrompt: AntiCheatPrompt?
     @State private var settingsApp: WindowsApp?
     @State private var infoApp: WindowsApp?
-    /// Result of the last save import — drives a confirmation/error alert.
+    /// Result of the last save import: drives a confirmation/error alert.
     @State private var saveImportReport: SaveImportReport?
     @State private var steam = SteamManager()
     @State private var engine = EngineManager()
@@ -99,9 +99,9 @@ struct LibraryView: View {
     @State private var steamWatcher: Task<Void, Never>?
     /// Shared emulator manager (Astris/Dolphin install + update state).
     private var emulators: EmulatorManager { .shared }
-    /// Auto-detected Steam library games (transient — re-scanned, never persisted).
+    /// Auto-detected Steam library games (transient: re-scanned, never persisted).
     @State private var steamGames: [WindowsApp] = []
-    /// Switch games found in the user's Astris library (transient — re-scanned, never
+    /// Switch games found in the user's Astris library (transient: re-scanned, never
     /// persisted). De-duplicated against manually-added apps by ROM path.
     @State private var astrisGames: [WindowsApp] = []
 
@@ -258,7 +258,7 @@ struct LibraryView: View {
         Binding(get: { section }, set: { activeExtensionID = nil; section = $0 })
     }
 
-    /// The search bar only belongs in the library/category browsing sections — not on
+    /// The search bar only belongs in the library/category browsing sections: not on
     /// the Steam/Astris/System/Controls destination pages, which aren't a grid of apps.
     private var showsSearch: Bool {
         switch section {
@@ -339,7 +339,7 @@ struct LibraryView: View {
 
     private var subtitle: String {
         // "Tools" carries the built-in Speedrun Timer and the extension tiles on top of
-        // any added tools, so count them too — otherwise the header understates the grid.
+        // any added tools, so count them too: otherwise the header understates the grid.
         let n = visibleApps.count + (section == .tools ? 1 + extensions.installed.count : 0)
         var s = n == 1 ? String(localized: "1 item") : String(localized: "\(n) items")
         if !library.running.isEmpty { s += " · " + String(localized: "\(library.running.count) running") }
@@ -366,7 +366,7 @@ struct LibraryView: View {
 
     private var grid: some View {
         LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 12)], spacing: 12) {
-            // The speedrun chrono lives in "Tools" — its ONLY dedicated entry
+            // The speedrun chrono lives in "Tools": its ONLY dedicated entry
             // point. Per-game chronos open from each game tile's context menu.
             if section == .tools {
                 SpeedrunTile { openWindow(id: "speedrun", value: SpeedrunLaunch.general) }
@@ -385,7 +385,7 @@ struct LibraryView: View {
                             onToggleDesktop: { library.setVirtualDesktop(app, !app.virtualDesktop) },
                             onShowSaves: {
                                 // Retro saves live in our own Saves/<core> folder, not
-                                // in a Wine prefix — reveal whichever applies.
+                                // in a Wine prefix: reveal whichever applies.
                                 let url = app.platform == .console
                                     ? (try? RetroSaveImport.slots(for: app).directory)
                                         ?? EmulatorCoreManager.savesDir
@@ -443,7 +443,7 @@ struct LibraryView: View {
     }
 
     @ToolbarContentBuilder private var toolbarContent: some ToolbarContent {
-        // Only on the app-grid sections — the "+" adds a library app, which makes no
+        // Only on the app-grid sections: the "+" adds a library app, which makes no
         // sense on the Steam/Astris/System/Controls destination pages (same rule as
         // the search field, `showsSearch`).
         if showsSearch {
@@ -532,7 +532,7 @@ struct LibraryView: View {
             hudApp = app
             return
         }
-        // The Steam client tile only appears while Steam is already running — it's a
+        // The Steam client tile only appears while Steam is already running: it's a
         // status indicator, not a launch button (clicking would spawn a 2nd Steam).
         if app.id == SteamManager.appID { return }
         // Auto-detected Steam game → hand off to the running Steam client.
@@ -596,7 +596,7 @@ struct LibraryView: View {
             }
         }
         if case .failed = session.phase {
-            // Never started — no running indicator, no HUD session/start time.
+            // Never started: no running indicator, no HUD session/start time.
         } else {
             library.running.insert(id)
             sessions[id] = session
@@ -628,7 +628,7 @@ struct LibraryView: View {
         dropTargeted = false
     }
 
-    /// Prompt for the emulator that should open this console/Switch game — either a
+    /// Prompt for the emulator that should open this console/Switch game: either a
     /// native macOS app (.app, recommended, far faster) or a Windows emulator (.exe).
     private func chooseEmulator(for app: WindowsApp, thenLaunch: Bool) {
         let panel = NSOpenPanel()
@@ -666,7 +666,7 @@ struct LibraryView: View {
         let panel = NSOpenPanel()
         panel.canChooseFiles = true
         // OpenEmu's .oesavestate is a directory bundle, so directories must be
-        // selectable — but not traversable, or picking one would open it instead.
+        // selectable, but not traversable, or picking one would open it instead.
         panel.canChooseDirectories = true
         panel.treatsFilePackagesAsDirectories = false
         panel.allowsMultipleSelection = false
@@ -689,7 +689,7 @@ struct LibraryView: View {
         Task { await emulators.updateAstris() }
     }
 
-    /// Open Astris as a standalone app (no ROM) — its own library/UI, like launching
+    /// Open Astris as a standalone app (no ROM): its own library/UI, like launching
     /// Steam. Brought to the front if already running (LaunchServices won't duplicate it).
     private func openAstris() {
         guard let url = EmulatorManager.resolvedApp(for: EmulatorManager.astris) else { return }
@@ -736,7 +736,7 @@ struct LibraryView: View {
     /// Un-stick a Steam client self-update frozen at a percentage: force-quit the whole
     /// Steam prefix (kills the stalled bootstrapper + its hung download thread), then
     /// **inhibit the self-update bootstrapper** (`steam.cfg`) so the relaunch boots with
-    /// the client it already has instead of looping on the same stuck download — the
+    /// the client it already has instead of looping on the same stuck download: the
     /// standard Wine fix. Logins and game downloads are unaffected; reversible from the
     /// Steam page. Safe here because a *stuck updating* Steam has no games running to lose.
     private func repairSteam() {
@@ -749,7 +749,7 @@ struct LibraryView: View {
         restartSteamClient { SteamManager.allowClientAutoUpdate() }
     }
 
-    /// Stop the Steam client, apply `change` to its prefix, then start it again —
+    /// Stop the Steam client, apply `change` to its prefix, then start it again:
     /// only once every Steam process is really gone. `wineserver -k` is asynchronous:
     /// relaunching on a fixed delay used to race it and start a second `steam.exe`
     /// next to the dying one (two IPC servers, webhelper relaunch loop, no window).
@@ -768,7 +768,7 @@ struct LibraryView: View {
     }
 
     /// Start the Windows Steam client and track it. Returns the launch session, or nil
-    /// if the environment is missing or a Steam client is already alive — a second
+    /// if the environment is missing or a Steam client is already alive: a second
     /// `steam.exe` in the same prefix collides with the first one's IPC objects and
     /// neither shows a window. Steam takes 1–2 minutes to show its window under Unported,
     /// so "Launch" during that wait must be a no-op, not a second launch.
@@ -785,7 +785,7 @@ struct LibraryView: View {
             steamClientDidExit()
         }
         if case .failed = session.phase {
-            // Never started — no running indicator, no HUD session/start time.
+            // Never started: no running indicator, no HUD session/start time.
         } else {
             library.running.insert(SteamManager.appID)
             sessions[SteamManager.appID] = session
@@ -800,7 +800,7 @@ struct LibraryView: View {
 
     /// A Steam client alive from a previous Unported session (the wineserver outlives us):
     /// adopt it as running so the tile and the game hand-off know about it, and watch
-    /// it so the running state clears when it quits — otherwise "Launch Steam" stayed a
+    /// it so the running state clears when it quits; otherwise "Launch Steam" stayed a
     /// no-op forever after the user closed Steam.
     private func adoptRunningSteamClient() {
         guard !library.running.contains(SteamManager.appID) else { return }
@@ -894,7 +894,7 @@ struct LibraryView: View {
             || WineRunner.isSteamClientRunning()
         if !steamRunning {
             // Auto-start in the background; its own window opens. If it can't even
-            // start (engine missing, Rosetta…), that's the error to show — not a
+            // start (engine missing, Rosetta…), that's the error to show, not a
             // five-minute wait for a login that will never come.
             if let steamSession = startSteamClient(), case .failed = steamSession.phase {
                 launching = steamSession
@@ -912,7 +912,7 @@ struct LibraryView: View {
                                                         steamRunning: steamRunning,
                                                         onExit: onExit)
         if case .failed = session.phase {
-            // Never started — no running indicator, no HUD session/start time.
+            // Never started: no running indicator, no HUD session/start time.
         } else {
             library.running.insert(id)
             sessions[id] = session
@@ -923,7 +923,7 @@ struct LibraryView: View {
 
     /// Re-scan the Steam prefix for installed games and refresh their tiles. The
     /// VDF parse is file I/O + string work, so it runs off the main actor; only the
-    /// resulting tile array hops back. Called on appear and after Steam exits — no
+    /// resulting tile array hops back. Called on appear and after Steam exits: no
     /// longer on every section switch (those navigations don't change what's installed).
     private func refreshSteamGames() {
         guard SteamManager.isInstalled else {

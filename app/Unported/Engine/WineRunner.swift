@@ -188,7 +188,7 @@ final class WineRunner {
     // MARK: - Native macOS emulators
 
     /// Launches a console/Switch ROM through a native macOS emulator (a `.app`
-    /// bundle or Unix binary) — no Wine, no drive jail. The emulator reads the
+    /// bundle or Unix binary): no Wine, no drive jail. The emulator reads the
     /// ROM straight from its real path, so it runs at full native speed.
     func launchNative(_ app: WindowsApp,
                       onExit: @escaping @MainActor () -> Void = {}) -> LaunchSession {
@@ -219,7 +219,7 @@ final class WineRunner {
     /// Launches a console ROM through the matching built-in native emulator
     /// (Dolphin or Astris), downloading & installing it automatically on first use.
     /// No Wine, no manual emulator pick. (PS1 and retro systems route to an in-app
-    /// libretro core instead — see EmulatorCoreManager.)
+    /// libretro core instead: see EmulatorCoreManager.)
     func launchConsoleAuto(_ app: WindowsApp,
                            onExit: @escaping @MainActor () -> Void = {}) -> LaunchSession {
         let session = LaunchSession(app: app)
@@ -270,7 +270,7 @@ final class WineRunner {
     }
 
     /// Hand a ROM to a native app via LaunchServices (used by Astris, which is
-    /// sandboxed — "open with" grants it read access to the ROM and sets up its
+    /// sandboxed: "open with" grants it read access to the ROM and sets up its
     /// container) and track its lifetime via KVO on the app.
     @MainActor
     private static func openROM(_ rom: URL, withApp appURL: URL,
@@ -311,7 +311,7 @@ final class WineRunner {
     // MARK: - Steam
 
     /// Launches the Steam client from its dedicated, persistent prefix on Apple's Game
-    /// Porting Toolkit engine (Wine + Apple's D3DMetal) — the same runtime games use.
+    /// Porting Toolkit engine (Wine + Apple's D3DMetal): the same runtime games use.
     ///
     /// D3DMetal is what makes Steam usable, found empirically, screenshot by screenshot:
     ///   • With D3DMetal: Steam's CEF UI renders correctly (D3DMetal gives ANGLE a real
@@ -320,7 +320,7 @@ final class WineRunner {
     ///     GLES 2.0 → the whole Steam window painted solid black. Unusable.
     /// A transient "Unexpected Transport Error" dialog (0x3008/0x3025) may appear at
     /// startup on older Wine bases; clear it with "Continue Anyway". Steam then runs
-    /// normally — logins, downloads, games.
+    /// normally: logins, downloads, games.
     func launchSteam(app: WindowsApp,
                      env: EngineEnvironment,
                      onExit: @escaping @MainActor () -> Void = {}) -> LaunchSession {
@@ -339,7 +339,7 @@ final class WineRunner {
         }
         let prefixURL = SteamManager.prefixURL
         // Same D3DMetal environment as games, plus the Steam overlay disabled (see
-        // steamEnvironment) — that's what lets Steam render AND its games actually start.
+        // steamEnvironment): that's what lets Steam render AND its games actually start.
         let environment = Self.steamEnvironment(env: env, prefix: prefixURL)
         let workDir = SteamManager.steamDirHost
         let steamWinPath = SteamManager.steamWinPath
@@ -370,7 +370,7 @@ final class WineRunner {
                 session.appendLog(String(localized: "The Steam window usually takes 1 to 2 minutes to appear. Don't relaunch Steam in the meantime."))
             }
             // No CEF workaround flags: with D3DMetal, Steam picks its own software-ANGLE
-            // path and renders fine. Launch directly (not in a virtual desktop) —
+            // path and renders fine. Launch directly (not in a virtual desktop):
             // Steam spawns several windows and relaunches itself.
             await Self.spawnSteamClient(executable: winePath,
                                         arguments: [steamWinPath],
@@ -383,7 +383,7 @@ final class WineRunner {
     }
 
     /// Launches an installed Steam game by telling the Steam client to start it:
-    /// `steam.exe -applaunch <appid>`. This `steam.exe` is a thin control process — it
+    /// `steam.exe -applaunch <appid>`. This `steam.exe` is a thin control process: it
     /// hands the request to the running client and exits within a second. The game's
     /// own lifetime is then followed through Steam's `gameprocess_log.txt` (Steam logs
     /// every game process it starts and stops), so the session goes `.handedOffToSteam`
@@ -548,7 +548,7 @@ final class WineRunner {
 
     /// Write `ANGLE_DEFAULT_PLATFORM=swiftshader` into the prefix's Windows registry
     /// (`HKCU\Environment`), so **every** process Wine starts in this prefix inherits
-    /// it — including games Steam spawns. A plain Unix env var does *not* survive the
+    /// it, including games Steam spawns. A plain Unix env var does *not* survive the
     /// hand-off through Steam's process tree (verified: a game launched by Steam with
     /// the Unix var set still crashed its Chromium renderer on `Could not create D3D11
     /// device`), but a registry env var does (Wine injects it into each new process).
@@ -677,16 +677,16 @@ final class WineRunner {
     /// inherited by every child process Steam launches, so this covers both the in-app
     /// "Launch" path and Steam's own PLAY button):
     ///
-    /// 1. **`ANGLE_DEFAULT_PLATFORM=swiftshader`** — makes Chromium/ANGLE use the pure
+    /// 1. **`ANGLE_DEFAULT_PLATFORM=swiftshader`**: makes Chromium/ANGLE use the pure
     ///    software SwiftShader backend instead of trying (and failing) to create a
     ///    D3D11 device under Wine. This is the fix for Electron/Chromium-based games
     ///    (e.g. GeoGuessr) that started, registered Steam, then died at window
     ///    creation: their renderer process crashed on `eglInitialize: No available
     ///    renderers` / `Could not create D3D11 device`. Verified by log: with this set,
     ///    every EGL/ANGLE init error disappears. It's exactly the path Steam already
-    ///    forces for its own web helper. Native DirectX games are unaffected — they use
+    ///    forces for its own web helper. Native DirectX games are unaffected: they use
     ///    D3DMetal directly, not ANGLE.
-    /// 2. **Steam overlay disabled** (`gameoverlayrenderer`) — the overlay DLL injected
+    /// 2. **Steam overlay disabled** (`gameoverlayrenderer`): the overlay DLL injected
     ///    into each game frequently crashes it on Wine; the in-game Shift+Tab overlay
     ///    doesn't work under Wine anyway.
     static func steamEnvironment(env: EngineEnvironment, prefix: URL) -> [String: String] {
@@ -706,13 +706,13 @@ final class WineRunner {
 
     /// Removes the Windows environment's access to the user's real files:
     /// (1) redirects the `Z:` drive (which Wine maps to the whole filesystem `/`)
-    ///     to a bounded, empty folder inside the prefix — Wine still finds a Z:
+    ///     to a bounded, empty folder inside the prefix: Wine still finds a Z:
     ///     drive (its internals expect one) but it can no longer traverse to `/`,
     /// (2) replaces the desktop-integration symlinks (Desktop/Documents/Downloads…)
-    ///     — which point at the real home folders — with empty, prefix-local folders.
+    ///     (which point at the real home folders) with empty, prefix-local folders.
     /// Idempotent: safe to run before every launch.
     ///
-    /// SCOPE / LIMITATION: this is best-effort containment of a *cooperative* app —
+    /// SCOPE / LIMITATION: this is best-effort containment of a *cooperative* app:
     /// it shrinks what a normal Windows program sees through Wine's drive mapping to
     /// its own folder (+ Y:/X:). It is NOT a security boundary: the `wine` process
     /// runs unsandboxed as the user, so a *deliberately malicious* binary could
@@ -762,7 +762,7 @@ final class WineRunner {
 
     /// Maps a file's parent folder to a dedicated drive letter and returns the DOS
     /// path to it (e.g. `Y:\game.exe`). With `Z:` removed, this is how Wine reaches
-    /// the file — and the app only sees that one folder, not your whole disk.
+    /// the file, and the app only sees that one folder, not your whole disk.
     private nonisolated static func mapFileDrive(prefix: URL, fileURL: URL, letter: String) -> String {
         let fm = FileManager.default
         let dosdevices = prefix.appendingPathComponent("dosdevices")
@@ -775,7 +775,7 @@ final class WineRunner {
 
 
     /// Closes the app behind a session. For a game Steam started (Unported owns no process
-    /// for it) the game's executable, learnt from Steam's log, is killed by name — the
+    /// for it) the game's executable, learnt from Steam's log, is killed by name: the
     /// only handle Steam leaves us. Harmless when nothing by that name runs.
     func terminate(_ session: LaunchSession) {
         if let p = session.process, p.isRunning {
@@ -830,7 +830,7 @@ final class WineRunner {
             let args = installer.pathExtension.lowercased() == "msi"
                 ? ["msiexec", "/i", dosInstaller]
                 : [dosInstaller]
-            // Installers often relaunch a child and exit nonzero — don't hard-fail on the
+            // Installers often relaunch a child and exit nonzero: don't hard-fail on the
             // code; the prefix scan that follows is the real success signal.
             let code = await Self.runProcess(winePath, args, environment, prefixURL, log: log)
             await log(String(localized: "Installer finished (code \(code))."))
@@ -924,7 +924,7 @@ final class WineRunner {
         return e
     }
 
-    /// Cache of resolved lib dirs per engine folder — the tree never changes between
+    /// Cache of resolved lib dirs per engine folder: the tree never changes between
     /// launches, so we walk it once instead of on every game start.
     private static var libDirCache: [String: [String]] = [:]
 
@@ -997,7 +997,7 @@ final class WineRunner {
     ///
     /// `gameExeName`: pass the game's `.exe` filename in virtual-desktop mode.
     /// In that mode the tracked process is `explorer.exe` (the virtual-desktop host),
-    /// not the game — the game runs as a separate Wine process. When provided, the
+    /// not the game: the game runs as a separate Wine process. When provided, the
     /// termination handler polls until that process also exits before updating state,
     /// so the "running" indicator stays up while the user is still playing.
     private static func spawnApp(executable: String,
@@ -1064,12 +1064,12 @@ final class WineRunner {
     }
 
     /// Spawn the Steam **client**. The first `steam.exe` is a bootstrapper that
-    /// updates itself, **relaunches**, and exits within seconds — that exit does NOT
+    /// updates itself, **relaunches**, and exits within seconds: that exit does NOT
     /// mean Steam closed (the real client keeps running as a separate Wine process
     /// Unported can't track). So on termination we check whether Steam is still up before
     /// choosing the phase: if it is, we show "running" instead of the misleading
     /// "The application has quit." banner the generic spawnApp would land on, and
-    /// `onExit` is NOT called — the caller's Steam watcher (`isSteamClientRunning`)
+    /// `onExit` is NOT called: the caller's Steam watcher (`isSteamClientRunning`)
     /// reports the real end. It used to be called here, which cleared the "running"
     /// state seconds after Steam started.
     private static func spawnSteamClient(executable: String,
@@ -1131,7 +1131,7 @@ final class WineRunner {
 
     /// True if a Windows Steam client process is alive in the Wine prefix. Steam's
     /// own bootstrapper relaunches itself, so the spawned process exiting isn't a
-    /// reliable "Steam closed" signal — pgrep on the running command line is.
+    /// reliable "Steam closed" signal: pgrep on the running command line is.
     /// Also the source of truth for "is Steam up?" before a game launch:
     /// `library.running` only tracks Steam started *by this app session*, while the
     /// wineserver (and Steam) can outlive a previous Unported session.
@@ -1153,7 +1153,7 @@ final class WineRunner {
     /// virtual-desktop `explorer` host that runs alongside the game). Safe per-game
     /// because each game has its own isolated prefix. On the shared Steam prefix it
     /// kills Steam and every Steam game with it, so only the deliberate Steam
-    /// restart paths use it there — through `forceQuitSteamAndWait`, never this
+    /// restart paths use it there, through `forceQuitSteamAndWait`, never this
     /// fire-and-forget form.
     static func forceQuitPrefix(_ prefix: URL, winePath: String) {
         Task.detached(priority: .userInitiated) {
@@ -1164,7 +1164,7 @@ final class WineRunner {
     /// `wineserver -k` on the Steam prefix, then wait until no Steam client process
     /// is left before returning. `wineserver -k` only *asks* the server to kill its
     /// clients; the processes die a few seconds later. Relaunching before that
-    /// point puts a second `steam.exe` on top of the dying one — observed 21 Sep
+    /// point puts a second `steam.exe` on top of the dying one: observed 21 Sep
     /// 2026: `Steam3Master_SharedMemFile already existed - do we have two IPC
     /// servers with the same name?`, then a webhelper relaunch loop and no window.
     /// Returns false if Steam is still alive after `timeout`.
@@ -1204,7 +1204,7 @@ final class WineRunner {
     }
 
     /// Spawn the thin `steam.exe -applaunch` helper and wait for it to exit. It hands
-    /// the request to the already-running Steam client and exits within a second —
+    /// the request to the already-running Steam client and exits within a second:
     /// that exit means "handed off", NOT that the game closed, so the session lands on
     /// `.handedOffToSteam` (`trackSteamGame` takes over from there). Returns false if
     /// the helper could not even be started (the session is then failed).
@@ -1267,7 +1267,7 @@ final class WineRunner {
                 handle.readabilityHandler = { fh in
                     let data = fh.availableData
                     if data.isEmpty {
-                        // EOF: the process closed this pipe. Detach the handler —
+                        // EOF: the process closed this pipe. Detach the handler:
                         // otherwise the dispatch source keeps firing on the closed
                         // descriptor and spins a core at 100% long after the app exited.
                         fh.readabilityHandler = nil

@@ -4,12 +4,12 @@ import Foundation
 
 /// Swift wrapper over the C Vulkan bridge (vkbridge.h): a Vulkan device brought
 /// up on MoltenVK (Vulkan→Metal). This is the foundation the libretro Vulkan
-/// hardware-render path (next stage) builds on — sharing this VkInstance/VkDevice
+/// hardware-render path (next stage) builds on: sharing this VkInstance/VkDevice
 /// with a HW-render core via `retro_hw_render_interface_vulkan`.
 ///
 /// Stage 3: device + graphics queue bring-up. Verified standalone in arm64 (the
 /// bridge enumerates and creates a device on the Apple GPU). Not yet wired into
-/// the emulator run loop — that's the HW-render negotiation stage.
+/// the emulator run loop: that's the HW-render negotiation stage.
 final class VulkanContext {
     private let handle: OpaquePointer
     /// The underlying `UnportedVkContext*`, passed to LibretroCore for HW-render negotiation.

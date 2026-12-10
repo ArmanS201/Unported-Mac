@@ -3,7 +3,7 @@
 import Foundation
 
 // Pure, dependency-free helpers (no actor isolation, no I/O) so they can be unit
-// tested by a standalone harness — see app/tests/. The managers delegate to these.
+// tested by a standalone harness: see app/tests/. The managers delegate to these.
 
 /// Semantic-version comparison with pre-release ordering: a version carrying a
 /// `-pre` tag (e.g. "3.0.0-beta.2") ranks *below* the same numeric core without
@@ -108,7 +108,7 @@ enum RetryPolicy {
 /// or filesystem paths (Steam `.acf`/`.vdf` and the persisted library are all
 /// editable on disk, so we re-check their fields before acting on them).
 enum DownloadValidation {
-    /// Dolphin revisions look like "2603a" / "2602-12-abc1234" — alphanumerics and
+    /// Dolphin revisions look like "2603a" / "2602-12-abc1234": alphanumerics and
     /// hyphens only. Rejecting anything else stops a tampered update API response
     /// from injecting path traversal or a different host into the download URL.
     static func isValidDolphinRev(_ rev: String) -> Bool {

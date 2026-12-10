@@ -10,7 +10,7 @@ import QuartzCore
 /// a fullscreen textured triangle. Stage-5 display path.
 ///
 /// NOTE: compiles and is self-contained, but the end-to-end path (a real Vulkan
-/// core → exported texture → here) is unverified — no HW core is enabled yet.
+/// core → exported texture → here) is unverified: no HW core is enabled yet.
 struct MetalFrameView: NSViewRepresentable {
     /// id<MTLTexture> from unported_vk_current_metal_texture, or nil.
     let texture: UnsafeMutableRawPointer?

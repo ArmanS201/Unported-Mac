@@ -15,7 +15,7 @@ struct AstrisGame: Equatable {
 /// (mirrors the Steam integration). Astris is a sandboxed Ryujinx fork: the folders it
 /// scans for ROMs are stored as security-scoped bookmarks in its private preferences,
 /// keyed by the folder URL. Unported isn't sandboxed, so it can read those folder paths
-/// straight from the plist and scan them itself — without resolving Astris's bookmarks
+/// straight from the plist and scan them itself: without resolving Astris's bookmarks
 /// (which are scoped to Astris's sandbox and unusable from here anyway).
 ///
 /// This is best-effort and treats Astris's pref format as fragile: any missing key,
@@ -31,7 +31,7 @@ enum AstrisLibrary {
     }
 
     /// All Switch ROMs found across the folders Astris is configured to scan.
-    /// Pure file I/O + string work — safe to call off the main actor.
+    /// Pure file I/O + string work: safe to call off the main actor.
     static func installedGames() -> [AstrisGame] {
         var games: [AstrisGame] = []
         var seen = Set<String>()
@@ -45,7 +45,7 @@ enum AstrisLibrary {
 
     /// The folders Astris scans for games: the keys of its `LibraryBookmarks` dict,
     /// which are `file://` URL strings (the bookmark *values* are sandbox-scoped blobs
-    /// we don't need). Reads the plist directly — NOT via `UserDefaults`, whose cfprefsd
+    /// we don't need). Reads the plist directly: NOT via `UserDefaults`, whose cfprefsd
     /// cache wouldn't reflect Astris's latest writes.
     private static func gameFolders() -> [URL] {
         guard let data = try? Data(contentsOf: prefsURL),
@@ -60,7 +60,7 @@ enum AstrisLibrary {
     }
 
     /// Switch ROMs directly in `folder` and its subfolders (bounded), de-quarantine-free
-    /// listing — we only read paths, never execute anything here.
+    /// listing: we only read paths, never execute anything here.
     private static func switchROMs(in folder: URL) -> [AstrisGame] {
         let fm = FileManager.default
         var isDir: ObjCBool = false

@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Build Unported.app fresh and package it into a distributable, compressed .dmg
 # (the app + an /Applications drop target). The app is ad-hoc signed: on another
-# Mac, clear quarantine once after copying — see the printed instructions.
+# Mac, clear quarantine once after copying: see the printed instructions.
 set -euo pipefail
 
 cd "$(dirname "$0")"
@@ -44,7 +44,7 @@ rm -rf "$STAGING"
 
 # 3) Notarize. Apple scans the .dmg and, once it passes, we staple the ticket
 #    *into* the .dmg so it opens even on a Mac that's offline. Skipped when no
-#    credentials profile is configured — with a loud warning, because an
+#    credentials profile is configured, with a loud warning, because an
 #    un-notarized .dmg is the exact failure this whole path exists to fix.
 if [ -n "${UNPORTED_NOTARY_PROFILE:-}" ]; then
   echo "▸ Apple notarization (may take a few minutes)…"

@@ -3,7 +3,7 @@
 import SwiftUI
 
 /// In-app help shown from the Help menu (⌘?). A real help book replaces macOS's default
-/// "Help isn't available for Unported" — there's no `.help` bundle, so we ship the
+/// "Help isn't available for Unported": there's no `.help` bundle, so we ship the
 /// guide inside the app. Covers the whole flow: engine, adding games, Steam, Switch,
 /// emulators, extensions, updates and the common gotchas (microphone, anti-cheat,
 /// external-volume TCC, quarantine).

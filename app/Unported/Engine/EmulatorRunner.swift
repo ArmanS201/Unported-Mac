@@ -41,7 +41,7 @@ final class EmulatorRunner {
 
     private let romURL: URL
     private let coreSpec: LibretroCoreSpec
-    /// nonisolated(unsafe) — only the timer queue touches `core` and `joypad`;
+    /// nonisolated(unsafe): only the timer queue touches `core` and `joypad`;
     /// we keep state crossings narrow and explicit.
     private var core: LibretroCore?
     private var audio: EmulatorAudio?
@@ -273,7 +273,7 @@ final class EmulatorRunner {
             Task { @MainActor in self?.bind(controller: controller) }
         })
         gamepadObservers.append(center.addObserver(forName: .GCControllerDidDisconnect, object: nil, queue: .main) { _ in
-            // Nothing to release — the value handler captures GCControllerButton
+            // Nothing to release: the value handler captures GCControllerButton
             // weakly via the gamepad object; once GameController drops the
             // controller the closures stop firing.
         })
@@ -300,7 +300,7 @@ final class EmulatorRunner {
         pendingJoypad.withLock { if pressed { $0 |= mask } else { $0 &= ~mask } }
     }
 
-    // MARK: Input — forward keyboard events into the joypad bitset, using the
+    // MARK: Input. Forward keyboard events into the joypad bitset, using the
     // per-core key mapping built in start() (defaults: Z/X = B/A, A/S = Y/X,
     // Q/W = L/R, arrows = D-pad, Return = Start, Space = Select).
     func handleKey(event: NSEvent, pressed: Bool) {
@@ -366,14 +366,14 @@ final class EmulatorRunner {
 
     nonisolated private func tick() {
         // Drop this frame if the previous one is still in flight on the main
-        // actor — otherwise a lagging main thread would queue Tasks unboundedly.
+        // actor: otherwise a lagging main thread would queue Tasks unboundedly.
         let busy = frameInFlight.withLock { busy in
             defer { busy = true }
             return busy
         }
         if busy { return }
 
-        // Take a stable snapshot of the joypad bitset under the runner lock —
+        // Take a stable snapshot of the joypad bitset under the runner lock:
         // the core reads it during retro_run via the input_state callback.
         let snapshot = pendingJoypad.withLock { $0 }
         // Hop to the main actor for the core call to keep all libretro work
@@ -404,7 +404,7 @@ final class EmulatorRunner {
     /// Wrap the BGRA8 framebuffer in a CGImage we can hand to NSImage / CALayer.
     /// The image holds a copy of the bytes, so the next frame can overwrite the
     /// runner's buffer without breaking the previously published image.
-    /// Device RGB colorspace, built once — `makeCGImage` runs on every frame.
+    /// Device RGB colorspace, built once: `makeCGImage` runs on every frame.
     private static let rgbColorSpace = CGColorSpaceCreateDeviceRGB()
 
     private static func makeCGImage(from frame: LibretroVideoFrame) -> CGImage? {
