@@ -38,7 +38,6 @@ struct AddExtensionSheet: View {
         }
         .padding(30)
         .frame(width: 460)
-        .glassEffect(.regular, in: .rect(cornerRadius: Theme.rXl))
     }
 
     private var dropZone: some View {

@@ -42,7 +42,6 @@ struct GameSettingsSheet: View {
         }
         .padding(28)
         .frame(width: 460)
-        .glassEffect(.regular, in: .rect(cornerRadius: Theme.rXl))
     }
 
     private var header: some View {

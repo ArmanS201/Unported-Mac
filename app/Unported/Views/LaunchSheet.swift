@@ -22,7 +22,6 @@ struct LaunchSheet: View {
         }
         .padding(28)
         .frame(width: 440)
-        .glassEffect(.regular, in: .rect(cornerRadius: Theme.rXl))
     }
 
     private var header: some View {

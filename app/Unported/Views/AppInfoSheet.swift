@@ -55,7 +55,6 @@ struct AppInfoSheet: View {
         }
         .padding(28)
         .frame(width: 480)
-        .glassEffect(.regular, in: .rect(cornerRadius: Theme.rXl))
         // Ensure the icon is available even if the sheet is opened before the tiles
         // prefetched it (Switch ROM icon / Windows .exe icon).
         .task {

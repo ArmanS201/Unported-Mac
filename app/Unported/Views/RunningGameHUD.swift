@@ -38,7 +38,6 @@ struct RunningGameHUD: View {
         }
         .padding(28)
         .frame(width: 420)
-        .glassEffect(.regular, in: .rect(cornerRadius: Theme.rXl))
         .onAppear { stats = reader.sample() }
         .onReceive(tick) { _ in
             stats = reader.sample()

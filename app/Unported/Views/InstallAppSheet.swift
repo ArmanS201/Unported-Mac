@@ -48,7 +48,6 @@ struct InstallAppSheet: View {
         }
         .padding(30)
         .frame(width: 480)
-        .glassEffect(.regular, in: .rect(cornerRadius: Theme.rXl))
     }
 
     private var subtitle: String {
