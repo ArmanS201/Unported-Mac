@@ -26,7 +26,7 @@ be named.
 
 ## Supported versions
 
-There is no release of the app yet. Only the latest commit of the `main` branch and the
+Only the latest app release (tag `v…`), the latest commit of the `main` branch and the
 latest engine release are supported: please check that the problem still exists there
 before reporting it.
 

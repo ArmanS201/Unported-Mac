@@ -21,9 +21,10 @@ launched from a single native macOS app.
 
 > [!NOTE]
 > Unported is a personal project, shared to show how it works and to welcome
-> contributions. The interface is in English and French, and there is no prebuilt app yet:
-> you build the app yourself. The engine is published in the
-> [releases](https://github.com/ArmanS201/Unported-Mac/releases) and the app downloads it.
+> contributions. The interface is in English and French. The app, signed and notarized,
+> and its engine are published in the
+> [releases](https://github.com/ArmanS201/Unported-Mac/releases); the app downloads the
+> engine and keeps itself up to date.
 
 ## Features
 
@@ -71,13 +72,23 @@ offers each new version on its *Updates* page. You can also build it yourself.
 
 - A Mac with **Apple silicon** and **macOS 26** or later.
 - **Rosetta 2**: the Wine engine is an Intel (x86_64) program. The app offers to install it.
-- **Xcode 26**, to build the app.
+- Optional, to build the app yourself: **Xcode 26**.
 - Optional, to build the engine yourself: **Homebrew**, a free **Apple developer
   account** to download the Game Porting Toolkit, and about 6 GB of disk space.
 
 ## Getting started
 
-**1. Build the app**
+**1. Install the app**
+
+Download `Unported-<version>.dmg` from the latest app release (tag `v…`) in the
+[releases](https://github.com/ArmanS201/Unported-Mac/releases), open it and drag Unported
+into *Applications*. The app is signed and notarized by Apple. It then checks for new
+versions of itself once a day and offers to install them.
+
+<details>
+<summary><b>Or build the app yourself</b></summary>
+
+<br>
 
 ```bash
 cd app && ./build.sh
@@ -87,6 +98,8 @@ The app is in `app/build/Unported.app`. The first build downloads
 [Sparkle](https://github.com/sparkle-project/Sparkle), the update framework, and checks
 it against its pinned checksum (`app/sparkle.sh`). Run the unit tests with
 `app/tests/run.sh`.
+
+</details>
 
 **2. Install the engine**
 
@@ -208,9 +221,11 @@ tournent pas sur Mac : jeux Windows (Wine et D3DMetal d'Apple), Steam, Nintendo 
 (avec Astris), GameCube et Wii (avec Dolphin) et consoles rétro (cœurs libretro intégrés).
 L'interface est en anglais et en français, selon la langue du Mac.
 
-Il faut un Mac Apple silicon sous macOS 26 et construire soi-même l'app (`app/build.sh`).
-L'app télécharge son moteur depuis les releases du projet et le tient à jour ; on peut aussi
-le construire soi-même (`engine-packager`, à partir du Game Porting Toolkit d'Apple).
+Il faut un Mac Apple silicon sous macOS 26. L'app, signée et notarisée, se télécharge en
+dmg dans les releases du projet et se met à jour toute seule ; on peut aussi la construire
+soi-même (`app/build.sh`). Elle télécharge son moteur depuis les mêmes releases et le tient
+à jour ; on peut aussi le construire soi-même (`engine-packager`, à partir du Game Porting
+Toolkit d'Apple).
 
 Unported ne fournit aucun jeu, ROM, clé ni firmware : n'y jouez qu'à vos propres jeux.
 Les contributions sont bienvenues, voir [CONTRIBUTING.md](CONTRIBUTING.md). Licence
@@ -230,9 +245,11 @@ Bibliothek zusammenführt: Windows-Spiele (Wine und Apples D3DMetal), Steam, Nin
 Switch (mit Astris), GameCube und Wii (mit Dolphin) sowie Retro-Konsolen (integrierte
 libretro-Cores). Die Benutzeroberfläche ist auf Englisch und Französisch, je nach Sprache des Mac.
 
-Benötigt wird ein Mac mit Apple Silicon und macOS 26. Die App (`app/build.sh`) baut man
-selbst. Ihre Engine lädt die App aus den Releases des Projekts herunter und hält sie aktuell;
-man kann sie auch selbst bauen (`engine-packager`, aus Apples Game Porting Toolkit).
+Benötigt wird ein Mac mit Apple Silicon und macOS 26. Die signierte und notarisierte App
+gibt es als dmg in den Releases des Projekts; sie aktualisiert sich selbst. Man kann sie auch
+selbst bauen (`app/build.sh`). Ihre Engine lädt die App aus denselben Releases herunter und
+hält sie aktuell; man kann sie auch selbst bauen (`engine-packager`, aus Apples Game Porting
+Toolkit).
 
 Unported liefert keine Spiele, ROMs, Schlüssel oder Firmware: Bitte nur eigene Spiele
 verwenden. Beiträge sind willkommen, siehe [CONTRIBUTING.md](CONTRIBUTING.md). Lizenz
