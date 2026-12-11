@@ -62,6 +62,10 @@ struct StorageMoveRow: View {
             case .idle:
                 if external != nil && !place.isAvailable {
                     statusLine(place.unavailableMessage, symbol: "externaldrive.badge.xmark", tint: .orange)
+                } else if external == nil && !place.hasPrefix {
+                    // Why "Move…" is greyed out: nothing has been installed yet.
+                    statusLine(String(localized: "Nothing to move yet: \(place.subject) is not installed."),
+                               symbol: "info.circle", tint: Theme.textTertiary)
                 } else {
                     Text("The chosen drive must be connected to use \(place.contents).")
                         .font(.system(size: 11)).foregroundStyle(Theme.textTertiary)
