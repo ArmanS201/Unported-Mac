@@ -112,6 +112,11 @@ struct LibraryView: View {
                 .navigationSplitViewColumnWidth(min: 200, ideal: 220, max: 260)
         } detail: {
             detailContent
+                // No toolbar background: macOS otherwise draws a hard-edged band over
+                // the scrolled content when the pointer is over the toolbar. A soft
+                // fade keeps the toolbar controls legible instead.
+                .toolbarBackgroundVisibility(.hidden, for: .windowToolbar)
+                .scrollEdgeEffectStyle(.soft, for: .top)
                 .navigationTitle("")
                 .toolbar { toolbarContent }
         }
