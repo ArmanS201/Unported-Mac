@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by app/package.sh: the newest version, read by Sparkle in installed apps. -->
+<rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle">
+  <channel>
+    <title>Unported</title>
+    <link>https://github.com/ArmanS201/Unported-Mac/releases</link>
+    <item>
+      <title>Unported 1.1.0</title>
+      <pubDate>Fri, 11 Dec 2026 17:56:12 +0000</pubDate>
+      <sparkle:version>2</sparkle:version>
+      <sparkle:shortVersionString>1.1.0</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
+      <sparkle:fullReleaseNotesLink>https://github.com/ArmanS201/Unported-Mac/releases/tag/v1.1.0</sparkle:fullReleaseNotesLink>
+      <enclosure url="https://github.com/ArmanS201/Unported-Mac/releases/download/v1.1.0/Unported-1.1.0.dmg" type="application/octet-stream" sparkle:edSignature="8zDpGMPQ9rHOJjFbCkXvoImpMtc6fAtExK4/oyc2ttVjAD2pQUhNcKuiqpiqFzNesHt8DAf/N6ef75vji8G8BQ==" length="5743900" />
+    </item>
+  </channel>
+</rss>
