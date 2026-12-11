@@ -65,8 +65,14 @@ struct AppIconView: View {
 
 extension AppIconView {
     init(app: WindowsApp, artwork: NSImage? = nil, size: CGFloat = 92) {
-        self.init(initials: app.initials, gradient: Theme.iconGradient(for: app.name),
-                  artwork: artwork, size: size)
+        // The Steam client gets the same cart tile as the Steam page, not "ST".
+        if app.id == SteamManager.appID {
+            self.init(initials: app.initials, gradient: Theme.steamIconGradient,
+                      artwork: artwork, size: size, symbol: Theme.steamIconSymbol)
+        } else {
+            self.init(initials: app.initials, gradient: Theme.iconGradient(for: app.name),
+                      artwork: artwork, size: size)
+        }
     }
 }
 

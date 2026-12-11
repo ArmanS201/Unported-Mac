@@ -26,6 +26,11 @@ enum Theme {
     static let rXl: CGFloat = 28
     static let r2xl: CGFloat = 34
 
+    /// The Steam client's icon tile (with the "cart" symbol; no third-party logos).
+    static let steamIconGradient = [Color(red: 0.10, green: 0.16, blue: 0.24),
+                                    Color(red: 0.10, green: 0.42, blue: 0.66)]
+    static let steamIconSymbol = "cart"
+
     /// Vivid gradient for an app icon, derived deterministically from a seed.
     static func iconGradient(for seed: String) -> [Color] {
         let palettes: [[Color]] = [

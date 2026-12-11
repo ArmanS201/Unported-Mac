@@ -62,10 +62,8 @@ struct SteamView: View {
 
     private var panel: some View {
         VStack(spacing: 0) {
-            StoreIconView(logo: nil, initials: "ST",
-                          gradient: [Color(red: 0.10, green: 0.16, blue: 0.24),
-                                     Color(red: 0.10, green: 0.42, blue: 0.66)],
-                          size: 88, symbol: "cart")
+            StoreIconView(logo: nil, initials: "ST", gradient: Theme.steamIconGradient,
+                          size: 88, symbol: Theme.steamIconSymbol)
                 .padding(.bottom, 20)
 
             Text("Steam")
