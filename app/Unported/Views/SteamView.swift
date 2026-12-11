@@ -24,12 +24,18 @@ struct SteamView: View {
     var onRepair: () -> Void = {}
     /// Re-enable Steam's client self-update (after it was inhibited by Repair).
     var onAllowUpdate: () -> Void = {}
+    /// Delete the Windows client's whole prefix (asked for confirmation first).
+    var onRemove: () -> Void = {}
 
     @State private var showWindowsClient = false
+    /// Size of the prefix, measured when "Remove…" is clicked: shown in the confirmation.
+    @State private var removeSize: String?
+    @State private var measuring = false
     /// Native Steam running, kept current by the workspace launch/quit notifications.
     @State private var nativeRunning = SteamManager.isNativeSteamRunning
 
     private var busy: Bool {
+        if manager.isRemoving { return true }
         switch manager.phase {
         case .downloading, .installing: return true
         default: break
@@ -209,6 +215,25 @@ struct SteamView: View {
                         .font(.system(size: 11)).foregroundStyle(Theme.textTertiary)
                         .multilineTextAlignment(.center)
                 }
+
+                Divider().padding(.vertical, 2)
+                Button(role: .destructive, action: measureThenConfirm) {
+                    HStack(spacing: 6) {
+                        if measuring { ProgressView().controlSize(.small) }
+                        Text("Remove the Windows Client…").font(.system(size: 12.5, weight: .medium))
+                    }
+                }
+                .buttonStyle(.bordered)
+                .disabled(measuring)
+                .confirmationDialog("Remove the Windows Steam client?",
+                                    isPresented: Binding(get: { removeSize != nil },
+                                                         set: { if !$0 { removeSize = nil } }),
+                                    titleVisibility: .visible) {
+                    Button("Remove Everything", role: .destructive, action: onRemove)
+                    Button("Cancel", role: .cancel) {}
+                } message: {
+                    Text("The Windows client, every game installed in it and their local saves will be deleted (\(removeSize ?? "")). Saves synced with Steam Cloud stay on Steam's servers. Steam for Mac is not affected. This cannot be undone.")
+                }
             } else {
                 Button(action: onInstall) {
                     Label("Install Steam (Windows)", systemImage: "arrow.down.circle.fill")
@@ -225,23 +250,40 @@ struct SteamView: View {
         }
     }
 
+    /// Measures the prefix (games can weigh 100+ GB), then asks for confirmation.
+    private func measureThenConfirm() {
+        measuring = true
+        let location = SteamManager.storage.location
+        Task {
+            let size = await Task.detached(priority: .userInitiated) { DataStorage.tally(location).size }.value
+            measuring = false
+            removeSize = DataStorage.gb(size)
+        }
+    }
+
     private var progress: some View {
         VStack(spacing: 14) {
             ProgressView().controlSize(.large)
-            switch manager.phase {
-            case .downloading:
-                Text("Downloading the Steam client…").font(.system(size: 14, weight: .semibold))
-            case .installing:
-                Text("Installing Steam…").font(.system(size: 14, weight: .semibold))
-                Text("This may take a moment.").font(.system(size: 12)).foregroundStyle(Theme.textSecondary)
-            default:
-                switch manager.nativePhase {
+            if manager.isRemoving {
+                Text("Removing Steam…").font(.system(size: 14, weight: .semibold))
+                Text("Its games are being deleted. This may take a moment.")
+                    .font(.system(size: 12)).foregroundStyle(Theme.textSecondary)
+            } else {
+                switch manager.phase {
                 case .downloading:
-                    Text("Downloading Steam for Mac…").font(.system(size: 14, weight: .semibold))
+                    Text("Downloading the Steam client…").font(.system(size: 14, weight: .semibold))
                 case .installing:
-                    Text("Installing Steam for Mac…").font(.system(size: 14, weight: .semibold))
+                    Text("Installing Steam…").font(.system(size: 14, weight: .semibold))
+                    Text("This may take a moment.").font(.system(size: 12)).foregroundStyle(Theme.textSecondary)
                 default:
-                    Text("Preparing…").font(.system(size: 14, weight: .semibold))
+                    switch manager.nativePhase {
+                    case .downloading:
+                        Text("Downloading Steam for Mac…").font(.system(size: 14, weight: .semibold))
+                    case .installing:
+                        Text("Installing Steam for Mac…").font(.system(size: 14, weight: .semibold))
+                    default:
+                        Text("Preparing…").font(.system(size: 14, weight: .semibold))
+                    }
                 }
             }
         }

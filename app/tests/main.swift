@@ -190,6 +190,28 @@ do {
     do { try await steam.moveToExternal(into: disk) } catch { refused = true }
     check(refused, "steam storage: no double move")
 
+    // Remove while external: refused when unplugged, then folder and link both gone.
+    try fm.moveItem(at: disk, to: unplugged)
+    var removeRefused = false
+    do { try await steam.remove() } catch { removeRefused = true }
+    check(removeRefused, "steam remove: refused while the disk is unplugged")
+    try fm.moveItem(at: unplugged, to: disk)
+    try await steam.remove()
+    check(!fm.fileExists(atPath: dest.path), "steam remove: external folder deleted")
+    check((try? fm.destinationOfSymbolicLink(atPath: prefix.path)) == nil, "steam remove: link deleted")
+    check(!steam.hasPrefix && !steam.isExternal, "steam remove: back to nothing installed")
+    check((try? fm.contentsOfDirectory(atPath: disk.path))?.isEmpty == true, "steam remove: nothing left on the disk")
+
+    // Remove while on the Mac.
+    try fm.createDirectory(at: prefix, withIntermediateDirectories: true)
+    try "reg".write(to: prefix.appendingPathComponent("system.reg"), atomically: true, encoding: .utf8)
+    try await steam.remove()
+    check(!fm.fileExists(atPath: prefix.path), "steam remove: local prefix deleted")
+    check((try? fm.contentsOfDirectory(atPath: prefix.deletingLastPathComponent().path))?.isEmpty == true,
+          "steam remove: no leftover next to the prefix")
+    try await steam.remove()
+    check(true, "steam remove: nothing installed is not an error")
+
 } catch {
     check(false, "data storage: unexpected error \(error)")
 }

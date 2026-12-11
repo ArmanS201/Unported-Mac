@@ -69,6 +69,34 @@ final class SteamManager {
 
     static var isInstalled: Bool { FileManager.default.fileExists(atPath: steamExeHost.path) }
 
+    // MARK: Remove
+
+    /// True while the Windows client's prefix is being deleted (can take a while: games).
+    var isRemoving = false
+
+    /// Deletes the Windows client's whole prefix: client, installed games and their
+    /// local saves, wherever the prefix is (this Mac or another disk). Steam Cloud saves
+    /// stay on Valve's servers; the native macOS Steam is never touched. Refused while
+    /// Steam runs. Returns true on success; `phase` holds the reason on failure.
+    func removeWindowsClient(winePath: String?) async -> Bool {
+        guard !WineRunner.isSteamClientRunning() else {
+            phase = .failed(String(localized: "Quit Steam before removing it."))
+            return false
+        }
+        isRemoving = true
+        defer { isRemoving = false }
+        // A wineserver can outlive Steam by a few seconds and still write to the prefix.
+        if let winePath { await WineRunner.forceQuitSteamAndWait(winePath: winePath) }
+        do {
+            try await Self.storage.remove()
+            phase = .idle
+            return true
+        } catch {
+            phase = .failed((error as? DataStorage.StorageError)?.text ?? error.localizedDescription)
+            return false
+        }
+    }
+
     // MARK: Self-update bootstrapper (the "stuck at a percentage" fix)
 
     /// Steam's `steam.cfg`, read from its install dir, controls the bootstrapper. Writing

@@ -84,6 +84,27 @@ struct StoragePlace: Sendable {
         return dest
     }
 
+    /// Where the data really is: the external folder once moved, else the usual path.
+    var location: URL { externalLocation ?? path }
+
+    /// Deletes the folder for good, wherever it is (this Mac or another disk), and the
+    /// link left at the usual path. Refused while its disk is unplugged, so a missing
+    /// disk is never taken for "nothing left to delete".
+    func remove() async throws {
+        let fm = FileManager.default
+        guard isAvailable else { throw DataStorage.StorageError(text: unavailableMessage) }
+        let external = isExternal
+        let target = location
+        // Renamed first (instant): the usual path is free at once, and a delete that
+        // stops halfway never looks like a usable folder.
+        let trash = target.deletingLastPathComponent()
+            .appendingPathComponent(".\(target.lastPathComponent).removing-\(UUID().uuidString)", isDirectory: true)
+        if fm.fileExists(atPath: target.path) { try fm.moveItem(at: target, to: trash) }
+        if external { try fm.removeItem(at: path) }     // the link itself
+        guard fm.fileExists(atPath: trash.path) else { return }
+        try await Task.detached(priority: .utility) { try FileManager.default.removeItem(at: trash) }.value
+    }
+
     /// Where the folder lands when moved into `folder`.
     func destination(in folder: URL) -> URL { folder.appendingPathComponent(folderName, isDirectory: true) }
 

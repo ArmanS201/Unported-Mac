@@ -558,3 +558,17 @@
 "Check for new versions automatically" = "Rechercher automatiquement les nouvelles versions";
 "Once a day. When a new version is out, Unported offers to install it and restart." = "Une fois par jour. Quand une nouvelle version sort, Unported propose de l'installer et de redémarrer.";
 "Unported checks for a new version of itself once a day. When one is out, it shows what changed and offers to install it, then restarts. **Unported ▸ Check for Updates…** checks right away." = "Unported recherche une nouvelle version de lui-même une fois par jour. Quand il y en a une, il montre ce qui change et propose de l'installer, puis redémarre. **Unported ▸ Rechercher les mises à jour…** lance la recherche tout de suite.";
+"%@ could not be removed: %@" = "%@ n'a pas pu être supprimé : %@";
+"%@ was not installed by Unported: remove it from your Applications folder." = "%@ n'a pas été installé par Unported : supprimez-le depuis votre dossier Applications.";
+"Its games are being deleted. This may take a moment." = "Ses jeux sont en cours de suppression. Cela peut prendre un moment.";
+"Quit %@ before removing it." = "Quittez %@ avant de le supprimer.";
+"Quit Steam before removing it." = "Quittez Steam avant de le supprimer.";
+"Remove Astris" = "Supprimer Astris";
+"Remove Astris?" = "Supprimer Astris ?";
+"Remove Astris…" = "Supprimer Astris…";
+"Remove Everything" = "Tout supprimer";
+"Remove the Windows Client…" = "Supprimer le client Windows…";
+"Remove the Windows Steam client?" = "Supprimer le client Steam Windows ?";
+"Removing Steam…" = "Suppression de Steam…";
+"The Astris app downloaded by Unported will be deleted. Your keys, firmware and Switch saves, which Astris keeps in its own folder, are kept. You can reinstall Astris at any time." = "L'app Astris téléchargée par Unported sera supprimée. Vos clés, votre firmware et vos sauvegardes Switch, qu'Astris garde dans son propre dossier, sont conservés. Vous pourrez réinstaller Astris à tout moment.";
+"The Windows client, every game installed in it and their local saves will be deleted (%@). Saves synced with Steam Cloud stay on Steam's servers. Steam for Mac is not affected. This cannot be undone." = "Le client Windows, tous les jeux qui y sont installés et leurs sauvegardes locales seront supprimés (%@). Les sauvegardes synchronisées avec Steam Cloud restent sur les serveurs de Steam. Steam pour Mac n'est pas concerné. Cette action est irréversible.";

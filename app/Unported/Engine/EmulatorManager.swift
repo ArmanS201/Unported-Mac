@@ -188,6 +188,46 @@ final class EmulatorManager {
     }
     static func isAvailable(_ emu: BuiltInEmulator) -> Bool { resolvedApp(for: emu) != nil }
 
+    /// The copy in use is the one Unported downloaded (not the user's own install),
+    /// so Unported may remove it.
+    static func canRemove(_ emu: BuiltInEmulator) -> Bool {
+        nativeApp(for: emu) == nil && managedApp(for: emu) != nil
+    }
+
+    /// Deletes the copy Unported downloaded, with its integrity pin and version record.
+    /// The emulator's own data (keys, firmware, saves, in its own folder) is kept, and a
+    /// copy the user installed is never touched. Refused while it runs. Returns true on
+    /// success; `phase` holds the reason on failure.
+    func removeManaged(_ emu: BuiltInEmulator) async -> Bool {
+        busyEmulatorID = emu.id
+        guard Self.canRemove(emu) else {
+            phase = .failed(String(localized: "\(emu.name) was not installed by Unported: remove it from your Applications folder."))
+            return false
+        }
+        let running = emu.bundleIDs.flatMap { NSRunningApplication.runningApplications(withBundleIdentifier: $0) }
+        guard running.isEmpty else {
+            phase = .failed(String(localized: "Quit \(emu.name) before removing it."))
+            return false
+        }
+        let dir = Self.installDir(for: emu)
+        do {
+            try await Task.detached(priority: .userInitiated) { try FileManager.default.removeItem(at: dir) }.value
+        } catch {
+            phase = .failed(String(localized: "\(emu.name) could not be removed: \(error.localizedDescription)"))
+            return false
+        }
+        var pins = Self.loadPins()
+        pins[emu.id] = nil
+        Self.savePins(pins)
+        var versions = Self.loadVersions()
+        versions[emu.id] = nil
+        if let data = try? JSONEncoder().encode(versions) { try? data.write(to: Self.versionsURL, options: .atomic) }
+        if emu.id == Self.astris.id { availableAstrisUpdate = nil }
+        phase = .idle
+        busyEmulatorID = nil
+        return true
+    }
+
     private struct EmuError: Error { let text: String }
 
     // MARK: Integrity (SHA-256 trust-on-first-use)

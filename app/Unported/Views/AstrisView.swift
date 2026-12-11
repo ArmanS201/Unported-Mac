@@ -13,6 +13,10 @@ struct AstrisView: View {
     let onInstall: () -> Void
     let onUpdate: () -> Void
     let onOpen: () -> Void
+    /// Delete the copy Unported downloaded (asked for confirmation first).
+    var onRemove: () -> Void = {}
+
+    @State private var confirmRemove = false
 
     private var astris: BuiltInEmulator { EmulatorManager.astris }
     private var isInstalled: Bool { EmulatorManager.isAvailable(astris) }
@@ -109,6 +113,18 @@ struct AstrisView: View {
             Text("Astris manages your Nintendo keys and firmware itself (you provide them from your own console). Unported never downloads or generates them.")
                 .font(.system(size: 11.5)).foregroundStyle(Theme.textTertiary)
                 .multilineTextAlignment(.center).padding(.top, 2)
+
+            if EmulatorManager.canRemove(astris) {
+                Divider().padding(.vertical, 4)
+                Button("Remove Astris…", role: .destructive) { confirmRemove = true }
+                    .buttonStyle(.bordered)
+            }
+        }
+        .confirmationDialog("Remove Astris?", isPresented: $confirmRemove, titleVisibility: .visible) {
+            Button("Remove Astris", role: .destructive, action: onRemove)
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("The Astris app downloaded by Unported will be deleted. Your keys, firmware and Switch saves, which Astris keeps in its own folder, are kept. You can reinstall Astris at any time.")
         }
     }
 

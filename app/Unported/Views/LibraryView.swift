@@ -300,12 +300,14 @@ struct LibraryView: View {
                       onShowNative: SteamManager.showNativeSteam,
                       onInstallNative: installNativeSteam,
                       onRepair: repairSteam,
-                      onAllowUpdate: allowSteamUpdate)
+                      onAllowUpdate: allowSteamUpdate,
+                      onRemove: removeSteam)
         } else if section == .astris {
             AstrisView(manager: emulators,
                        onInstall: installAstris,
                        onUpdate: updateAstris,
-                       onOpen: openAstris)
+                       onOpen: openAstris,
+                       onRemove: removeAstris)
         } else {
             ScrollView {
                 VStack(alignment: .leading, spacing: 28) {
@@ -701,7 +703,27 @@ struct LibraryView: View {
         NSWorkspace.shared.openApplication(at: url, configuration: NSWorkspace.OpenConfiguration()) { _, _ in }
     }
 
+    /// Delete the Astris copy Unported downloaded; its Switch games leave the library.
+    private func removeAstris() {
+        Task {
+            if await emulators.removeManaged(EmulatorManager.astris) { refreshAstrisGames() }
+        }
+    }
+
     // MARK: Steam
+
+    /// Delete the Windows client's prefix (client, games, local saves); its games
+    /// leave the library.
+    private func removeSteam() {
+        Task {
+            guard await steam.removeWindowsClient(winePath: library.environment?.winePath) else { return }
+            steamWatcher?.cancel()
+            steamWatcher = nil
+            library.running.remove(SteamManager.appID)
+            sessions[SteamManager.appID] = nil
+            refreshSteamGames()
+        }
+    }
 
     private func installSteam() {
         guard let env = library.environment else { return }
