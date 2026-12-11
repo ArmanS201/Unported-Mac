@@ -16,6 +16,7 @@ TARGET="arm64-apple-macosx26.0"
 OUT="build/unported-tests"
 
 mkdir -p build
+source ./sparkle.sh
 echo "▸ Building tests…"
 # Only dependency-free source files belong here. main.swift must come last so the
 # top-level test code is the executable's entry point.
@@ -45,6 +46,7 @@ rm -rf "$STRINGS" && mkdir -p "$STRINGS"
 # shellcheck disable=SC2046
 xcrun swiftc -c -Onone -wmo -target "$TARGET" -sdk "$SDK" \
   -import-objc-header Unported/Engine/vk/vkbridge.h \
+  -F "$SPARKLE_DIR" \
   -emit-localized-strings -emit-localized-strings-path "$STRINGS" \
   -o "$STRINGS/all.o" \
   $(find Unported -name '*.swift' | sort)

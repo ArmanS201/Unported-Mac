@@ -53,6 +53,12 @@
 	<string>Windows games launched by Unported (and Steam) use the microphone for voice chat.</string>
 	<key>NSPrincipalClass</key>
 	<string>NSApplication</string>
+	<key>SUEnableAutomaticChecks</key>
+	<true/>
+	<key>SUFeedURL</key>
+	<string>https://raw.githubusercontent.com/ArmanS201/Unported-Mac/main/appcast.xml</string>
+	<key>SUPublicEDKey</key>
+	<string>Kn6SOiTD7mJFSCvs10E70g/wXF0t2V33keXWw/GmhRg=</string>
 	<key>UTExportedTypeDeclarations</key>
 	<array>
 		<dict>

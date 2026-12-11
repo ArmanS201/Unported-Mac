@@ -15,6 +15,7 @@ extension Notification.Name {
 
 /// Unported-specific menu bar, tailored to the app rather than the generic document-app
 /// defaults SwiftUI ships:
+///   • Unported ▸ Check for Updates… asks Sparkle for a new version of the app.
 ///   • Unported ▸ Settings… (⌘,) jumps to the System page (standard Settings slot).
 ///   • File: Add App (⌘O), Install Windows App (⇧⌘O), Speedrun Timer (⌘T).
 ///   • Library: navigation to every section (⌘1–⌘7 for the library views).
@@ -29,6 +30,12 @@ struct UnportedCommands: Commands {
     private var ready: Bool { library.isConfigured }
 
     var body: some Commands {
+        // App menu: Check for Updates (Sparkle), right under About.
+        CommandGroup(after: .appInfo) {
+            Button("Check for Updates…") { AppUpdater.shared.checkForUpdates() }
+                .disabled(!AppUpdater.shared.canCheckForUpdates)
+        }
+
         // App menu: a real Settings entry (⌘,) pointing at the System page.
         CommandGroup(replacing: .appSettings) {
             Button("Settings…") { go(.updates) }

@@ -55,6 +55,7 @@ struct HelpView: View {
 
                 section("Updates", icon: "arrow.triangle.2.circlepath") {
                     para("The **System** page (also **Unported ▸ Settings…**, ⌘,) keeps the GPTK engine and the emulators up to date. Quit Steam and your Windows games before updating the engine: the previous one is kept as a backup.")
+                    para("Unported checks for a new version of itself once a day. When one is out, it shows what changed and offers to install it, then restarts. **Unported ▸ Check for Updates…** checks right away.")
                 }
 
                 section("Troubleshooting", icon: "wrench.and.screwdriver") {

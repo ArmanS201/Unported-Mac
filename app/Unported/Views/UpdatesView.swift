@@ -78,7 +78,7 @@ struct UpdatesView: View {
                 .font(.system(size: 28, weight: .semibold))
                 .tracking(-0.5)
                 .foregroundStyle(Theme.textPrimary)
-            Text("Keep the Wine/D3DMetal engine and the emulators (Switch, GameCube/Wii) up to date.")
+            Text("Keep Unported, the Wine/D3DMetal engine and the emulators (Switch, GameCube/Wii) up to date.")
                 .font(.system(size: 13))
                 .foregroundStyle(Theme.textSecondary)
         }
@@ -87,16 +87,37 @@ struct UpdatesView: View {
     // MARK: App
 
     private var appCard: some View {
-        card {
-            HStack(spacing: 14) {
-                icon("app.badge", Theme.accent)
-                VStack(alignment: .leading, spacing: 3) {
-                    Text("Unported Application").font(.system(size: 15, weight: .semibold))
-                        .foregroundStyle(Theme.textPrimary)
-                    Text("Version \(appVersion)")
-                        .font(.system(size: 12.5)).foregroundStyle(Theme.textSecondary)
+        @Bindable var updater = AppUpdater.shared
+        return card {
+            VStack(alignment: .leading, spacing: 14) {
+                HStack(spacing: 14) {
+                    icon("app.badge", Theme.accent)
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text("Unported Application").font(.system(size: 15, weight: .semibold))
+                            .foregroundStyle(Theme.textPrimary)
+                        Text("Version \(appVersion)")
+                            .font(.system(size: 12.5)).foregroundStyle(Theme.textSecondary)
+                    }
+                    Spacer()
+                    Button {
+                        updater.checkForUpdates()
+                    } label: {
+                        Label("Check", systemImage: "arrow.triangle.2.circlepath")
+                    }
+                    .buttonStyle(.bordered)
+                    .disabled(!updater.canCheckForUpdates)
                 }
-                Spacer()
+                Toggle(isOn: $updater.automaticallyChecksForUpdates) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Check for new versions automatically")
+                            .font(.system(size: 13, weight: .medium)).foregroundStyle(Theme.textPrimary)
+                        Text("Once a day. When a new version is out, Unported offers to install it and restart.")
+                            .font(.system(size: 11)).foregroundStyle(Theme.textTertiary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                .toggleStyle(.switch)
+                .tint(Theme.accent)
             }
         }
     }

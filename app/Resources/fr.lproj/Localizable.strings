@@ -229,7 +229,7 @@
 "Invalid launch." = "Lancement invalide.";
 "Its library and downloads stay in its dedicated prefix, isolated from your personal files." = "La bibliothèque et les téléchargements restent dans son préfixe dédié, isolé de vos fichiers personnels.";
 "It’s a copy of a game I own" = "C'est une copie d'un jeu que je possède";
-"Keep the Wine/D3DMetal engine and the emulators (Switch, GameCube/Wii) up to date." = "Gardez le moteur Wine/D3DMetal et les émulateurs (Switch, GameCube/Wii) à jour.";
+"Keep Unported, the Wine/D3DMetal engine and the emulators (Switch, GameCube/Wii) up to date." = "Gardez Unported, le moteur Wine/D3DMetal et les émulateurs (Switch, GameCube/Wii) à jour.";
 "Keeps the game in a single Wine window. Avoids multi-window glitches." = "Contient le jeu dans une seule fenêtre Wine. Évite les bugs multi-fenêtres.";
 "Key %lld" = "Touche %lld";
 "Keyboard" = "Clavier";
@@ -554,3 +554,7 @@
 "Version %@" = "Version %@";
 "–" = "–";
 "•" = "•";
+"Check for Updates…" = "Rechercher les mises à jour…";
+"Check for new versions automatically" = "Rechercher automatiquement les nouvelles versions";
+"Once a day. When a new version is out, Unported offers to install it and restart." = "Une fois par jour. Quand une nouvelle version sort, Unported propose de l'installer et de redémarrer.";
+"Unported checks for a new version of itself once a day. When one is out, it shows what changed and offers to install it, then restarts. **Unported ▸ Check for Updates…** checks right away." = "Unported recherche une nouvelle version de lui-même une fois par jour. Quand il y en a une, il montre ce qui change et propose de l'installer, puis redémarre. **Unported ▸ Rechercher les mises à jour…** lance la recherche tout de suite.";

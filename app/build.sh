@@ -28,6 +28,9 @@ echo "$SOURCES" | sed 's/^/    /'
 
 mkdir -p build
 
+# Sparkle, the in-place updater (downloaded and checked by sparkle.sh).
+source ./sparkle.sh
+
 echo "▸ Compiling Vulkan bridge (C)…"
 xcrun clang -c -target "$TARGET" -isysroot "$SDK" -O2 \
   Unported/Engine/vk/vkbridge.c -o build/vkbridge.o
@@ -45,6 +48,8 @@ xcrun swiftc \
   -import-objc-header Unported/Engine/vk/vkbridge.h \
   -framework SwiftUI -framework AppKit -framework UniformTypeIdentifiers \
   -framework Metal -framework QuartzCore \
+  -F "$SPARKLE_DIR" -framework Sparkle \
+  -Xlinker -rpath -Xlinker @executable_path/../Frameworks \
   -o "$BIN" \
   build/vkbridge.o \
   $SOURCES
@@ -54,6 +59,9 @@ rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$BIN" "$APP/Contents/MacOS/Unported"
 cp Info.plist "$APP/Contents/Info.plist"
+mkdir -p "$APP/Contents/Frameworks"
+ditto "$SPARKLE_DIR/Sparkle.framework" "$APP/Contents/Frameworks/Sparkle.framework"
+cp "$SPARKLE_DIR/LICENSE" "$APP/Contents/Resources/Sparkle-LICENSE.txt"
 
 # Localizations: English is the source language (Info.plist and the Swift strings),
 # fr.lproj holds the French translation. macOS picks one from the user's languages.
@@ -109,6 +117,14 @@ fi
 # exactly the bug we're trying to stop.
 if [ -n "${UNPORTED_SIGN_IDENTITY:-}" ]; then
   echo "▸ Signing with Developer ID ($UNPORTED_SIGN_IDENTITY)…"
+  # Sparkle's helpers first, inside out (Sparkle's documented order), then the app.
+  SPK="$APP/Contents/Frameworks/Sparkle.framework/Versions/B"
+  sign() { codesign --force --sign "$UNPORTED_SIGN_IDENTITY" --options runtime --timestamp "$@"; }
+  sign "$SPK/XPCServices/Installer.xpc"
+  sign --preserve-metadata=entitlements "$SPK/XPCServices/Downloader.xpc"
+  sign "$SPK/Autoupdate"
+  sign "$SPK/Updater.app"
+  sign "$APP/Contents/Frameworks/Sparkle.framework"
   codesign --force --sign "$UNPORTED_SIGN_IDENTITY" \
     --options runtime \
     --entitlements Unported.entitlements \
@@ -117,7 +133,7 @@ if [ -n "${UNPORTED_SIGN_IDENTITY:-}" ]; then
   codesign --verify --strict --deep "$APP"
 else
   echo "▸ Ad-hoc signing (local only: the app will not open on another Mac)…"
-  codesign --force --sign - --timestamp=none "$APP" >/dev/null 2>&1 || true
+  codesign --force --deep --sign - --timestamp=none "$APP" >/dev/null 2>&1 || true
 fi
 
 # Re-register with LaunchServices so Finder/Dock pick up the (possibly updated)

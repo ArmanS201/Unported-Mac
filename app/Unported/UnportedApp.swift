@@ -19,7 +19,10 @@ struct EmulatorLaunch: Hashable, Codable {
 /// `CommandGroup(replacing: .textFormatting)` only empties its items, it doesn't drop
 /// the menu container, so we strip it from the main menu at the AppKit level.
 final class UnportedAppDelegate: NSObject, NSApplicationDelegate {
-    func applicationDidFinishLaunching(_ notification: Notification) { removeFormatMenu() }
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        removeFormatMenu()
+        _ = AppUpdater.shared   // starts Sparkle: daily background check for a new version
+    }
 
     /// Double-clicking a `.unportedext` in the Finder lands here.
     func application(_ application: NSApplication, open urls: [URL]) {

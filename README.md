@@ -44,6 +44,8 @@ And around the games:
 - **DLSS for Windows games**, translated to MetalFX by D3DMetal, with one switch.
 - **Your Steam library on another disk**, moved and brought back from the settings.
 - **Extensions**: add your own pages to the app without rebuilding it.
+- **Updates of the app itself**: a signed copy checks once a day for a new version and
+  offers to install it, through [Sparkle](https://sparkle-project.org).
 
 ## How it works
 
@@ -81,7 +83,10 @@ offers each new version on its *Updates* page. You can also build it yourself.
 cd app && ./build.sh
 ```
 
-The app is in `app/build/Unported.app`. Run the unit tests with `app/tests/run.sh`.
+The app is in `app/build/Unported.app`. The first build downloads
+[Sparkle](https://github.com/sparkle-project/Sparkle), the update framework, and checks
+it against its pinned checksum (`app/sparkle.sh`). Run the unit tests with
+`app/tests/run.sh`.
 
 **2. Install the engine**
 
@@ -169,6 +174,8 @@ of them, each under its own license: the texts and the exact sources are inside 
   sources when needed.
 - [MoltenVK](https://github.com/KhronosGroup/MoltenVK), downloaded from its official
   releases for the cores that render with Vulkan.
+- [Sparkle](https://github.com/sparkle-project/Sparkle), which updates the app, under the
+  MIT license (its text ships in the app as `Contents/Resources/Sparkle-LICENSE.txt`).
 
 ## License
 

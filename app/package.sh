@@ -1,8 +1,9 @@
 #!/bin/bash
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Build Unported.app fresh and package it into a distributable, compressed .dmg
-# (the app + an /Applications drop target). The app is ad-hoc signed: on another
-# Mac, clear quarantine once after copying: see the printed instructions.
+# (the app + an /Applications drop target). With UNPORTED_SIGN_IDENTITY and
+# UNPORTED_NOTARY_PROFILE set, it is signed, notarized and written to appcast.xml for
+# Sparkle; otherwise it is ad-hoc signed: see the printed instructions.
 set -euo pipefail
 
 cd "$(dirname "$0")"
@@ -76,6 +77,48 @@ fi
 hdiutil detach -quiet "$MNT"
 rmdir "$MNT" 2>/dev/null || true
 
+# 5) Appcast: the entry Sparkle reads in the installed apps (appcast.xml at the
+#    repository root, SUFeedURL in Info.plist). Written only for a Developer ID signed,
+#    notarized .dmg: an update must open on every Mac. The .dmg gets an EdDSA signature
+#    from the private key in this Mac's keychain (Sparkle's generate_keys, account below);
+#    the public half is SUPublicEDKey. Lose that key and installed apps can no longer
+#    be updated: keep a backup (generate_keys --account … -x <file>) somewhere safe.
+SPARKLE_ACCOUNT="io.github.armans201.unported"
+APPCAST="../appcast.xml"
+if [ -n "${UNPORTED_SIGN_IDENTITY:-}" ] && [ -n "${UNPORTED_NOTARY_PROFILE:-}" ]; then
+  echo "▸ Signing the .dmg for Sparkle and writing the appcast…"
+  source ./sparkle.sh
+  ED="$("$SPARKLE_DIR/bin/sign_update" --account "$SPARKLE_ACCOUNT" "$DMG")"
+  [[ "$ED" == *'sparkle:edSignature="'* && "$ED" == *'length="'* ]] \
+    || { echo "✗ sign_update gave no signature: $ED"; exit 1; }
+  TAG="v$VERSION"
+  RELEASES="https://github.com/ArmanS201/Unported-Mac/releases"
+  MIN_OS="$(/usr/libexec/PlistBuddy -c "Print LSMinimumSystemVersion" Info.plist)"
+  cat > "$APPCAST" <<XML
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by app/package.sh: the newest version, read by Sparkle in installed apps. -->
+<rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle">
+  <channel>
+    <title>Unported</title>
+    <link>$RELEASES</link>
+    <item>
+      <title>Unported $VERSION</title>
+      <pubDate>$(LC_ALL=C date -u "+%a, %d %b %Y %H:%M:%S +0000")</pubDate>
+      <sparkle:version>$BUILD</sparkle:version>
+      <sparkle:shortVersionString>$VERSION</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>$MIN_OS</sparkle:minimumSystemVersion>
+      <sparkle:fullReleaseNotesLink>$RELEASES/tag/$TAG</sparkle:fullReleaseNotesLink>
+      <enclosure url="$RELEASES/download/$TAG/$(basename "$DMG")" type="application/octet-stream" $ED />
+    </item>
+  </channel>
+</rss>
+XML
+  xmllint --noout "$APPCAST"
+  echo "    ✓ appcast.xml: $VERSION (build $BUILD), release tag $TAG"
+else
+  echo "⚠️  appcast.xml NOT updated: only a Developer ID signed, notarized .dmg is offered as an update."
+fi
+
 SIZE="$(du -h "$DMG" | cut -f1)"
 echo ""
 echo "✓ Packaged: $DMG  (version $VERSION build $BUILD, $SIZE)"
@@ -91,3 +134,9 @@ else
   echo "  2. Ad-hoc signature: xattr -dr com.apple.quarantine /Applications/Unported.app, then right-click → Open."
 fi
 echo "  3. On first launch, Unported downloads the engine from the GitHub releases; Astris and the cores are downloaded on demand."
+if [ -n "${UNPORTED_SIGN_IDENTITY:-}" ] && [ -n "${UNPORTED_NOTARY_PROFILE:-}" ]; then
+  echo ""
+  echo "To offer it as an update to installed apps:"
+  echo "  1. Draft release v$VERSION on GitHub with $(basename "$DMG") attached."
+  echo "  2. Commit appcast.xml; publishing the release and pushing the commit go together."
+fi
