@@ -49,7 +49,7 @@ struct AstrisView: View {
             StoreIconView(logo: astrisLogo, initials: "AS",
                           gradient: [Color(red: 0.86, green: 0.13, blue: 0.16),
                                      Color(red: 0.45, green: 0.10, blue: 0.55)],
-                          size: 88)
+                          size: 88, symbol: "gamecontroller.circle")
                 .padding(.bottom, 20)
 
             Text("Astris")
