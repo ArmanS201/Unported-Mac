@@ -11,7 +11,7 @@
       <sparkle:shortVersionString>1.1.0</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
       <sparkle:fullReleaseNotesLink>https://github.com/ArmanS201/Unported-Mac/releases/tag/v1.1.0</sparkle:fullReleaseNotesLink>
-      <enclosure url="https://github.com/ArmanS201/Unported-Mac/releases/download/v1.1.0/Unported-1.1.0.dmg" type="application/octet-stream" sparkle:edSignature="gB+7fjhQD+hQ/RNkd77k+Q19kHwLYXJqTxYAw4eHofAA9OurNbD1uwkf8S/sqDxECWinKnlkVxe1p5UY4bj4DA==" length="6864209" />
+      <enclosure url="https://github.com/ArmanS201/Unported-Mac/releases/download/v1.1.0/Unported-1.1.0.dmg" type="application/octet-stream" sparkle:edSignature="8xIcE8wZdqySo9MV3UfdegaVGI+0ZUKCT1n9uQGVdCv8M2NtdXaMQXlWSFYPFoAc8Cyq9fAPorDxbehLrsZ6DA==" length="5784817" />
     </item>
   </channel>
 </rss>
