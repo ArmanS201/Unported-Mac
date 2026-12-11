@@ -43,6 +43,15 @@ hdiutil create -volname "$VOLNAME" -srcfolder "$STAGING" \
   -fs HFS+ -format UDZO -ov "$DMG" >/dev/null
 rm -rf "$STAGING"
 
+# Sign the disk image itself too, not only the app inside it: Apple recommends it, and
+# Gatekeeper then accepts the .dmg on its own (spctl -t open). Before notarization, so
+# the ticket covers the signed image.
+if [ -n "${UNPORTED_SIGN_IDENTITY:-}" ]; then
+  echo "▸ Signing the disk image…"
+  codesign --force --sign "$UNPORTED_SIGN_IDENTITY" --timestamp "$DMG"
+  codesign --verify --strict "$DMG"
+fi
+
 # 3) Notarize. Apple scans the .dmg and, once it passes, we staple the ticket
 #    *into* the .dmg so it opens even on a Mac that's offline. Skipped when no
 #    credentials profile is configured, with a loud warning, because an
@@ -75,6 +84,11 @@ else
   echo "    ⚠️  Gatekeeper REJECTS the app: it will bounce in the Dock elsewhere"
 fi
 hdiutil detach -quiet "$MNT"
+if spctl -a -t open --context context:primary-signature -vv "$DMG" 2>&1 | grep -q "accepted"; then
+  echo "    ✓ Gatekeeper accepts the .dmg itself"
+else
+  echo "    ⚠️  Gatekeeper does not accept the .dmg itself (unsigned or not notarized)"
+fi
 rmdir "$MNT" 2>/dev/null || true
 
 # 5) Appcast: the entry Sparkle reads in the installed apps (appcast.xml at the
