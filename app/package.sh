@@ -30,6 +30,18 @@ STAGING="build/dmg-staging"
 echo "▸ Verifying the app's signature…"
 codesign --verify --strict "$APP"
 
+# The appcast announces LSMinimumSystemVersion, and Sparkle only offers an update to Macs
+# at or above it. If the binary was compiled for a newer macOS than Info.plist says
+# (build.sh's TARGET raised alone), Macs in between would install an app that cannot
+# launch. Stop here instead.
+PLIST_MIN="$(/usr/libexec/PlistBuddy -c "Print LSMinimumSystemVersion" "$APP/Contents/Info.plist")"
+BIN_MIN="$(vtool -show-build "$APP/Contents/MacOS/Unported" | awk '/minos/{print $2; exit}')"
+if [ "$BIN_MIN" != "$PLIST_MIN" ]; then
+  echo "✗ The binary needs macOS $BIN_MIN but Info.plist says $PLIST_MIN: make them match (build.sh TARGET, Info.plist)."
+  exit 1
+fi
+echo "    ✓ macOS $PLIST_MIN or later (binary and Info.plist agree)"
+
 echo "▸ Staging bundle…"
 rm -rf "$STAGING" "$DMG"
 mkdir -p "$STAGING"
