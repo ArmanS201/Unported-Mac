@@ -110,6 +110,7 @@
 "Customize the keyboard and controller for each emulated system." = "Personnalisez le clavier et la manette pour chaque système émulé.";
 "Details are in engine-packager/README.md." = "Le détail est dans engine-packager/README.md.";
 "DirectX 11 and 12 games see an NVIDIA RTX card and can offer DLSS, which D3DMetal translates to MetalFX. Turn it off if a game misbehaves. For games launched from Steam, the change applies the next time Steam starts." = "Les jeux DirectX 11 et 12 voient une carte NVIDIA RTX et peuvent proposer le DLSS, traduit en MetalFX par D3DMetal. À désactiver si un jeu se comporte mal. Pour les jeux lancés depuis Steam, le changement s'applique au prochain démarrage de Steam.";
+"Requires macOS 26 or later: D3DMetal does not translate DLSS to MetalFX on earlier versions." = "Nécessite macOS 26 ou plus récent : D3DMetal ne traduit pas le DLSS en MetalFX sur les versions antérieures.";
 "Display" = "Affichage";
 "Dolphin is installed the first time you launch a GameCube/Wii game." = "Dolphin s'installe au premier lancement d'un jeu GameCube/Wii.";
 "Dolphin is up to date." = "Dolphin est à jour.";

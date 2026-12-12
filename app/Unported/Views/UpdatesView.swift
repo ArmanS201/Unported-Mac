@@ -174,17 +174,24 @@ struct UpdatesView: View {
                 }
                 .toggleStyle(.switch)
                 .tint(Theme.accent)
-                Toggle(isOn: $dlssMetalFX) {
+                Toggle(isOn: MetalFXDLSS.isSupported ? $dlssMetalFX : .constant(false)) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("DLSS via MetalFX")
                             .font(.system(size: 13, weight: .medium)).foregroundStyle(Theme.textPrimary)
-                        Text("DirectX 11 and 12 games see an NVIDIA RTX card and can offer DLSS, which D3DMetal translates to MetalFX. Turn it off if a game misbehaves. For games launched from Steam, the change applies the next time Steam starts.")
-                            .font(.system(size: 11)).foregroundStyle(Theme.textTertiary)
-                            .fixedSize(horizontal: false, vertical: true)
+                        if MetalFXDLSS.isSupported {
+                            Text("DirectX 11 and 12 games see an NVIDIA RTX card and can offer DLSS, which D3DMetal translates to MetalFX. Turn it off if a game misbehaves. For games launched from Steam, the change applies the next time Steam starts.")
+                                .font(.system(size: 11)).foregroundStyle(Theme.textTertiary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        } else {
+                            Text("Requires macOS 26 or later: D3DMetal does not translate DLSS to MetalFX on earlier versions.")
+                                .font(.system(size: 11)).foregroundStyle(Theme.textTertiary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
                     }
                 }
                 .toggleStyle(.switch)
                 .tint(Theme.accent)
+                .disabled(!MetalFXDLSS.isSupported)
                 Divider().opacity(0.4)
                 StorageMoveRow(place: SteamManager.storage, title: String(localized: "Steam and Games Storage"),
                                busyReason: { WineRunner.isSteamClientRunning() ? String(localized: "Quit Steam before moving it.") : nil })
@@ -484,7 +491,7 @@ struct UpdatesView: View {
         content()
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(16)
-            .glassEffect(.regular, in: .rect(cornerRadius: 14))
+            .glassBackground(cornerRadius: 14)
     }
 
     private func icon(_ symbol: String, _ tint: Color) -> some View {

@@ -12,7 +12,7 @@ if [[ -z "${DEVELOPER_DIR:-}" && "$(xcode-select -p)" == *CommandLineTools* ]]; 
   done
 fi
 SDK="$(xcrun --sdk macosx --show-sdk-path)"
-TARGET="arm64-apple-macosx26.0"
+TARGET="arm64-apple-macosx15.0"
 OUT="build/unported-tests"
 
 mkdir -p build

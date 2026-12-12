@@ -152,7 +152,7 @@ struct AppTileView: View {
             }
             .padding(18)
             .frame(maxWidth: .infinity)
-            .glassEffect(.regular.interactive(), in: .rect(cornerRadius: Theme.rLg))
+            .glassBackground(cornerRadius: Theme.rLg, interactive: true)
             .overlay {
                 if savesDropTargeted {
                     RoundedRectangle(cornerRadius: Theme.rLg)

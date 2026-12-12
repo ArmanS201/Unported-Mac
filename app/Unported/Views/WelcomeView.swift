@@ -55,7 +55,7 @@ struct WelcomeView: View {
             }
         }
         .padding(40)
-        .glassEffect(.regular, in: .rect(cornerRadius: Theme.r2xl))
+        .glassBackground(cornerRadius: Theme.r2xl)
     }
 
     /// The bundled app logo (falls back to a generated squircle if missing).

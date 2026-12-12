@@ -117,7 +117,7 @@ struct SidebarView: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(10)
-            .glassEffect(.regular, in: .rect(cornerRadius: 12))
+            .glassBackground(cornerRadius: 12)
         }
         .padding(12)
     }

@@ -1,6 +1,6 @@
 #!/bin/bash
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Build Unported.app as a standalone macOS 26 app bundle (no Xcode project required).
+# Build Unported.app as a standalone macOS 15 app bundle (no Xcode project required).
 set -euo pipefail
 
 cd "$(dirname "$0")"
@@ -18,7 +18,7 @@ if [[ -z "${DEVELOPER_DIR:-}" && "$(xcode-select -p)" == *CommandLineTools* ]]; 
   [[ -n "${DEVELOPER_DIR:-}" ]] && echo "▸ Toolchain: $DEVELOPER_DIR"
 fi
 SDK="$(xcrun --sdk macosx --show-sdk-path)"
-TARGET="arm64-apple-macosx26.0"
+TARGET="arm64-apple-macosx15.0"
 APP="build/Unported.app"
 BIN="build/Unported"
 
@@ -81,7 +81,7 @@ if [ -d "$ICON_COMPOSER" ]; then
   rm -rf "$ICON_OUT"; mkdir -p "$ICON_OUT"
   xcrun actool --output-format human-readable-text --errors --warnings \
     --app-icon AppIcon --include-all-app-icons \
-    --platform macosx --minimum-deployment-target 26.0 --target-device mac \
+    --platform macosx --minimum-deployment-target 15.0 --target-device mac \
     --output-partial-info-plist "$ICON_OUT/partial.plist" \
     --compile "$ICON_OUT" "$ICON_COMPOSER" >/dev/null
   cp "$ICON_OUT/Assets.car" "$ICON_OUT/AppIcon.icns" "$APP/Contents/Resources/"

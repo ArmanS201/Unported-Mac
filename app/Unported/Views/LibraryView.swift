@@ -112,11 +112,10 @@ struct LibraryView: View {
                 .navigationSplitViewColumnWidth(min: 200, ideal: 220, max: 260)
         } detail: {
             detailContent
-                // No toolbar background: macOS otherwise draws a hard-edged band over
-                // the scrolled content when the pointer is over the toolbar. A soft
-                // fade keeps the toolbar controls legible instead.
-                .toolbarBackgroundVisibility(.hidden, for: .windowToolbar)
-                .scrollEdgeEffectStyle(.soft, for: .top)
+                // No toolbar background on macOS 26: macOS otherwise draws a hard-edged
+                // band over the scrolled content when the pointer is over the toolbar.
+                // A soft fade keeps the toolbar controls legible instead (see softToolbarEdge).
+                .softToolbarEdge()
                 .navigationTitle("")
                 .toolbar { toolbarContent }
         }
@@ -481,7 +480,7 @@ struct LibraryView: View {
                     .font(.system(size: 15, weight: .semibold))
                     .foregroundStyle(Theme.accent)
                     .padding(.horizontal, 28).padding(.vertical, 18)
-                    .glassEffect(.regular, in: .rect(cornerRadius: Theme.rMd))
+                    .glassBackground(cornerRadius: Theme.rMd)
             )
             .padding(10)
             .allowsHitTesting(false)
@@ -1037,7 +1036,7 @@ private struct SpeedrunTile: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             .frame(maxWidth: .infinity, minHeight: 176)
-            .glassEffect(.regular.interactive(), in: .rect(cornerRadius: Theme.rLg))
+            .glassBackground(cornerRadius: Theme.rLg, interactive: true)
         }
         .buttonStyle(.plain)
     }

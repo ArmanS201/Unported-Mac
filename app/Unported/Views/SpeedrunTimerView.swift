@@ -269,7 +269,7 @@ struct SpeedrunTimerView: View {
     private let gold = Color(red: 0.92, green: 0.68, blue: 0.12)
 
     var body: some View {
-        GlassEffectContainer(spacing: 14) {
+        Group {
             VStack(spacing: 8) {
                 compactBubble
                 if expanded { detail }
@@ -280,7 +280,7 @@ struct SpeedrunTimerView: View {
             // `.interactive()` gives the real Liquid-Glass material (light/specular that
             // reacts), and the soft shadow makes it read as a floating element rather than
             // flat transparent glass.
-            .glassEffect(.regular.interactive(), in: .rect(cornerRadius: 28))
+            .glassBackground(cornerRadius: 28, interactive: true)
             .shadow(color: .black.opacity(0.28), radius: 16, x: 0, y: 9)
             // The window has no title bar, so the bubble itself is the drag handle. Use
             // `contentShape` + `simultaneousGesture` so the WHOLE capsule is grabbable
@@ -289,6 +289,7 @@ struct SpeedrunTimerView: View {
             .contentShape(.rect(cornerRadius: 28))
             .simultaneousGesture(WindowDragGesture())
         }
+        .inGlassContainer(spacing: 14)
         .padding(11)
         .animation(.spring(response: 0.32, dampingFraction: 0.84), value: expanded)
         .navigationTitle("Timer · \(launch.name)")
@@ -352,18 +353,18 @@ struct SpeedrunTimerView: View {
             Button(action: timer.primaryAction) {
                 Label(primaryLabel, systemImage: primarySymbol).frame(maxWidth: .infinity)
             }
-            .buttonStyle(.glassProminent)
+            .glassButtonStyle(prominent: true)
             .tint(timer.isRunning ? green : Theme.accent)
             .keyboardShortcut(.space, modifiers: [])
 
             Button(action: timer.pause) { Image(systemName: "pause.fill") }
-                .buttonStyle(.glass).disabled(!timer.isRunning)
+                .glassButtonStyle().disabled(!timer.isRunning)
                 .keyboardShortcut("p", modifiers: []).help("Pause (P)")
             Button(action: timer.finish) { Image(systemName: "flag.pattern.checkered") }
-                .buttonStyle(.glass).disabled(!timer.isRunning)
+                .glassButtonStyle().disabled(!timer.isRunning)
                 .keyboardShortcut(.return, modifiers: []).help("Finish: saves PB and golds (Return)")
             Button(action: timer.resetRun) { Image(systemName: "arrow.counterclockwise") }
-                .buttonStyle(.glass).disabled(!timer.hasStarted)
+                .glassButtonStyle().disabled(!timer.hasStarted)
                 .keyboardShortcut("r", modifiers: []).help("New run: keeps records (R)")
         }
         .controlSize(.small)

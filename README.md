@@ -10,7 +10,7 @@ Windows games, Steam, Nintendo Switch, GameCube, Wii and retro consoles,
 launched from a single native macOS app.
 
 [![License: GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-blue)](LICENSE)
-![macOS 26+](https://img.shields.io/badge/macOS-26%2B-black)
+![macOS 15+](https://img.shields.io/badge/macOS-15%2B-black)
 ![Apple silicon](https://img.shields.io/badge/Apple%20silicon-required-black)
 ![Swift](https://img.shields.io/badge/Swift-F05138)
 ![SwiftUI](https://img.shields.io/badge/UI-SwiftUI-0A84FF)
@@ -42,7 +42,7 @@ And around the games:
 - **Speedrun timer**: splits, personal best and best segments, one timer per game.
 - **Live panel** while a game runs: CPU and memory load, thermal state and play time.
   Apple's Metal HUD shows the frame rate on the game itself.
-- **DLSS for Windows games**, translated to MetalFX by D3DMetal, with one switch.
+- **DLSS for Windows games**, translated to MetalFX by D3DMetal, with one switch (macOS 26 or later).
 - **Your Steam library on another disk**, moved and brought back from the settings.
 - **Extensions**: add your own pages to the app without rebuilding it.
 - **Updates of the app itself**: a signed copy checks once a day for a new version and
@@ -70,7 +70,8 @@ offers each new version on its *Updates* page. You can also build it yourself.
 
 ## Requirements
 
-- A Mac with **Apple silicon** and **macOS 26** or later.
+- A Mac with **Apple silicon** and **macOS 15 Sequoia** or later. DLSS via MetalFX needs
+  macOS 26, and the Liquid Glass look appears on macOS 26 and later.
 - **Rosetta 2**: the Wine engine is an Intel (x86_64) program. The app offers to install it.
 - Optional, to build the app yourself: **Xcode 26**.
 - Optional, to build the engine yourself: **Homebrew**, a free **Apple developer
@@ -221,7 +222,8 @@ tournent pas sur Mac : jeux Windows (Wine et D3DMetal d'Apple), Steam, Nintendo 
 (avec Astris), GameCube et Wii (avec Dolphin) et consoles rétro (cœurs libretro intégrés).
 L'interface est en anglais et en français, selon la langue du Mac.
 
-Il faut un Mac Apple silicon sous macOS 26. L'app, signée et notarisée, se télécharge en
+Il faut un Mac Apple silicon sous macOS 15 Sequoia ou plus récent (macOS 26 pour le DLSS
+via MetalFX). L'app, signée et notarisée, se télécharge en
 dmg dans les releases du projet et se met à jour toute seule ; on peut aussi la construire
 soi-même (`app/build.sh`). Elle télécharge son moteur depuis les mêmes releases et le tient
 à jour ; on peut aussi le construire soi-même (`engine-packager`, à partir du Game Porting
@@ -245,7 +247,8 @@ Bibliothek zusammenführt: Windows-Spiele (Wine und Apples D3DMetal), Steam, Nin
 Switch (mit Astris), GameCube und Wii (mit Dolphin) sowie Retro-Konsolen (integrierte
 libretro-Cores). Die Benutzeroberfläche ist auf Englisch und Französisch, je nach Sprache des Mac.
 
-Benötigt wird ein Mac mit Apple Silicon und macOS 26. Die signierte und notarisierte App
+Benötigt wird ein Mac mit Apple Silicon und macOS 15 Sequoia oder neuer (macOS 26 für DLSS
+über MetalFX). Die signierte und notarisierte App
 gibt es als dmg in den Releases des Projekts; sie aktualisiert sich selbst. Man kann sie auch
 selbst bauen (`app/build.sh`). Ihre Engine lädt die App aus denselben Releases herunter und
 hält sie aktuell; man kann sie auch selbst bauen (`engine-packager`, aus Apples Game Porting

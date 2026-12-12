@@ -29,7 +29,7 @@ struct ExtensionTile: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             .frame(maxWidth: .infinity, minHeight: 176)
-            .glassEffect(.regular.interactive(), in: .rect(cornerRadius: Theme.rLg))
+            .glassBackground(cornerRadius: Theme.rLg, interactive: true)
         }
         .buttonStyle(.plain)
         .contextMenu {

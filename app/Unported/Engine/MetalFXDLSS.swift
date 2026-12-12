@@ -19,7 +19,14 @@ import Foundation
 enum MetalFXDLSS {
     /// System page switch (`@AppStorage` on the same key). On by default.
     static let settingKey = "UnportedDLSSMetalFX"
-    static var isEnabled: Bool { UserDefaults.standard.object(forKey: settingKey) as? Bool ?? true }
+    /// D3DMetal only translates DLSS to MetalFX on macOS 26 and later (Apple's Read Me for
+    /// GPTK 4.0 beta 3, `D3DM_ENABLE_METALFX`). Earlier, the switch stays off: the NVIDIA
+    /// identity alone would make games offer a DLSS that cannot work.
+    static var isSupported: Bool { ProcessInfo.processInfo.isOperatingSystemAtLeast(
+        OperatingSystemVersion(majorVersion: 26, minorVersion: 0, patchVersion: 0)) }
+    static var isEnabled: Bool {
+        isSupported && (UserDefaults.standard.object(forKey: settingKey) as? Bool ?? true)
+    }
 
     /// Read by D3DMetal. IDs must keep the `0x`: without it D3DMetal parses them as decimal.
     static let variables: [(name: String, value: String)] = [

@@ -138,7 +138,7 @@ echo ""
 echo "✓ Packaged: $DMG  (version $VERSION build $BUILD, $SIZE)"
 shasum -a 256 "$DMG"
 echo ""
-echo "On the OTHER Mac (Apple silicon, macOS 26 or later):"
+echo "On the OTHER Mac (Apple silicon, macOS 15 or later):"
 echo "  1. Open the .dmg and drag Unported.app to Applications."
 if [ -n "${UNPORTED_NOTARY_PROFILE:-}" ]; then
   echo "  2. Launch Unported normally (Developer ID + notarized: no xattr, no Open menu needed)."

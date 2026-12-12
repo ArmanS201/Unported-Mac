@@ -83,7 +83,7 @@ struct AstrisView: View {
             }
         }
         .padding(40)
-        .glassEffect(.regular, in: .rect(cornerRadius: Theme.r2xl))
+        .glassBackground(cornerRadius: Theme.r2xl)
     }
 
     // MARK: Installed (open standalone / update)
