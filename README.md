@@ -86,6 +86,8 @@ Download `Unported-<version>.dmg` from the latest app release (tag `v…`) in th
 into *Applications*. The app is signed and notarized by Apple. It then checks for new
 versions of itself once a day and offers to install them.
 
+On macOS 15 Sequoia, version 1.1.0 has its own file: `Unported-1.1.0-macOS15.dmg`.
+
 <details>
 <summary><b>Or build the app yourself</b></summary>
 
