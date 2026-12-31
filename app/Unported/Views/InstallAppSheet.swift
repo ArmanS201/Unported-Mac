@@ -212,7 +212,7 @@ struct InstallAppSheet: View {
             case .failed(let msg):
                 phase = .failed(msg)
             case .installed(let prefix):
-                let exes = await Task.detached { WineRunner.installedExecutables(in: prefix) }.value
+                let exes = await Task.detached { InstalledPrograms.find(in: prefix) }.value
                 if exes.isEmpty {
                     phase = .failed(String(localized: "No installed program was found. Add the executable manually with “Add App”."))
                 } else {

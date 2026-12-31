@@ -278,21 +278,27 @@ final class SteamManager {
                                               windowsName: windowsImageName(pid: app.processIdentifier))
         }
         guard !clients.isEmpty else { return false }
-        let info = CGWindowListCopyWindowInfo([.optionAll, .excludeDesktopElements], kCGNullWindowID)
+        guard let pid = SteamClientWindow.ownerToActivate(
+                  windows: windowList(), clientPIDs: Set(clients.map(\.processIdentifier))),
+              let app = clients.first(where: { $0.processIdentifier == pid }) else { return false }
+        return app.activate(from: .current, options: [.activateAllWindows])
+    }
+
+    /// The windows of all apps. Only the on-screen list is ordered, front to back.
+    static func windowList(onScreenOnly: Bool = false) -> [SteamClientWindow.Window] {
+        let info = CGWindowListCopyWindowInfo([onScreenOnly ? .optionOnScreenOnly : .optionAll, .excludeDesktopElements],
+                                              kCGNullWindowID)
             as? [[String: Any]] ?? []
-        let windows = info.compactMap { w -> SteamClientWindow.Window? in
+        return info.compactMap { w -> SteamClientWindow.Window? in
             guard let pid = (w[kCGWindowOwnerPID as String] as? NSNumber)?.int32Value,
                   let layer = (w[kCGWindowLayer as String] as? NSNumber)?.intValue,
                   let dict = w[kCGWindowBounds as String] as? NSDictionary,
                   let bounds = CGRect(dictionaryRepresentation: dict) else { return nil }
             return SteamClientWindow.Window(ownerPID: pid, layer: layer,
                                             width: bounds.width, height: bounds.height,
-                                            isOnScreen: (w[kCGWindowIsOnscreen as String] as? NSNumber)?.boolValue ?? false)
+                                            isOnScreen: (w[kCGWindowIsOnscreen as String] as? NSNumber)?.boolValue ?? false,
+                                            id: (w[kCGWindowNumber as String] as? NSNumber)?.uint32Value ?? 0)
         }
-        guard let pid = SteamClientWindow.ownerToActivate(
-                  windows: windows, clientPIDs: Set(clients.map(\.processIdentifier))),
-              let app = clients.first(where: { $0.processIdentifier == pid }) else { return false }
-        return app.activate(from: .current, options: [.activateAllWindows])
     }
 
     /// The `.exe` a Wine process runs, read from its command line (see
@@ -353,6 +359,7 @@ final class SteamManager {
             // First-time prefix init.
             if !FileManager.default.fileExists(atPath: prefix.appendingPathComponent("system.reg").path) {
                 _ = await runWine(winePath, ["wineboot", "--init"], environment, prefix)
+                await WinePrefix.waitUntilIdle(prefix, winePath: winePath)
             }
             // Run the installer from inside C:. A prefix that already ran Steam has its
             // Z: drive jailed (WineRunner.hardenPrefix), so a `/private/tmp/…` path is

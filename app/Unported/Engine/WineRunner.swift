@@ -120,6 +120,7 @@ final class WineRunner {
                     }
                     return
                 }
+                await WinePrefix.waitUntilIdle(prefixURL, winePath: winePath)
             }
 
             // Migrate prefixes built by an older engine (e.g. Wine 7.7 → 9.0). Without
@@ -803,7 +804,7 @@ final class WineRunner {
     /// Runs a Windows installer (`setup.exe` / `.msi`) under Wine in its own dedicated
     /// prefix, so the program it lays down (into `C:\Program Files…`) keeps its registry
     /// and dependencies. The user drives the installer's own wizard in the Wine window;
-    /// we wait for it to exit, then `installedExecutables(in:)` finds what to add. The
+    /// we wait for it to exit, then `InstalledPrograms.find(in:)` finds what to add. The
     /// prefix is reused by the resulting library entry (same `prefixName`), so the game
     /// launches with everything the installer set up.
     func runInstaller(_ installer: URL, env: EngineEnvironment, prefixName: String,
@@ -822,6 +823,7 @@ final class WineRunner {
                 try? FileManager.default.createDirectory(at: prefixURL, withIntermediateDirectories: true)
                 let code = await Self.runProcess(winePath, ["wineboot", "--init"], environment, prefixURL, log: log)
                 if code != 0 { return .failed(String(localized: "Could not initialize the Wine prefix (code \(code)).")) }
+                await WinePrefix.waitUntilIdle(prefixURL, winePath: winePath)
             }
             // Expose the installer file to Wine via a mapped drive (no prefix hardening:
             // the installer must write into C: and may read assets next to itself).
@@ -832,37 +834,12 @@ final class WineRunner {
                 : [dosInstaller]
             // Installers often relaunch a child and exit nonzero: don't hard-fail on the
             // code; the prefix scan that follows is the real success signal.
+            let focus = await InstallerFocus.watch()
             let code = await Self.runProcess(winePath, args, environment, prefixURL, log: log)
+            focus.cancel()
             await log(String(localized: "Installer finished (code \(code))."))
             return .installed(prefix: prefixURL)
         }.value
-    }
-
-    /// Scans a just-installed prefix for launchable executables, biggest-first (the main
-    /// program is usually the largest), skipping obvious non-games (uninstallers, runtime
-    /// redistributables). Returns [] if nothing usable was found.
-    nonisolated static func installedExecutables(in prefix: URL) -> [URL] {
-        let fm = FileManager.default
-        let roots = ["drive_c/Program Files", "drive_c/Program Files (x86)"]
-            .map { prefix.appendingPathComponent($0, isDirectory: true) }
-        let skip = ["uninst", "unins000", "vcredist", "vc_redist", "dxsetup", "dotnet",
-                    "redist", "setup", "crashpad", "crashhandler", "crashreport",
-                    "webhelper", "notification_helper"]
-        var found: [(url: URL, size: Int)] = []
-        for root in roots {
-            guard let en = fm.enumerator(at: root, includingPropertiesForKeys: [.fileSizeKey],
-                                         options: [.skipsHiddenFiles]) else { continue }
-            var visited = 0
-            for case let url as URL in en {
-                visited += 1; if visited > 20000 { break }
-                guard url.pathExtension.lowercased() == "exe" else { continue }
-                let name = url.deletingPathExtension().lastPathComponent.lowercased()
-                if skip.contains(where: { name.contains($0) }) { continue }
-                let size = (try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0
-                found.append((url, size))
-            }
-        }
-        return found.sorted { $0.size > $1.size }.map(\.url)
     }
 
     /// Runs a process to completion, streaming its output to `log`. Like `runToCompletion`

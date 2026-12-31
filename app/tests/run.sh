@@ -29,6 +29,8 @@ xcrun swiftc -target "$TARGET" -sdk "$SDK" -O \
   Unported/Engine/SteamClientLog.swift \
   Unported/Engine/SteamClientFocus.swift \
   Unported/Engine/WineHost.swift \
+  Unported/Engine/WinePrefix.swift \
+  Unported/Engine/InstalledPrograms.swift \
   Unported/Engine/AntiCheat.swift \
   Unported/Engine/ExtensionManifest.swift \
   Unported/Engine/SwitchOwnership.swift \

@@ -72,6 +72,8 @@ enum SteamClientWindow {
         let width: Double
         let height: Double
         let isOnScreen: Bool
+        /// The window server's number, unique per window.
+        var id: UInt32 = 0
     }
 
     /// Smaller windows are tooltips, menus or hidden helper windows, not Steam's UI.
@@ -90,5 +92,34 @@ enum SteamClientWindow {
                 return a.width * a.height < b.width * b.height
             }?
             .ownerPID
+    }
+}
+
+/// Which windows of a Windows installer to bring forward (see `InstallerFocus`).
+enum InstallerWindow {
+    /// Whether a running macOS app is a Wine process: the loader itself (`WineHost`),
+    /// or, without the host, a process named after its `.exe`.
+    static func isWine(executableName: String?, windowsName: String?) -> Bool {
+        executableName == "wine" || windowsName?.lowercased().hasSuffix(".exe") == true
+    }
+
+    /// The installer's windows not handled yet: visible, normal layer, and large enough to
+    /// be a real dialog.
+    static func new(in windows: [SteamClientWindow.Window], installerPIDs: Set<Int32>,
+                    seen: Set<UInt32>) -> [SteamClientWindow.Window] {
+        windows.filter { installerPIDs.contains($0.ownerPID) && !seen.contains($0.id) && isDialog($0) }
+    }
+
+    /// Whether one of our own windows is in front of `window`. `windows` is ordered front
+    /// to back. The order is what the user sees: macOS can report the installer as the
+    /// active app while its window is still behind ours.
+    static func isBehindUs(_ window: SteamClientWindow.Window, in windows: [SteamClientWindow.Window],
+                           ourPID: Int32) -> Bool {
+        windows.prefix { $0.id != window.id }.contains { $0.ownerPID == ourPID && isDialog($0) }
+    }
+
+    private static func isDialog(_ w: SteamClientWindow.Window) -> Bool {
+        w.isOnScreen && w.layer == 0
+            && w.width >= SteamClientWindow.minimumSide && w.height >= SteamClientWindow.minimumSide
     }
 }

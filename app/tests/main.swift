@@ -664,6 +664,101 @@ do {
     check(SwitchOwnership.refuseLabel(count: 2) == "Don’t Add Them", "plural refusal")
 }
 
+// MARK: InstallerWindow
+
+print("InstallerWindow")
+do {
+    check(InstallerWindow.isWine(executableName: "wine", windowsName: "setup.tmp")
+          && InstallerWindow.isWine(executableName: "whatever", windowsName: "Setup.EXE"),
+          "installer: Wine loader or .exe name recognised")
+    check(!InstallerWindow.isWine(executableName: "Safari", windowsName: "Safari")
+          && !InstallerWindow.isWine(executableName: nil, windowsName: nil),
+          "installer: a macOS app is not Wine")
+    func window(_ id: UInt32, pid: Int32 = 7, layer: Int = 0, side: Double = 300, shown: Bool = true) -> SteamClientWindow.Window {
+        .init(ownerPID: pid, layer: layer, width: side, height: side, isOnScreen: shown, id: id)
+    }
+    let all = [window(1, pid: 9), window(2, shown: false), window(3, side: 1), window(4, layer: 25), window(5), window(6)]
+    check(InstallerWindow.new(in: all, installerPIDs: [7], seen: []).map(\.id) == [5, 6],
+          "installer: only its visible dialogs, front to back")
+    check(InstallerWindow.new(in: all, installerPIDs: [7], seen: [5]).map(\.id) == [6],
+          "installer: a window already brought forward is left alone")
+    let ours = window(9, pid: 1), dialog = window(5)
+    check(InstallerWindow.isBehindUs(dialog, in: [ours, dialog], ourPID: 1)
+          && !InstallerWindow.isBehindUs(dialog, in: [dialog, ours], ourPID: 1),
+          "installer: hidden only when our window is in front of it")
+    check(!InstallerWindow.isBehindUs(dialog, in: [window(8, pid: 1, side: 1), window(7, pid: 3), dialog], ourPID: 1),
+          "installer: another app's window or a tiny one of ours doesn't count")
+}
+
+// MARK: InstalledPrograms
+
+print("InstalledPrograms")
+do {
+    let fm = FileManager.default
+    let prefix = fm.temporaryDirectory.appendingPathComponent("unported-programs-\(UUID().uuidString)")
+    defer { try? fm.removeItem(at: prefix) }
+    /// A minimal Windows executable: DOS header, Wine's marker or not, subsystem, size.
+    func program(_ path: String, wine: Bool = false, console: Bool = false, size: Int = 1000) {
+        var b = [UInt8](repeating: 0, count: size)
+        b[0] = 0x4D; b[1] = 0x5A; b[0x3C] = 0x80
+        if wine { b.replaceSubrange(0x40..<0x50, with: Array("Wine builtin DLL".utf8)) }
+        b[0x80] = 0x50; b[0x81] = 0x45
+        b[0x80 + 24 + 68] = console ? 3 : 2
+        let url = prefix.appendingPathComponent("drive_c/" + path)
+        try! fm.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try! Data(b).write(to: url)
+    }
+    func names() -> [String] { InstalledPrograms.find(in: prefix).map(\.lastPathComponent) }
+
+    program("Program Files/Windows NT/Accessories/wordpad.exe", wine: true, size: 9000)
+    program("Program Files (x86)/Internet Explorer/iexplore.exe", wine: true, size: 9000)
+    program("windows/system32/tool.exe")
+    check(names().isEmpty, "Wine's own programs are never offered")
+
+    program("users/crossover/AppData/Local/Programs/Demo/demo.exe", console: true, size: 5000)
+    program("users/crossover/AppData/Local/Programs/Demo/demow.exe", size: 5000)
+    program("users/crossover/AppData/Local/Programs/Demo/unins000.exe", size: 7000)
+    program("users/crossover/AppData/Local/Temp/is-1.tmp/helper.exe", size: 8000)
+    check(names() == ["demow.exe", "demo.exe"], "per-user install found, windowed program first, no uninstaller or temporary file")
+
+    program("Program Files/Game/game.exe", size: 6000)
+    program("GOG Games/Other/other.exe", size: 5500)
+    check(names() == ["game.exe", "other.exe", "demow.exe", "demo.exe"], "Program Files and folders on C: found, largest first")
+}
+
+// MARK: WinePrefix.waitUntilIdle
+
+print("WinePrefix")
+do {
+    let fm = FileManager.default
+    let tmp = fm.temporaryDirectory.appendingPathComponent("unported-prefix-\(UUID().uuidString)")
+    defer { try? fm.removeItem(at: tmp) }
+    let prefix = tmp.appendingPathComponent("prefix")
+    try! fm.createDirectory(at: prefix, withIntermediateDirectories: true)
+    /// An engine `bin` folder whose `wineserver` is this shell script.
+    func fakeEngine(_ name: String, _ script: String) -> String {
+        let bin = tmp.appendingPathComponent("\(name)/bin")
+        try! fm.createDirectory(at: bin, withIntermediateDirectories: true)
+        let server = bin.appendingPathComponent("wineserver")
+        try! ("#!/bin/sh\n" + script).write(to: server, atomically: true, encoding: .utf8)
+        try! fm.setAttributes([.posixPermissions: 0o755], ofItemAtPath: server.path)
+        return bin.appendingPathComponent("wine64").path
+    }
+
+    let normal = fakeEngine("normal", "sleep 0.5; echo \"$1\" > \"$WINEPREFIX/idle\"\n")
+    let idle = await WinePrefix.waitUntilIdle(prefix, winePath: normal)
+    let seen = try? String(contentsOf: prefix.appendingPathComponent("idle"), encoding: .utf8)
+    check(idle && seen == "-w\n", "returns once `wineserver -w` is over, on the right prefix")
+
+    let stuck = fakeEngine("stuck", "exec sleep 20\n")
+    let start = Date()
+    let gaveUp = await !WinePrefix.waitUntilIdle(prefix, winePath: stuck, timeout: 0.5)
+    check(gaveUp && Date().timeIntervalSince(start) < 5, "a server that never stops doesn't block the launch")
+
+    let missing = await WinePrefix.waitUntilIdle(prefix, winePath: tmp.appendingPathComponent("none/bin/wine64").path)
+    check(!missing, "no wineserver in the engine: reported, no crash")
+}
+
 print("")
 if failures == 0 { print("All tests passed ✅"); exit(0) }
 else { print("\(failures) test(s) failed ❌"); exit(1) }
