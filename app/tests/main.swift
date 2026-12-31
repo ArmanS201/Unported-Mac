@@ -780,6 +780,45 @@ do {
     check(never && Date().timeIntervalSince(start) < 3, "code 42 with no Steam afterwards: gives up")
 }
 
+// MARK: CustomLogo (the image chosen as a tile's logo)
+
+print("CustomLogo")
+do {
+    let fm = FileManager.default
+    let tmp = fm.temporaryDirectory.appendingPathComponent("unported-logo-\(UUID().uuidString)")
+    let logos = tmp.appendingPathComponent("Logos")
+    let desktop = tmp.appendingPathComponent("Desktop")
+    try fm.createDirectory(at: desktop, withIntermediateDirectories: true)
+    defer { try? fm.removeItem(at: tmp) }
+    func names() -> [String] { ((try? fm.contentsOfDirectory(atPath: logos.path)) ?? []).sorted() }
+    func bytes(_ path: String?) -> Data? { path.flatMap { fm.contents(atPath: $0) } }
+
+    let game = UUID(), other = UUID()
+    let shot = desktop.appendingPathComponent("Capture d\u{2019}e\u{301}cran.PNG")
+    try Data("one".utf8).write(to: shot)
+
+    let first = CustomLogo.keep(shot.path, for: game, in: logos)
+    let kept = CustomLogo.keep(shot.path, for: other, in: logos)
+    try fm.removeItem(at: shot)
+    check(bytes(first) == Data("one".utf8), "the logo survives the deletion of the chosen image")
+    check(first.hasSuffix(".png"), "the copy keeps the image's extension")
+    check(CustomLogo.keep(first, for: game, in: logos) == first && names().count == 2,
+          "a logo already kept is left alone at the next launch")
+
+    let art = desktop.appendingPathComponent("art.jpg")
+    try Data("two".utf8).write(to: art)
+    let second = CustomLogo.keep(art.path, for: game, in: logos)
+    check(second != first && bytes(second) == Data("two".utf8), "a new logo gets a new path (images are cached by path)")
+    check(bytes(first) == nil && bytes(kept) != nil, "the replaced copy is removed, not another game's")
+
+    check(CustomLogo.keep(shot.path, for: game, in: logos) == shot.path && bytes(second) != nil,
+          "a missing image (unplugged disk): path unchanged, nothing removed")
+
+    CustomLogo.forget(game, in: logos)
+    check(bytes(second) == nil && bytes(kept) != nil && fm.fileExists(atPath: art.path),
+          "reset: only this game's copy goes, never the chosen image")
+}
+
 print("")
 if failures == 0 { print("All tests passed ✅"); exit(0) }
 else { print("\(failures) test(s) failed ❌"); exit(1) }

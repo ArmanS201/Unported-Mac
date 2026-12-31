@@ -38,6 +38,9 @@ final class AppLibrary {
     /// Wine prefixes live here, one folder per app.
     static var prefixesDir: URL { supportDir.appendingPathComponent("Prefixes", isDirectory: true) }
 
+    /// Unported's own copies of the logos chosen by the user.
+    private static var logosDir: URL { supportDir.appendingPathComponent("Logos", isDirectory: true) }
+
     init() { load() }
 
     func load() {
@@ -46,6 +49,7 @@ final class AppLibrary {
         environment = decoded.environment
         apps = decoded.apps
         steamLastUsed = decoded.steamLastUsed ?? [:]
+        keepChosenLogos()
 
         // If the persisted environment points at the app-managed Engine but the
         // installed binary isn't the pinned version (e.g. the user migrated their
@@ -57,6 +61,20 @@ final class AppLibrary {
            !EngineManager.isCurrentVersionInstalled {
             environment = nil
         }
+    }
+
+    /// Logos chosen up to 1.1.2 still point at the user's own file: copy the ones that
+    /// are still there.
+    private func keepChosenLogos() {
+        var changed = false
+        for idx in apps.indices {
+            guard let path = apps[idx].artworkPath else { continue }
+            let kept = CustomLogo.keep(path, for: apps[idx].id, in: Self.logosDir)
+            guard kept != path else { continue }
+            apps[idx].artworkPath = kept
+            changed = true
+        }
+        if changed { save() }
     }
 
     func save() {
@@ -107,6 +125,7 @@ final class AppLibrary {
     func removeApp(_ app: WindowsApp) {
         apps.removeAll { $0.id == app.id }
         running.remove(app.id)
+        CustomLogo.forget(app.id, in: Self.logosDir)
         save()
     }
 
@@ -169,10 +188,16 @@ final class AppLibrary {
         save()
     }
 
-    /// Set or clear the user-chosen tile logo for an app.
+    /// Set or clear the user-chosen tile logo for an app. The image is copied: the
+    /// chosen file can then be moved or deleted.
     func setArtworkPath(_ app: WindowsApp, _ path: String?) {
         guard let idx = apps.firstIndex(where: { $0.id == app.id }) else { return }
-        apps[idx].artworkPath = path
+        if let path {
+            apps[idx].artworkPath = CustomLogo.keep(path, for: app.id, in: Self.logosDir)
+        } else {
+            apps[idx].artworkPath = nil
+            CustomLogo.forget(app.id, in: Self.logosDir)
+        }
         save()
     }
 

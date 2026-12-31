@@ -61,8 +61,8 @@ struct WindowsApp: Identifiable, Codable, Hashable {
     /// Optional/raw so older saved libraries decode; nil → on by default.
     var metalHUDRaw: Bool? = nil
 
-    /// Absolute path to a user-chosen image (PNG/JPEG…) shown as this app's tile logo,
-    /// overriding any auto-extracted icon (Steam capsule / Switch ROM / Windows .exe).
+    /// Absolute path to a user-chosen image (PNG/JPEG…) shown as this app's tile logo:
+    /// Unported's own copy of it (`CustomLogo`). Overrides any auto-extracted icon (Steam capsule / Switch ROM / Windows .exe).
     /// Optional so older saved libraries decode; nil → auto-derived artwork.
     var artworkPath: String? = nil
 
