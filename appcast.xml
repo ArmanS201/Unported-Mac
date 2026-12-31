@@ -5,13 +5,13 @@
     <title>Unported</title>
     <link>https://github.com/ArmanS201/Unported-Mac/releases</link>
     <item>
-      <title>Unported 1.1.1</title>
-      <pubDate>Thu, 31 Dec 2026 13:11:20 +0000</pubDate>
-      <sparkle:version>5</sparkle:version>
-      <sparkle:shortVersionString>1.1.1</sparkle:shortVersionString>
+      <title>Unported 1.1.2</title>
+      <pubDate>Thu, 31 Dec 2026 14:41:26 +0000</pubDate>
+      <sparkle:version>6</sparkle:version>
+      <sparkle:shortVersionString>1.1.2</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
-      <sparkle:fullReleaseNotesLink>https://github.com/ArmanS201/Unported-Mac/releases/tag/v1.1.1</sparkle:fullReleaseNotesLink>
-      <enclosure url="https://github.com/ArmanS201/Unported-Mac/releases/download/v1.1.1/Unported-1.1.1.dmg" type="application/octet-stream" sparkle:edSignature="R9EdZeAFfw2OaSY9uIvcyt0mdu1wW3sKNvrh0awisYQJDVF6GNtizHbA3IfnXHAdR0piZyLck8QtMKX7XlD+BQ==" length="5805023" />
+      <sparkle:fullReleaseNotesLink>https://github.com/ArmanS201/Unported-Mac/releases/tag/v1.1.2</sparkle:fullReleaseNotesLink>
+      <enclosure url="https://github.com/ArmanS201/Unported-Mac/releases/download/v1.1.2/Unported-1.1.2.dmg" type="application/octet-stream" sparkle:edSignature="t+TbAV1DqtL/B1/tGMYBVcTWz5RAhY+grcAVHLMHeyb9onw0zF4RKEgEKotnZAoPQ/JQngDDimgs1WnKFeX3Cg==" length="5803002" />
     </item>
   </channel>
 </rss>
