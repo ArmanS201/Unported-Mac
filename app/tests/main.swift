@@ -759,6 +759,27 @@ do {
     check(!missing, "no wineserver in the engine: reported, no crash")
 }
 
+// MARK: SteamClientExit (the spawned steam.exe exits, Steam restarts itself)
+
+print("SteamClientExit")
+do {
+    /// A Steam that shows up again after `n` looks.
+    final class Looks: @unchecked Sendable { var n: Int; init(_ n: Int) { self.n = n }
+        func running() -> Bool { n -= 1; return n < 0 } }
+
+    let late = Looks(5)
+    let back = await SteamClientExit.isBack(exitCode: 42, every: .milliseconds(10)) { late.running() }
+    check(back, "code 42 (restart after an update): waits for the new steam.exe")
+
+    let gone = Looks(5)
+    let closed = await !SteamClientExit.isBack(exitCode: 0, every: .milliseconds(10)) { gone.running() }
+    check(closed && gone.n == 4, "any other code: a single look, as before")
+
+    let start = Date()
+    let never = await !SteamClientExit.isBack(exitCode: 42, every: .milliseconds(10), restartGrace: 0.3) { false }
+    check(never && Date().timeIntervalSince(start) < 3, "code 42 with no Steam afterwards: gives up")
+}
+
 print("")
 if failures == 0 { print("All tests passed ✅"); exit(0) }
 else { print("\(failures) test(s) failed ❌"); exit(1) }

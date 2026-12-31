@@ -147,3 +147,25 @@ enum PrefixDrives {
         return !(destination.hasPrefix("/Volumes/") && destination.count > "/Volumes/".count)
     }
 }
+
+/// What the end of the `steam.exe` Unported spawned means.
+///
+/// Steam updates itself at its first start, exits with code 42 and starts again as a new
+/// process, about a second or more later (its files are being replaced). Looking only
+/// once reported this as a failure: "The process stopped (code 42)".
+enum SteamClientExit {
+    static let restartCode: Int32 = 42
+
+    /// Whether a Steam client is alive after that exit. Looks once after `every`, or, for
+    /// a restart, until one shows up, `restartGrace` seconds at most.
+    static func isBack(exitCode: Int32, every: Duration = .milliseconds(700),
+                       restartGrace: TimeInterval = 20,
+                       isRunning: @escaping @Sendable () -> Bool) async -> Bool {
+        let deadline = Date().addingTimeInterval(exitCode == restartCode ? restartGrace : 0)
+        repeat {
+            try? await Task.sleep(for: every)
+            if await Task.detached(operation: { isRunning() }).value { return true }
+        } while Date() < deadline && !Task.isCancelled
+        return false
+    }
+}

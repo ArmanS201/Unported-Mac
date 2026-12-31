@@ -370,6 +370,10 @@ final class SteamManager {
             defer { try? FileManager.default.removeItem(at: installerHost) }
             // Silent install of the Steam bootstrapper.
             let code = await runWine(winePath, [#"C:\SteamSetup.exe"#, "/S"], environment, prefix)
+            // The installer's Wine session outlives it by about 4 s. A client started in it
+            // stays on its loading logo forever (steamwebhelper never starts its renderer):
+            // 5 times out of 5, 0 out of 4 once that session is over (2026-12-31).
+            await WinePrefix.waitUntilIdle(prefix, winePath: winePath)
 
             guard Self.isInstalled else {
                 throw SteamError(text: String(localized: "Steam not found after installation (code \(code)). Try again."))

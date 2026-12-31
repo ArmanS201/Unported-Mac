@@ -1067,8 +1067,7 @@ final class WineRunner {
             let status = proc.terminationStatus
             Task { @MainActor in
                 // Let Steam's relaunched process become visible to pgrep first.
-                try? await Task.sleep(for: .milliseconds(700))
-                let steamStillUp = await Task.detached(operation: { Self.isSteamClientRunning() }).value
+                let steamStillUp = await SteamClientExit.isBack(exitCode: status) { Self.isSteamClientRunning() }
                 switch session.phase {
                 case .running, .launching:
                     if steamStillUp {
